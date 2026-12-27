@@ -1,0 +1,11 @@
+{
+  "topic": "weather",
+  "version": 1,
+  "publisher": "rupert-home",
+  "revision": 18,
+  "fetchedAt": "2026-12-06T22:41:00Z",
+  "ttlSeconds": 3600,
+  "status": "unavailable",
+  "reason": "source-unreachable",
+  "data": null
+}

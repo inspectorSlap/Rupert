@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "room-scenes-v1.json",
+  "title": "Whole-room scenes and the ceiling group (room-scenes-v1, on the light-group-v1 frames)",
+  "x-contract": "room-scenes-v1",
+  "x-doc": "protocol/room-scenes-v1.md",
+  "x-contexts": {
+    "familyroom": {
+      "description": "Two lamps and a wall dimmer, whole-room scenes from gateway/examples/familyroom-scenes.json on 2026-12-10 (in the Christmas season), a ceiling group.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "light-group-v1", "light-room-v1"],
+        "lamps": ["familyroom_left", "familyroom_right", "familyroom_main"],
+        "groups": {"lamp": "familyroom", "ceiling": "familyroom_ceiling", "room_entity": true,
+                   "scenes": ["chill", "movie", "project", "all_off", "xmas_red_green", "xmas_white", "xmas_green_red"]},
+        "ceiling": true
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"familyroom_left": "light.example_left", "familyroom_right": "light.example_right", "familyroom_main": "light.example_wall"},
+                     "labels": {"familyroom_left": "Left", "familyroom_right": "Right", "familyroom_main": "Main"}},
+        "groups": {"id": "familyroom", "entity": "light.example_room", "members": "familyroom_left,familyroom_right",
+                   "room_scenes_file": "gateway/examples/familyroom-scenes.json", "ceiling": "familyroom_ceiling", "today": "2026-12-10"}
+      },
+      "runtime": {"features": ["groups"]}
+    },
+    "file": {
+      "description": "The scene file on its own, for a gateway with a ceiling group and these two lamps.",
+      "context": {"ceiling": true, "lamps": ["familyroom_left", "familyroom_right"]},
+      "gateway": {"file": "room-scenes", "ceiling": true, "lamps": ["familyroom_left", "familyroom_right"]},
+      "runtime": {"features": []}
+    },
+    "file-no-ceiling": {
+      "description": "The scene file for a gateway without a ceiling group.",
+      "context": {"ceiling": false, "lamps": ["left", "right"]},
+      "gateway": {"file": "room-scenes", "ceiling": false, "lamps": ["left", "right"]},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "room_scenes_file": {
+      "description": "The --room-scenes file: light_groups.parse_room_scenes and bind_room_scenes.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "file",
+      "type": "object",
+      "required": ["version", "scenes"],
+      "properties": {
+        "version": {"$ref": "constants.json#/$defs/version"},
+        "seasons": {"type": "object", "maxProperties": {"$const": "room_scenes_seasons_most"}, "propertyNames": {"$ref": "constants.json#/$defs/name_id"}, "additionalProperties": {"$ref": "#/$defs/season"}},
+        "scenes": {"type": "array", "minItems": 1, "maxItems": {"$const": "room_scenes_file_scenes_most"}, "items": {"$ref": "#/$defs/scene"}, "x-unique-by": "id"}
+      },
+      "additionalProperties": false,
+      "x-rules": ["room-scenes-file"],
+      "x-example-files": ["gateway/examples/familyroom-scenes.json"],
+      "examples": [
+        {"version": 1, "scenes": [{"id": "chill", "lamps": {"level": 60, "tone": "warm"}, "ceiling": {"level": 50}},
+                                  {"id": "all_off", "lamps": {"level": 0}, "ceiling": {"level": 0}}]},
+        {"version": 1, "scenes": [{"id": "chill", "label": "Quiet evening", "lamps": {"level": 40}, "ceiling": {"level": 20}}]},
+        {"version": 1, "seasons": {"summer": {"from": "05-mon-last", "to": "09-mon-1-1"}},
+         "scenes": [{"id": "bbq", "season": "summer", "lamps": {"level": 100, "tones": {"familyroom_left": "red", "familyroom_right": "white"}}, "ceiling": {"level": 0}},
+                    {"id": "plain", "lamps": {"level": 50, "tones": {"familyroom_left": "warm", "familyroom_right": "warm"}}, "ceiling": {"level": 10}}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "a label longer than the tile", "frame": {"version": 1, "scenes": [{"id": "a", "label": "Reading by the big window", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "a season no scene uses", "frame": {"version": 1, "seasons": {"lent": {"from": "02-14", "to": "03-31"}}, "scenes": [{"id": "a", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "a scene without the ceiling on a gateway with one", "frame": {"version": 1, "scenes": [{"id": "a", "lamps": {"level": 10}}]}},
+        {"why": "a tone at level 0", "frame": {"version": 1, "scenes": [{"id": "a", "lamps": {"level": 0, "tone": "warm"}, "ceiling": {"level": 0}}]}},
+        {"why": "tone and tones together", "frame": {"version": 1, "scenes": [{"id": "a", "lamps": {"level": 9, "tone": "warm", "tones": {"familyroom_left": "red", "familyroom_right": "blue"}}, "ceiling": {"level": 0}}]}},
+        {"why": "tones naming a lamp outside the group", "frame": {"version": 1, "scenes": [{"id": "a", "lamps": {"level": 9, "tones": {"familyroom_left": "red", "familyroom_main": "blue"}}, "ceiling": {"level": 0}}]}},
+        {"why": "a date not in every year", "frame": {"version": 1, "seasons": {"leap": {"from": "02-29", "to": "03-01"}}, "scenes": [{"id": "a", "season": "leap", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "an offset of 91 days", "frame": {"version": 1, "seasons": {"long": {"from": "01-01+91", "to": "06-01"}}, "scenes": [{"id": "a", "season": "long", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "a season longer than a year", "frame": {"version": 1, "seasons": {"long": {"from": "01-01-90", "to": "12-31+90"}}, "scenes": [{"id": "a", "season": "long", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "a season the file does not have", "frame": {"version": 1, "scenes": [{"id": "a", "season": "winter", "lamps": {"level": 0}, "ceiling": {"level": 0}}]}},
+        {"why": "nine scenes on one day", "frame": {"version": 1, "scenes": [
+          {"id": "s1", "lamps": {"level": 1}, "ceiling": {"level": 0}}, {"id": "s2", "lamps": {"level": 2}, "ceiling": {"level": 0}},
+          {"id": "s3", "lamps": {"level": 3}, "ceiling": {"level": 0}}, {"id": "s4", "lamps": {"level": 4}, "ceiling": {"level": 0}},
+          {"id": "s5", "lamps": {"level": 5}, "ceiling": {"level": 0}}, {"id": "s6", "lamps": {"level": 6}, "ceiling": {"level": 0}},
+          {"id": "s7", "lamps": {"level": 7}, "ceiling": {"level": 0}}, {"id": "s8", "lamps": {"level": 8}, "ceiling": {"level": 0}},
+          {"id": "s9", "lamps": {"level": 9}, "ceiling": {"level": 0}}]}}
+      ]
+    },
+    "room_scenes_file_no_ceiling": {
+      "description": "The same file for a gateway without a ceiling group: no scene sets a ceiling.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "file-no-ceiling",
+      "$ref": "#/$defs/room_scenes_file",
+      "examples": [
+        {"version": 1, "seasons": {"christmas": {"from": "thanksgiving+1", "to": "12-25+7"}},
+         "scenes": [{"id": "chill", "lamps": {"level": 60, "tone": "warm"}}, {"id": "xmas", "season": "christmas", "lamps": {"level": 100, "tones": {"left": "red", "right": "green"}}}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "a ceiling level on a gateway without a ceiling group", "frame": {"version": 1, "scenes": [{"id": "a", "lamps": {"level": 10}, "ceiling": {"level": 0}}]}}
+      ]
+    },
+    "season": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {"from": {"$ref": "constants.json#/$defs/season_date"}, "to": {"$ref": "constants.json#/$defs/season_date"}},
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "required": ["id", "lamps"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/name_id"},
+        "label": {"$ref": "constants.json#/$defs/shown_name"},
+        "season": {"type": "string"},
+        "lamps": {"$ref": "#/$defs/lamps"},
+        "ceiling": {"type": "object", "required": ["level"], "properties": {"level": {"$ref": "constants.json#/$defs/scene_level"}}, "additionalProperties": false}
+      },
+      "additionalProperties": false
+    },
+    "lamps": {
+      "type": "object",
+      "required": ["level"],
+      "properties": {
+        "level": {"$ref": "constants.json#/$defs/scene_level"},
+        "tone": {"$ref": "constants.json#/$defs/scene_tone"},
+        "tones": {"type": "object", "minProperties": 2, "maxProperties": 3, "propertyNames": {"$ref": "constants.json#/$defs/control_id"}, "additionalProperties": {"$ref": "constants.json#/$defs/scene_tone"}}
+      },
+      "additionalProperties": false,
+      "not": {"required": ["tone", "tones"]},
+      "if": {"properties": {"level": {"const": 0}}},
+      "then": {"maxProperties": 1}
+    },
+    "light_groups": {
+      "description": "light_groups with the lamp row first and the ceiling row second.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "familyroom",
+      "$ref": "light-groups-v1.json#/$defs/light_groups",
+      "examples": [
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "familyroom", "available": true, "dimmable": true, "any_on": true, "level": 60, "mixed": false, "tone": "warm",
+                     "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"], "switchable": true, "all_on": true},
+                    {"id": "familyroom_ceiling", "available": true, "dimmable": true, "any_on": true, "level": 50, "mixed": false, "tone": null, "tones": [], "switchable": true, "all_on": true}],
+         "scenes": [{"id": "chill", "available": true, "active": true}, {"id": "movie", "available": true, "active": false},
+                    {"id": "project", "available": true, "active": false}, {"id": "all_off", "available": true, "active": false},
+                    {"id": "xmas_red_green", "available": true, "active": false}, {"id": "xmas_white", "available": true, "active": false},
+                    {"id": "xmas_green_red", "available": true, "active": false}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "three group rows", "frame": {"v": 1, "type": "light_groups", "groups": [
+          {"id": "a", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []},
+          {"id": "b", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []},
+          {"id": "c", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []}], "scenes": []}},
+        {"why": "nine scene rows", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "a", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []}], "scenes": [
+          {"id": "s1", "available": false, "active": false}, {"id": "s2", "available": false, "active": false}, {"id": "s3", "available": false, "active": false},
+          {"id": "s4", "available": false, "active": false}, {"id": "s5", "available": false, "active": false}, {"id": "s6", "available": false, "active": false},
+          {"id": "s7", "available": false, "active": false}, {"id": "s8", "available": false, "active": false}, {"id": "s9", "available": false, "active": false}]}}
+      ]
+    },
+    "light_set": {
+      "description": "light_set for the lamp group (scenes are whole-room) or the ceiling group (level and power only).",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "familyroom",
+      "$ref": "light-groups-v1.json#/$defs/light_set",
+      "examples": [
+        {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c60", "group": "familyroom", "kind": "scene", "value": "xmas_white"},
+        {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c61", "group": "familyroom_ceiling", "kind": "level", "value": 30},
+        {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c62", "group": "familyroom_ceiling", "kind": "power", "value": true},
+        {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c63", "group": "familyroom", "kind": "tone", "value": "neutral"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a tone for the ceiling", "frame": {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c60", "group": "familyroom_ceiling", "kind": "tone", "value": "warm"}},
+        {"why": "a scene addressed to the ceiling", "frame": {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c60", "group": "familyroom_ceiling", "kind": "scene", "value": "chill"}},
+        {"why": "a lamp-only default scene", "frame": {"v": 1, "type": "light_set", "event_id": "9b2b1f7e-2c1a-4b7e-9a51-0c2f3a4b5c60", "group": "familyroom", "kind": "scene", "value": "morning"}}
+      ]
+    }
+  }
+}

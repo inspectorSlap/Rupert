@@ -1,0 +1,297 @@
+{
+ "_comment": "Invented titles with invented ids, for tests only: an id an app does not have can leave a TV needing a power restart, so nothing here is ever sent to one.",
+ "searches": {
+  "lanterns adrift": [
+   {
+    "source": "invented",
+    "object": "invented:t657061",
+    "title": "Lanterns Adrift",
+    "year": 2016,
+    "kind": "series",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:lanterns-adrift-657061",
+    "offers": [
+     {
+      "service": "app_netflix",
+      "row": "netflix",
+      "id": "94216190",
+      "label": null,
+      "object": "invented:t657061"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t287626",
+    "title": "Lanterns Adrift",
+    "year": 2013,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:lanterns-adrift-287626",
+    "offers": []
+   },
+   {
+    "source": "invented",
+    "object": "invented:t651152",
+    "title": "Lanterns Adrift: Stories from '85",
+    "year": 2026,
+    "kind": "series",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:lanterns-adrift-stories-from-85-651152",
+    "offers": [
+     {
+      "service": "app_netflix",
+      "row": "netflix",
+      "id": "91543610",
+      "label": null,
+      "object": "invented:t651152"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t556668",
+    "title": "Behind the Curtain: Lanterns Adrift: The First Harbor",
+    "year": 2025,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:behind-the-curtain-lanterns-adrift-the-first-harbor-556668",
+    "offers": [
+     {
+      "service": "app_netflix",
+      "row": "netflix",
+      "id": "95786154",
+      "label": null,
+      "object": "invented:t556668"
+     }
+    ]
+   }
+  ],
+  "night of the paper moon": [
+   {
+    "source": "invented",
+    "object": "invented:t742214",
+    "title": "Night of the Paper Moon",
+    "year": 1968,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:night-of-the-paper-moon-742214",
+    "offers": [
+     {
+      "service": "app_hbo",
+      "row": "hbo",
+      "id": "20db3ed9-8731-4b2e-8032-c8e1a23a9864",
+      "label": null,
+      "object": "invented:t742214"
+     },
+     {
+      "service": "app_plex",
+      "row": "plex",
+      "id": "https://watch.plex.tv/movie/night-of-the-paper-moon?catalog=1&utm_content=a9944b742dbd0484c5b1cdff&utm_medium=deeplink&utm_source=example&autoplay=1",
+      "label": null,
+      "object": "invented:t742214"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t471920",
+    "title": "Night of the Paper Moon",
+    "year": 1990,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:night-of-the-paper-moon-471920",
+    "offers": []
+   },
+   {
+    "source": "invented",
+    "object": "invented:t917759",
+    "title": "Night of the Paper Moon",
+    "year": 2026,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:night-of-the-paper-moon-917759",
+    "offers": []
+   },
+   {
+    "source": "invented",
+    "object": "invented:t174898",
+    "title": "Night of the Paper Moon 3D",
+    "year": 2006,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:night-of-the-paper-moon-3d-174898",
+    "offers": [
+     {
+      "service": "app_prime",
+      "row": "prime",
+      "id": "amzn1.dv.gti.df2b5ee0-558a-4d5f-88c3-5b14ce92d0d5",
+      "label": null,
+      "object": "invented:t174898"
+     }
+    ]
+   }
+  ],
+  "the kite": [
+   {
+    "source": "invented",
+    "object": "invented:t167052",
+    "title": "The Kite",
+    "year": 2022,
+    "kind": "series",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:the-kite-167052",
+    "offers": [
+     {
+      "service": "app_hulu",
+      "row": "hulu",
+      "id": "97988816-8b76-4380-9ef9-43640ddb9686",
+      "label": null,
+      "object": "invented:t167052"
+     },
+     {
+      "service": "app_disney",
+      "row": "disney",
+      "id": "entity-32cf95b3-2f25-451c-855a-2ab7c3e601b0",
+      "label": null,
+      "object": "invented:t167052"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t898844",
+    "title": "The Kite",
+    "year": 1988,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:the-kite-898844",
+    "offers": [
+     {
+      "service": "app_prime",
+      "row": "prime",
+      "id": "amzn1.dv.gti.d6a10e09-f192-4641-b0af-b9c1644b7100",
+      "label": null,
+      "object": "invented:t898844"
+     },
+     {
+      "service": "app_youtube",
+      "row": "youtube",
+      "id": "inVenTedfbf",
+      "label": null,
+      "object": "invented:t898844"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t528803",
+    "title": "The Ropemaker",
+    "year": 2025,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:the-ropemaker-528803",
+    "offers": [
+     {
+      "service": "app_hbo",
+      "row": "hbo",
+      "id": "093a6594-cf8b-4303-9527-7c609bb5b21e",
+      "label": null,
+      "object": "invented:t528803"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t903755",
+    "title": "Posy and the Kite",
+    "year": 2009,
+    "kind": "series",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:posy-and-the-kite-903755",
+    "offers": [
+     {
+      "service": "app_netflix",
+      "row": "netflix",
+      "id": "91270520",
+      "label": null,
+      "object": "invented:t903755"
+     },
+     {
+      "service": "app_prime",
+      "row": "prime",
+      "id": "amzn1.dv.gti.cecb2b01-c22b-4150-bfee-26458471e064",
+      "label": null,
+      "object": "invented:t903755"
+     }
+    ]
+   }
+  ],
+  "tide part two": [
+   {
+    "source": "invented",
+    "object": "invented:t277670",
+    "title": "Tide: Part Two",
+    "year": 2024,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:tide-part-two-277670",
+    "offers": [
+     {
+      "service": "app_hbo",
+      "row": "hbo",
+      "id": "52ad8195-6fa8-4e3b-8599-512fd48a7359",
+      "label": null,
+      "object": "invented:t277670"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t144337",
+    "title": "Tide",
+    "year": 2021,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:tide-144337",
+    "offers": [
+     {
+      "service": "app_hbo",
+      "row": "hbo",
+      "id": "85e319f7-2ee4-449e-a431-9ccf6a53d68c",
+      "label": null,
+      "object": "invented:t144337"
+     }
+    ]
+   },
+   {
+    "source": "invented",
+    "object": "invented:t519898",
+    "title": "Tide: Part Three",
+    "year": 2026,
+    "kind": "movie",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:tide-part-three-519898",
+    "offers": []
+   },
+   {
+    "source": "invented",
+    "object": "invented:t686530",
+    "title": "Tide: Soundings",
+    "year": 2024,
+    "kind": "series",
+    "description": "A description from the catalogue stood here (replaced in this fixture).",
+    "poster": "invented:tide-soundings-686530",
+    "offers": [
+     {
+      "service": "app_hbo",
+      "row": null,
+      "id": null,
+      "label": null,
+      "object": "invented:t686530"
+     }
+    ]
+   }
+  ]
+ }
+}

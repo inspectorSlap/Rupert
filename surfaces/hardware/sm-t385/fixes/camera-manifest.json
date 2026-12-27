@@ -1,0 +1,68 @@
+{
+  "source": "https://gitlab.freedesktop.org/PipeWire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
+  "source_sha512": "4dc757e8d7538f5d7845f85ba2267943c849f4acec4af049127f2f690b0a97b6c81802277782d548b9143511b4b24732e61bcdd867d0fc10fe7196b8eb999533",
+  "pipewire_version": "1.6.12",
+  "libcamera_package": "99990.7.2-r8",
+  "libcamera_abi": "0.7",
+  "sha256": "0bdf3e813c75d8940850d9f0875cba7863d00491f182e6e9467067dbf6d5cc0a",
+  "bytes": 133232,
+  "installed_path": "/usr/lib/spa-0.2/libcamera/libspa-libcamera.so",
+  "installation": "local development override; not yet a packaged fleet image",
+  "meson_options": [
+    "--prefix=/usr",
+    "--libdir=lib",
+    "--auto-features=disabled",
+    "-Dlibcamera=enabled",
+    "-Dspa-plugins=enabled",
+    "-Dsession-managers=[]"
+  ],
+  "build_target": "spa-libcamera",
+  "additional_device_packages": [
+    "wireplumber-logind=0.5.19-r1",
+    "pipewire-tools=1.6.12-r2",
+    "openssh-client-default=10.6_p2-r0"
+  ],
+  "verified": {
+    "dynamic_load": true,
+    "front_video_source": true,
+    "back_video_source": true,
+    "portal_IsCameraPresent": true,
+    "system_failed_units": 0,
+    "user_failed_units": 0
+  },
+  "capture_verified": false,
+  "currently_installed": true,
+  "patch": "preview-sensor-orientation.patch",
+  "opt_in_environment": "RUPERT_CAMERA_PREVIEW_ONLY=1",
+  "configuration": "/etc/systemd/user/wireplumber.service.d/80-rupert-camera-preview.conf",
+  "limitation": "Desktop preview and photos capped at front 480x320 / rear 640x360; direct libcamera unaffected.",
+  "visual_performance_verified": true,
+  "artifact": "libspa-libcamera-sensor-orientation.so",
+  "rear_orientation_verified": true,
+  "rear_orientation_environment": "RUPERT_CAMERA_REAR_ROTATE_180=1",
+  "rear_orientation_configuration": "/etc/systemd/user/wireplumber.service.d/81-rupert-camera-orientation.conf",
+  "live_sensor_input": {
+    "front": [
+      640,
+      480
+    ],
+    "rear": [
+      816,
+      460
+    ]
+  },
+  "desktop_max_size": {
+    "front": [
+      480,
+      320
+    ],
+    "rear": [
+      640,
+      360
+    ]
+  },
+  "operator_observation": {
+    "front": "solid",
+    "rear": "correct orientation, still very blurry"
+  }
+}

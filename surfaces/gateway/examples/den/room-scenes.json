@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scenes": [
+    {"id": "read", "label": "Read", "lamps": {"level": 80, "tone": "neutral"}, "ceiling": {"level": 30}},
+    {"id": "unwind", "label": "Unwind", "lamps": {"level": 45, "tone": "warm"}, "ceiling": {"level": 20}},
+    {"id": "film", "label": "Film night", "lamps": {"level": 10, "tone": "candle"}, "ceiling": {"level": 0}},
+    {"id": "all_off", "lamps": {"level": 0}, "ceiling": {"level": 0}}
+  ]
+}

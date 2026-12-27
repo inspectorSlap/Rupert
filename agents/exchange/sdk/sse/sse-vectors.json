@@ -1,0 +1,74 @@
+{
+  "note": "Secure Swarm Exchange v1 test vectors. TEST-ONLY identities, never pinned or used anywhere else. Every repo that vendors sse.ts must open `good` to `value` at `now`, and refuse every case its test derives from it.",
+  "now": "2026-11-10T12:00:00.000Z",
+  "identities": {
+    "rupert-dev": {
+      "agentId": "rupert-dev",
+      "x25519": {
+        "d": "-HHv9EqCrv7yUsR1Po4tsuVUdyNwesjePJeZSskHkkI",
+        "x": "CFKQOw5QGSC9wkfDMJWTFxJBG4Hyvp8Ix-Yd8cY28DM"
+      },
+      "ed25519": {
+        "d": "xBAPz5gjVmabO11250TnoOrYrzu9r8wSh6GsWFGk7z0",
+        "x": "J809gweqe5dTKIfH_ltKeu78zdD8bFLiAAcFZUiWAdw"
+      }
+    },
+    "rupert-life": {
+      "agentId": "rupert-life",
+      "x25519": {
+        "d": "SIrLiFlWnMDFxDnog0IF2v3YgNJmnqO6hhYxq5hzaUU",
+        "x": "fYcIlF3Kp-vB1d3dYYdPZa1m5AS4TskEW5ypQRFwnSM"
+      },
+      "ed25519": {
+        "d": "Y5yo9u3NVCjWFRWOAJAA2POZreObDckZf3DFF_zStUs",
+        "x": "jphIE7AmWzHmfaPMJC1dh5lfszUYUIbGRJM1Ge1t57A"
+      }
+    },
+    "rupert-pm": {
+      "agentId": "rupert-pm",
+      "x25519": {
+        "d": "OL0XkJGmVNd-fvoho5w9Up6D6UqPA-cNWP0KPT6UwnM",
+        "x": "yq4Kt4cInbE3TGzszC9fZpDkq9g20pK7WLRqWEwQUEI"
+      },
+      "ed25519": {
+        "d": "A6k210bEjxc7t33oMZrhJA_Hir8ytLduwY3FhPEWiR4",
+        "x": "JgBhjVKlZiPFK9wa5gqQ8fpEmHf0LpzuMdJQ8gKGGEs"
+      }
+    }
+  },
+  "peers": {
+    "rupert-dev": {
+      "x25519": "CFKQOw5QGSC9wkfDMJWTFxJBG4Hyvp8Ix-Yd8cY28DM",
+      "ed25519": "J809gweqe5dTKIfH_ltKeu78zdD8bFLiAAcFZUiWAdw"
+    },
+    "rupert-life": {
+      "x25519": "fYcIlF3Kp-vB1d3dYYdPZa1m5AS4TskEW5ypQRFwnSM",
+      "ed25519": "jphIE7AmWzHmfaPMJC1dh5lfszUYUIbGRJM1Ge1t57A"
+    },
+    "rupert-pm": {
+      "x25519": "yq4Kt4cInbE3TGzszC9fZpDkq9g20pK7WLRqWEwQUEI",
+      "ed25519": "JgBhjVKlZiPFK9wa5gqQ8fpEmHf0LpzuMdJQ8gKGGEs"
+    }
+  },
+  "value": "0123456789abcdef0123456789abcdef01234567",
+  "good": {
+    "v": 1,
+    "kind": "devswarm.op-token",
+    "from": "rupert-dev",
+    "to": "rupert-life",
+    "sealedId": "slot:devswarm.op-token:rupert-life",
+    "version": 3,
+    "createdAt": "2026-11-10T12:00:00.000Z",
+    "expiresAt": "2027-02-08T12:00:00.000Z",
+    "epk": "hnygESLuaXsUEJQY_FixmYUTlZ_JHlaAJd0INc7TeDI",
+    "nonce": "iRLkvXVOPY9iLeQI",
+    "ct": "RTHu8Jo3dUgz1lUZ1PuPpfhdvbsmwexRsZH_FPlAc_UK3mSVT5BW4nTcz5buLzR9igwyzZ5aR62qlg",
+    "sig": "iCQCJsAMpFXofqKuAuioAgHiWsMIWOoBPzvZvpKpZbxirwrd88PcypciU7aoWXJz3A_2EAX-0QlptaczB35ZBA"
+  },
+  "headerBytesHex": "5b312c22646576737761726d2e6f702d746f6b656e222c227275706572742d646576222c227275706572742d6c696665222c22736c6f743a646576737761726d2e6f702d746f6b656e3a7275706572742d6c696665222c332c22323032362d31312d31305431323a30303a30302e3030305a222c22323032372d30322d30385431323a30303a30302e3030305a225d",
+  "fingerprints": {
+    "rupert-dev": "f2a6aa3f9782f997841f99667707f4b0",
+    "rupert-life": "391cf2705a044798c8d5349b6763c26f",
+    "rupert-pm": "238b44d49579b0a0feeabafc5627fdd7"
+  }
+}

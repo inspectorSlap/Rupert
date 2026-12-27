@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Otto Firestore security rules.
+//
+// Trust model:
+//   • DEVICE  (kiosk claim and active enrolled UID): READ-ONLY on every kiosk
+//     collection. It writes NOTHING directly — heartbeat, item completion,
+//     gate requests, and parent notifications all go through callables, which
+//     use the Admin SDK and bypass these rules.
+//   • PARENT  (auth.token.role == "parent"): read/write except server-owned
+//     collections (including the validated, revisioned schedule). A parent manages through Life, or the Firestore console (it runs as
+//     project owner and also bypasses rules).
+//   • everyone else / unauthenticated: no access.
+//   • agentFailures: internal only — functions (Admin SDK) write it; no client
+//     may read or write.
+//
+// Tested in functions/test/rules/firestore-rules.test.ts (run: `npm run test:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isDevice() {
+      return request.auth != null
+        && request.auth.token.get('device', null) == 'otto-kiosk'
+        && exists(/databases/$(database)/documents/deviceEnrollment/current)
+        && get(/databases/$(database)/documents/deviceEnrollment/current).data.get('activeUid', null) == request.auth.uid;
+    }
+    function isParent() {
+      return request.auth != null && request.auth.token.role == 'parent';
+    }
+    // Kiosk-readable: device may read, parent may read+write.
+    function kioskRead()  { return isDevice() || isParent(); }
+    function kioskWrite() { return isParent(); }
+
+    match /appConfig/{id}     { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /routine/{id}       { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /scheduleV2/{id}    { allow read: if kioskRead(); allow write: if false; } // validated, revision-checked admin operation only
+    match /dayState/{id}      { allow read: if kioskRead(); allow write: if false; } // via markDone / setChoice callables
+    match /notes/{id}         { allow read: if kioskRead(); allow write: if false; } // via addNote callable
+    match /badges/{id}        { allow read: if kioskRead(); allow write: if false; } // via awardBadge callable
+    match /riddles/{id}       { allow read: if kioskRead(); allow write: if false; } // via riddleAction / postRiddle
+    match /riddleLog/{id}     { allow read, write: if false; }                      // server only: answers + outcomes
+    match /riddleOperations/{id} { allow read, write: if false; }                  // private reservations and replay receipts
+    match /nudges/{id}        { allow read: if kioskRead(); allow write: if false; } // via the admin API (parents) / Otto
+    match /checklists/{id}    { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /checklistRuns/{id} { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /reminders/{id}     { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /gates/{id}         { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /messages/{id}      { allow read: if kioskRead(); allow write: if false; } // verified mail / callable only
+    match /deviceState/{id}   { allow read: if kioskRead(); allow write: if kioskWrite(); }
+    match /roomLights/{id}    { allow read: if kioskRead(); allow write: if false; } // via setRoomLights / refreshRoomLights
+    match /alarm/{id}         { allow read: if kioskRead(); allow write: if false; } // via setAlarm / alarmAction / alarmTick
+
+    match /chatSessions/{sessionId} {
+      allow read: if kioskRead();
+      allow write: if kioskWrite();
+      match /turns/{turnId} {
+        allow read: if kioskRead();
+        allow write: if kioskWrite();
+      }
+    }
+
+    match /deviceEnrollment/{id} { allow read, write: if false; }
+    match /mailOperations/{id} { allow read, write: if false; }
+    match /mailInbox/{document=**} { allow read, write: if false; }
+    match /alarmOperations/{id} { allow read, write: if false; }
+    match /alarmTestSessions/{id} { allow read, write: if false; }
+    match /roomLightOperations/{id} { allow read, write: if false; }
+
+    // Internal telemetry — functions only (Admin SDK bypasses rules).
+    match /agentFailures/{id} { allow read, write: if false; }
+
+    // Default deny — anything not matched above.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

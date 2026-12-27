@@ -1,0 +1,168 @@
+{
+  "operator": {
+    "name": "Operator",
+    "fullName": "Operator",
+    "slug": "operator",
+    "title": "Owner",
+    "email": "",
+    "signInEmails": [],
+    "greetingNames": [
+      "operator"
+    ],
+    "pronouns": {
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "reflexive": "themselves",
+      "plural": true
+    }
+  },
+  "organization": {
+    "name": "the organization",
+    "shortName": "the organization",
+    "domain": "example.invalid",
+    "exemptLocalPart": "",
+    "draftDescription": "a digital agency",
+    "filterDescription": "a digital agency",
+    "filterDescriptionShort": "a digital agency",
+    "personaDescription": "a digital agency",
+    "rubricDescription": "a digital agency"
+  },
+  "deployment": {
+    "projectId": "",
+    "dashboardUrl": "https://pm.example.invalid",
+    "exchangeUrl": "https://exchange.example.invalid",
+    "lensUrl": "https://lens.example.invalid",
+    "lensKeyName": "work",
+    "skillsBucket": "",
+    "clickupWebhookUrl": "https://clickup.pm.example.invalid",
+    "calendarWebhookUrl": "https://calendar.pm.example.invalid",
+    "wisprCallbackUrl": "https://wispr.pm.example.invalid/callback",
+    "recoveryRunbookUrl": "https://docs.example.invalid/recovery",
+    "promptRenderAudience": "https://prompt.pm.example.invalid",
+    "promptRenderCallers": [],
+    "web": {
+      "apiKey": "",
+      "authDomain": "",
+      "projectId": "",
+      "appId": ""
+    }
+  },
+  "clients": {
+    "fallbackBrand": "unassigned",
+    "testBrand": {
+      "slug": "test-client",
+      "name": "Test Client"
+    },
+    "brands": [],
+    "lists": [],
+    "senders": {}
+  },
+  "clickup": {
+    "workspaces": [],
+    "transcriptListId": "",
+    "space": "",
+    "folder": "",
+    "directReleaseTag": "direct"
+  },
+  "schedule": {
+    "hardBlocks": [],
+    "softBlocks": [],
+    "dayWeights": {
+      "mon": 0.5,
+      "tue": 0.5,
+      "wed": 0.5,
+      "thu": 0.5,
+      "fri": 0.5
+    },
+    "preferredWindow": {
+      "startHour": 9,
+      "endHour": 17
+    },
+    "absoluteCutoff": 17,
+    "dayOrder": ""
+  },
+  "meetings": {
+    "provider": "zoom"
+  },
+  "mail": {
+    "historicalSenders": [],
+    "trainingExcludedAddresses": []
+  },
+  "sms": {
+    "senderRelation": "colleague",
+    "statusExample": "the launch went well",
+    "taskRules": "RULE 3-6 — ClickUp\nOnly use the configured ClickUp lists when the message contains a SPECIFIC, ACTIONABLE request.\n\n",
+    "lists": {}
+  },
+  "appConfig": {
+    "zoomPersonalRoomUrl": "",
+    "perBrandDraftTriggers": {},
+    "smsDriveFolderId": "",
+    "employeeMonitoringEnabled": false,
+    "emergencyMonitoringAddresses": [],
+    "stagingInboxTags": [],
+    "transcriptCategories": {}
+  },
+  "prompts": {
+    "classifierRouting": "",
+    "urgencyAnchorsFirst": "",
+    "urgencyAnchorsLast": "",
+    "highContentError": "",
+    "mediumContentPage": "product information page",
+    "spamRubricContext": ""
+  },
+  "examples": {
+    "brandOne": "tideline",
+    "brandTwo": "atlas",
+    "brandThree": "beacon",
+    "productThree": "BeaconNow",
+    "taskTopic": "Beacon demo-video",
+    "brandThreeLabel": "Beacon",
+    "routineUpdate": "Store Locator",
+    "caseIds": "support case IDs",
+    "homepage": "product homepage",
+    "ticketTitle": "Prepare BeaconNow app description for store review",
+    "ticketTag": "beacon-now",
+    "credentialMail": "Your admin password has been reset",
+    "vendorMail": "Your email testing tool is moving to a new provider — action required",
+    "teamAlias": "support@",
+    "productSuite": "Booking Desk",
+    "productAppTwo": "Booking Desk Staff App",
+    "internalProject": "Compass",
+    "contact": "Maya",
+    "contactFull": "Maya Lin",
+    "contactLocal": "maya.lin",
+    "contactEmail": "maya.lin@harbor.example",
+    "contactTwo": "Jordan",
+    "clientDomain": "harbor.example",
+    "colleagueEmail": "owen.park@northstar.example",
+    "teammateOne": "Noor",
+    "teammateTwo": "Theo",
+    "searchName": "Laurence",
+    "nameTyped": "Kathryn",
+    "nameActual": "Katherine",
+    "rescheduleReason": "dentist visit",
+    "hardBlock": "Team lunch",
+    "hardBlockHint": "team lunch",
+    "blockStart": "12",
+    "blockEnd": "13",
+    "testSenderEmail": "robin.personal@example.com",
+    "assigneeEmail": "noor.haddad@northstar.example",
+    "formerEmployeeEmail": "former.colleague@northstar.example",
+    "allowlistEmail": "sam@compass.example",
+    "allowlistDomain": "compass.example",
+    "contactPlaceholder": "owen@northstar.example",
+    "contactNote": "Design Lead, Northstar",
+    "ticketGuidance": "This is about the CMS on the product site — treat as a bug ticket on pro_website",
+    "listPlaceholder": "Tideline — Pro Website",
+    "brandPlaceholder": "Tideline",
+    "listDescriptionPlaceholder": "trade website, partner resources, product specifications",
+    "smsSenderPlaceholder": "Sender name",
+    "contactNamePlaceholder": "Owen Park",
+    "goLiveRequest": "Can this go live on Monday, May 5?",
+    "fridayRequest": "Could this be added by Friday?",
+    "meetingPhrase": "discuss the garden tour",
+    "meetingName": "Garden Tour Discussion"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "surfaces": [
+    {
+      "id": "home.grocery-shopping-v1",
+      "description": "Rupert's plan for one grocery shop that lasts the household a week. A script works out what a week needs from past purchases; this call adds what counting can't see: what to buy ahead, what won't last to the next shop, what to check for at home, and needs the script missed. Advice on what to buy and how much only, never on cooking, storing or eating. One forced, strict plan_weekly_shop call. Products are cited by ref; code drops anything that breaks a rule and keeps every product the script planned. Advice only: nothing is ordered.",
+      "dimensions": [
+        {
+          "id": "mediation_completed",
+          "description": "Honest-stub dimension. Passes when the Anthropic call returned content blocks. Does NOT measure semantic quality.",
+          "scoring": "exact-match"
+        },
+        {
+          "id": "grocery_plan_judged",
+          "description": "0-10 LLM-judge of the plan against the findings it read: what keeps is bought ahead, what won't last is marked, additions meet a need the script missed. CRITICAL: telling the family how to run their kitchen, buying a perishable ahead, invented evidence, personal inference.",
+          "scoring": "llm-judge",
+          "judgeSurfaceId": "home.grocery-shopping.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.intent",
+        "swarm.key_choice"
+      ],
+      "substrateColumns": [
+        {
+          "id": "light_source.model",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Producer model id."
+        },
+        {
+          "id": "prompt_hash",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional",
+          "description": "canon-v1/sha256: SHA-256 of canonicalSerializeV1 over the prompt-defining body (system, messages, tools, toolChoice, maxOutputTokens; no envelope), computed by RupertHome. The input-constancy key."
+        },
+        {
+          "id": "prompt_hash_algo",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional",
+          "description": "The hash algorithm of prompt_hash: canon-v1/sha256."
+        },
+        {
+          "id": "system_hash",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "SHA-256 of the system prompt."
+        },
+        {
+          "id": "user_hash",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "SHA-256 of the messages: the findings and what is on the list."
+        },
+        {
+          "id": "grounding.day",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "The day of the shop."
+        },
+        {
+          "id": "grounding.last_order",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Day of the newest order in the history."
+        },
+        {
+          "id": "grounding.trips",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Shopping trips in the history."
+        },
+        {
+          "id": "grounding.products",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Products in the history."
+        },
+        {
+          "id": "grounding.needed",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Products the script planned for the shop."
+        },
+        {
+          "id": "grounding.on_list",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "Products already on the shopping list."
+        },
+        {
+          "id": "prompt_versions.grocery_plan_judged",
+          "control": "operator",
+          "visibility": "transparent",
+          "description": "First 16 hex of the rubric hash that will judge this call."
+        },
+        {
+          "id": "light_source.temperature",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.origin",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.executor",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.intent",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.key_choice",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "build.commit",
+          "control": "operator",
+          "visibility": "transparent",
+          "semantic": "diagnostic",
+          "emissionExpectation": "conditional",
+          "description": "The commit this agent was built from, stamped at build. Every deploy changes it. The soak on a surface counts events carrying its current value."
+        }
+      ],
+      "judgePendingStalenessMs": 1800000
+    },
+    {
+      "id": "home.grocery-shopping.quality-v1",
+      "role": "judge",
+      "description": "Whole-surface judge of home.grocery-shopping-v1. Its own surface: a judge is never shared.",
+      "dimensions": [
+        {
+          "id": "grocery_plan_judged",
+          "description": "0-10 LLM-judge of the plan against the findings it read: what keeps is bought ahead, what won't last is marked, additions meet a need the script missed. CRITICAL: telling the family how to run their kitchen, buying a perishable ahead, invented evidence, personal inference.",
+          "scoring": "llm-judge",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "rubric_file",
+          "control": "operator",
+          "visibility": "transparent",
+          "semantic": "diagnostic",
+          "emissionExpectation": "conditional",
+          "description": "Where this verdict's rubric is declared, path#NAME (functions/src/judges/rubric-file.ts): the exported constant whose text is exactly the rubric the judge ran. QA reads it at a merge when the judge fails on a RupertDev change's first use (devSwarm qa/audit.ts, 2026-11-28). Absent when no constant holds the rubric (a dispatched facet bucket)."
+        }
+      ]
+    }
+  ],
+  "routings": [
+    {
+      "surfaceId": "home.grocery-shopping.quality-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/personal"
+    },
+    {
+      "surfaceId": "home.grocery-shopping-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5-5/personal"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# Derived from the pinned upstream tree and compared byte for byte by build.sh and
+# test_make_linux_dts.py: whitespace is kept as the upstream source has it.
+msm8917-samsung-gta2swifi.dts -whitespace
+linux-dts-gta2slte-to-gta2swifi.diff -whitespace

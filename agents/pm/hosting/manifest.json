@@ -1,0 +1,21 @@
+{
+  "name": "Rupert — {{organization.name}}",
+  "short_name": "Rupert",
+  "description": "AI email intelligence agent for {{organization.name}}",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#D60079",
+  "icons": [
+    {
+      "src": "images/rupertLogo_small_PWA.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/rupertLogo_small_PWA.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# One named key to a room's TV, for a grid-mapping session. Dry run unless --send. See tv_grid_key.py.
+exec python3 "$(dirname -- "$0")/tv_grid_key.py" "$@"

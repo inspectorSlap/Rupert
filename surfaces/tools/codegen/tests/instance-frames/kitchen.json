@@ -1,0 +1,2292 @@
+{
+ "configuration": "kitchen",
+ "script": {
+  "tablet-a": [
+   [
+    0.75,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "Kitchen",
+      "controls": [
+       {
+        "id": "notice",
+        "type": "text",
+        "label": "Hello"
+       },
+       {
+        "id": "press",
+        "type": "button",
+        "label": "Press"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    1.25,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    1.25,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    1.25,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": false
+     }
+    }
+   ],
+   [
+    1.25,
+    {
+     "v": 1,
+     "type": "doorbell_call_ready",
+     "answerable": true
+    }
+   ],
+   [
+    1.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    2.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    2.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    2.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    8.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    8.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    8.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 70,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": true,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    16.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    16.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    16.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 70,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": [
+        "kitchen"
+       ]
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    24.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    24.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    24.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 55,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": [
+        "kitchen",
+        "table"
+       ]
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    30.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    30.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "execution": "not-sent"
+    }
+   ],
+   [
+    36.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    36.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    36.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": false,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    44.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    44.45,
+    {
+     "v": 1,
+     "type": "room_light_result",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "execution": "state-confirmed"
+    }
+   ],
+   [
+    44.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": false,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    50.45,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000008",
+     "outcome": "sent"
+    }
+   ],
+   [
+    51.45,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": true,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    52.45,
+    {
+     "v": 1,
+     "type": "doorbell_call",
+     "call": "c56a4180-65aa-42ec-a945-5fd21dec0538",
+     "state": "failed",
+     "reason": "refused"
+    }
+   ],
+   [
+    53.45,
+    {
+     "v": 1,
+     "type": "doorbell_clip",
+     "id": "AAAAAAAAAAAAAAAAAAAAAAAA",
+     "part": 0,
+     "parts": 0,
+     "data": ""
+    }
+   ],
+   [
+    54.45,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000009",
+     "outcome": "received",
+     "execution": "mock-only"
+    }
+   ],
+   [
+    58.45,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    59.45,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": true
+     }
+    }
+   ],
+   [
+    59.45,
+    {
+     "v": 1,
+     "type": "doorbell_event",
+     "event": {
+      "id": "CLN03PoeDff7bRdFfGKtF6H3",
+      "kind": "ring",
+      "at": "<utc>",
+      "clip": false
+     }
+    }
+   ],
+   [
+    60.45,
+    {
+     "v": 1,
+     "type": "doorbell_clip",
+     "id": "CLN03PoeDff7bRdFfGKtF6H3",
+     "part": 0,
+     "parts": 0,
+     "data": ""
+    }
+   ],
+   [
+    61.0,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": false
+     }
+    }
+   ],
+   [
+    62.45,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ]
+  ],
+  "tablet-c": [
+   [
+    0.5,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "Kitchen",
+      "controls": [
+       {
+        "id": "notice",
+        "type": "text",
+        "label": "Hello"
+       },
+       {
+        "id": "press",
+        "type": "button",
+        "label": "Press"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    0.75,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    0.75,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    0.75,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": false
+     }
+    }
+   ],
+   [
+    0.75,
+    {
+     "v": 1,
+     "type": "doorbell_call_ready",
+     "answerable": true
+    }
+   ],
+   [
+    2.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 100,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    8.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 70,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": true,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    10.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    16.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 70,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": [
+        "kitchen"
+       ]
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    20.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    24.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 30,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": true,
+       "level": 50,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": true,
+       "level": 55,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": true,
+       "level": 20,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": [
+        "kitchen",
+        "table"
+       ]
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": true,
+      "all_on": true
+     }
+    }
+   ],
+   [
+    30.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    36.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": "evening",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": false,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    40.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    44.45,
+    {
+     "v": 1,
+     "type": "room_lights",
+     "lights": [
+      {
+       "id": "kitchen",
+       "label": "Kitchen",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": "bright",
+       "modes": [
+        "bright",
+        "evening"
+       ]
+      },
+      {
+       "id": "counter",
+       "label": "Counter",
+       "area": "Kitchen",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "table",
+       "label": "Table",
+       "area": "Eating",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "corner_lamp",
+       "label": "Corner lamp",
+       "area": "Sitting",
+       "available": false,
+       "on": null,
+       "level": null,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "mode": null,
+       "modes": []
+      },
+      {
+       "id": "hall",
+       "label": "Hall",
+       "area": "Hall",
+       "available": true,
+       "on": false,
+       "level": null,
+       "tone": null,
+       "tones": [],
+       "mode": null,
+       "modes": []
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "label": "Morning",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "cooking",
+       "label": "Cooking",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "evening",
+       "label": "Evening",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      },
+      {
+       "id": "full_on",
+       "label": "Full on",
+       "available": true,
+       "active": false,
+       "adjusted": []
+      }
+     ],
+     "room": {
+      "available": true,
+      "any_on": false,
+      "all_on": false
+     }
+    }
+   ],
+   [
+    50.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    51.45,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": true,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    59.45,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": true
+     }
+    }
+   ],
+   [
+    59.45,
+    {
+     "v": 1,
+     "type": "doorbell_event",
+     "event": {
+      "id": "CLN03PoeDff7bRdFfGKtF6H3",
+      "kind": "ring",
+      "at": "<utc>",
+      "clip": false
+     }
+    }
+   ],
+   [
+    60.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    61.0,
+    {
+     "v": 1,
+     "type": "doorbell",
+     "doorbell": {
+      "id": "front_door",
+      "label": "Front door",
+      "available": false
+     }
+    }
+   ],
+   [
+    70.75,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ]
+  ]
+ },
+ "sweep": {
+  "frames": 5112,
+  "taken": 69,
+  "sha256": "67d69c3bc000915e798266f6ce3dcf569c5da511d364c3b8f7455d78ae9781c4"
+ }
+}

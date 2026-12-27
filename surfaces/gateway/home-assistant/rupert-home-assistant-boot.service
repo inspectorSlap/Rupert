@@ -1,0 +1,17 @@
+[Unit]
+Description=Start the existing bounded Rupert Home Assistant container once at boot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/var/lib/rupert-home-assistant/image-digest.txt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/rupert-home-assistant/start_on_boot.py
+RemainAfterExit=yes
+Restart=no
+TimeoutStartSec=150
+TimeoutStopSec=60
+
+[Install]
+WantedBy=multi-user.target

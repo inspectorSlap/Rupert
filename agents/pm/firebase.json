@@ -1,0 +1,79 @@
+{
+  "functions": {
+    "source": "functions",
+    "codebase": "rupert",
+    "ignore": [
+      "node_modules",
+      "shared",
+      "shared-src",
+      ".git",
+      "**/*.test.*",
+      "test",
+      ".env.example",
+      "env.example",
+      "**/*.log"
+    ],
+    "predeploy": [
+      "node \"$PROJECT_DIR/scripts/check-deploy-config.cjs\"",
+      "npm --prefix \"$RESOURCE_DIR\" run build"
+    ]
+  },
+  "hosting": {
+    "public": "hosting.local",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "predeploy": [
+      "node \"$PROJECT_DIR/scripts/render-installation.cjs\" --deploy"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin-allow-popups"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/api/**",
+        "run": {
+          "serviceId": "api",
+          "region": "us-central1"
+        }
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules.local",
+    "indexes": "firestore.indexes.json",
+    "predeploy": [
+      "node \"$PROJECT_DIR/scripts/render-installation.cjs\" --deploy"
+    ]
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080,
+      "host": "127.0.0.1"
+    },
+    "functions": {
+      "port": 5001
+    },
+    "pubsub": {
+      "port": 8085
+    },
+    "storage": {
+      "port": 9199
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    },
+    "singleProjectMode": true
+  }
+}

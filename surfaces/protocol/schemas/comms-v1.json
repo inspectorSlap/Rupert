@@ -1,0 +1,1397 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "comms-v1.json",
+ "title": "The family's messages on a tablet (comms-v1)",
+ "x-contract": "comms-v1",
+ "x-doc": "protocol/comms-v1.md",
+ "x-capabilities": [
+  "comms-v1"
+ ],
+ "description": "Designed and wired into the gateway 2026-12-13. Threads, people and messages; which service carries them is never on the wire.",
+ "x-contexts": {
+  "comms": {
+   "description": "A gateway with the messages service, a session that advertised comms-v1.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1",
+     "comms-v1"
+    ],
+    "comms": true
+   },
+   "gateway": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "comms": true
+   },
+   "runtime": {
+    "features": [
+     "comms"
+    ]
+   }
+  },
+  "no-comms": {
+   "description": "A gateway without it: comms-v1 is refused.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1"
+    ]
+   },
+   "gateway": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    }
+   },
+   "runtime": {
+    "features": []
+   }
+  }
+ },
+ "$defs": {
+  "capabilities": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "$ref": "transport-v1.json#/$defs/capabilities",
+   "examples": [
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1",
+      "comms-v1"
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "before the base",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "comms-v1",
+       "light-state-v1"
+      ]
+     }
+    }
+   ]
+  },
+  "capabilities_none": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "no-comms",
+   "$ref": "transport-v1.json#/$defs/capabilities",
+   "examples": [
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1"
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "messages to a gateway without them",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "comms-v1"
+      ]
+     }
+    }
+   ]
+  },
+  "person": {
+   "type": "object",
+   "required": [
+    "id",
+    "name"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": {
+      "$const": "comms_name_units_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "no-c0"
+    }
+   },
+   "additionalProperties": false
+  },
+  "thread": {
+   "type": "object",
+   "required": [
+    "id",
+    "title",
+    "people",
+    "can",
+    "unseen"
+   ],
+   "additionalProperties": false,
+   "description": "One conversation. `can`: what may be sent into it; a screen offers only that.",
+   "properties": {
+    "id": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": {
+      "$const": "comms_name_units_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "no-c0"
+    },
+    "people": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": {
+      "$const": "comms_people_most"
+     },
+     "items": {
+      "$ref": "#/$defs/person"
+     }
+    },
+    "can": {
+     "type": "array",
+     "uniqueItems": true,
+     "maxItems": 3,
+     "items": {
+      "enum": {
+       "$const": "comms_sendable"
+      }
+     }
+    },
+    "unseen": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "comms_unseen_most"
+     }
+    }
+   }
+  },
+  "message": {
+   "type": "object",
+   "required": [
+    "id",
+    "thread",
+    "from",
+    "at",
+    "kind",
+    "state",
+    "text",
+    "seconds",
+    "reason",
+    "seen",
+    "seq"
+   ],
+   "additionalProperties": false,
+   "description": "One message. `text` is its words, a caption, or for `other` the word for what it was. `reason` only where it failed.",
+   "properties": {
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "thread": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "from": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "at": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 4294967295
+    },
+    "kind": {
+     "enum": {
+      "$const": "comms_kinds"
+     }
+    },
+    "state": {
+     "enum": {
+      "$const": "comms_states"
+     }
+    },
+    "text": {
+     "type": "string",
+     "maxLength": {
+      "$const": "comms_text_units_most"
+     },
+     "x-length-unit": "utf16"
+    },
+    "seconds": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "comms_seconds_most"
+     }
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "const": ""
+      },
+      {
+       "enum": {
+        "$const": "comms_reasons"
+       }
+      }
+     ]
+    },
+    "seen": {
+     "type": "boolean"
+    },
+    "seq": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    }
+   },
+   "if": {
+    "properties": {
+     "state": {
+      "const": "failed"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "reason": {
+      "enum": {
+       "$const": "comms_reasons"
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "reason": {
+      "const": ""
+     }
+    }
+   }
+  },
+  "comms_page": {
+   "description": "Asks for the newest messages of a thread, or those before one already here.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "thread"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_page"
+    },
+    "thread": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "before": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 2147483647
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_page",
+     "thread": "family"
+    },
+    {
+     "v": 1,
+     "type": "comms_page",
+     "thread": "family",
+     "before": 30
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "before nothing",
+     "frame": {
+      "v": 1,
+      "type": "comms_page",
+      "thread": "family",
+      "before": 0
+     }
+    }
+   ]
+  },
+  "comms_send": {
+   "description": "One new message, under an id the tablet makes. A recording (16 kHz, 16-bit, mono, little-endian) or a picture (JPEG) follows at once in comms_part frames.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "thread",
+    "kind"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_send"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "thread": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "kind": {
+     "enum": {
+      "$const": "comms_sendable"
+     }
+    },
+    "text": {
+     "type": "string",
+     "maxLength": {
+      "$const": "comms_text_units_most"
+     },
+     "x-length-unit": "utf16",
+     "minLength": 1
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 2,
+     "maximum": {
+      "$const": "comms_upload_bytes_most"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "text"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "text"
+      ],
+      "not": {
+       "required": [
+        "bytes"
+       ]
+      }
+     },
+     "else": {
+      "required": [
+       "bytes"
+      ]
+     }
+    }
+   ],
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_send",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+     "thread": "family",
+     "kind": "text",
+     "text": "We are having pizza"
+    },
+    {
+     "v": 1,
+     "type": "comms_send",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "thread": "family",
+     "kind": "voice",
+     "bytes": 352000
+    },
+    {
+     "v": 1,
+     "type": "comms_send",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+     "thread": "family",
+     "kind": "photo",
+     "bytes": 210345,
+     "text": "Look 🚀"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "words without words",
+     "frame": {
+      "v": 1,
+      "type": "comms_send",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+      "thread": "family",
+      "kind": "text"
+     }
+    },
+    {
+     "why": "words with bytes",
+     "frame": {
+      "v": 1,
+      "type": "comms_send",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+      "thread": "family",
+      "kind": "text",
+      "text": "x",
+      "bytes": 10
+     }
+    },
+    {
+     "why": "a recording without its size",
+     "frame": {
+      "v": 1,
+      "type": "comms_send",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+      "thread": "family",
+      "kind": "voice"
+     }
+    },
+    {
+     "why": "a kind nobody sends",
+     "frame": {
+      "v": 1,
+      "type": "comms_send",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+      "thread": "family",
+      "kind": "other",
+      "text": "x"
+     }
+    }
+   ]
+  },
+  "comms_part": {
+   "description": "The next piece of the message being sent, in order from 0; every piece but the last is full.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "part",
+    "data"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_part"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "part": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "comms_upload_parts_most"
+     }
+    },
+    "data": {
+     "type": "string",
+     "x-base64": {
+      "minBytes": 1,
+      "maxBytes": {
+       "$const": "comms_part_bytes_most"
+      }
+     }
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_part",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "part": 0,
+     "data": "c2l4dGVlbiBieXRlcyBvaw=="
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an empty part",
+     "frame": {
+      "v": 1,
+      "type": "comms_part",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "part": 0,
+      "data": ""
+     }
+    }
+   ]
+  },
+  "comms_again": {
+   "description": "Try again: a message that failed, by the person's own tap.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_again"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_again",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "no id",
+     "frame": {
+      "v": 1,
+      "type": "comms_again",
+      "id": ""
+     }
+    }
+   ]
+  },
+  "comms_seen": {
+   "description": "This message has been read, heard or looked at here.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "thread",
+    "id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_seen"
+    },
+    "thread": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_seen",
+     "thread": "family",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "no thread",
+     "frame": {
+      "v": 1,
+      "type": "comms_seen",
+      "thread": "",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0"
+     }
+    }
+   ]
+  },
+  "comms_media_get": {
+   "description": "Asks for a message's recording or picture.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "variant"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_media_get"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "variant": {
+     "enum": {
+      "$const": "comms_variants"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "comms"
+    ],
+    "capabilities": [
+     "comms-v1"
+    ]
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_media_get",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+     "variant": "full"
+    },
+    {
+     "v": 1,
+     "type": "comms_media_get",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+     "variant": "thumb"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "another size",
+     "frame": {
+      "v": 1,
+      "type": "comms_media_get",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+      "variant": "raw"
+     }
+    }
+   ]
+  },
+  "comms": {
+   "description": "The threads this tablet has, who it speaks for, and whether it is a quiet hour. First after the capabilities, then at every change. Not online: the messages service is away; nothing can be sent.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "online",
+    "me",
+    "quiet",
+    "threads"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms"
+    },
+    "online": {
+     "type": "boolean"
+    },
+    "me": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "quiet": {
+     "type": "boolean"
+    },
+    "threads": {
+     "type": "array",
+     "maxItems": {
+      "$const": "comms_threads_most"
+     },
+     "items": {
+      "$ref": "#/$defs/thread"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms",
+     "online": true,
+     "me": "robin",
+     "quiet": false,
+     "threads": [
+      {
+       "id": "family",
+       "title": "Family",
+       "people": [
+        {
+         "id": "robin",
+         "name": "Robin"
+        },
+        {
+         "id": "alex",
+         "name": "Alex"
+        },
+        {
+         "id": "sam",
+         "name": "Sam"
+        }
+       ],
+       "can": [
+        "text",
+        "voice",
+        "photo"
+       ],
+       "unseen": 1
+      }
+     ]
+    },
+    {
+     "v": 1,
+     "type": "comms",
+     "online": false,
+     "me": "robin",
+     "quiet": false,
+     "threads": []
+    },
+    {
+     "v": 1,
+     "type": "comms",
+     "online": true,
+     "me": "robin",
+     "quiet": true,
+     "threads": [
+      {
+       "id": "family",
+       "title": "Family",
+       "people": [
+        {
+         "id": "robin",
+         "name": "Robin"
+        },
+        {
+         "id": "alex",
+         "name": "Alex"
+        },
+        {
+         "id": "sam",
+         "name": "Sam"
+        }
+       ],
+       "can": [
+        "text",
+        "voice",
+        "photo"
+       ],
+       "unseen": 1
+      },
+      {
+       "id": "gran",
+       "title": "Gran",
+       "people": [
+        {
+         "id": "robin",
+         "name": "Robin"
+        },
+        {
+         "id": "alex",
+         "name": "Alex"
+        }
+       ],
+       "can": [
+        "text"
+       ],
+       "unseen": 0
+      }
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "a thread that can do something unheard of",
+     "frame": {
+      "v": 1,
+      "type": "comms",
+      "online": true,
+      "me": "robin",
+      "quiet": false,
+      "threads": [
+       {
+        "id": "family",
+        "title": "Family",
+        "people": [
+         {
+          "id": "robin",
+          "name": "Robin"
+         },
+         {
+          "id": "alex",
+          "name": "Alex"
+         },
+         {
+          "id": "sam",
+          "name": "Sam"
+         }
+        ],
+        "can": [
+         "call"
+        ],
+        "unseen": 1
+       }
+      ]
+     }
+    },
+    {
+     "why": "a thread of one",
+     "frame": {
+      "v": 1,
+      "type": "comms",
+      "online": true,
+      "me": "robin",
+      "quiet": false,
+      "threads": [
+       {
+        "id": "family",
+        "title": "Family",
+        "people": [
+         {
+          "id": "robin",
+          "name": "Robin"
+         }
+        ],
+        "can": [
+         "text",
+         "voice",
+         "photo"
+        ],
+        "unseen": 1
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "comms_messages": {
+   "description": "A page of a thread, oldest first. `more`: there are older ones.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "thread",
+    "messages",
+    "more"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_messages"
+    },
+    "thread": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "messages": {
+     "type": "array",
+     "maxItems": {
+      "$const": "comms_page_most"
+     },
+     "items": {
+      "$ref": "#/$defs/message"
+     }
+    },
+    "more": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_messages",
+     "thread": "family",
+     "messages": [
+      {
+       "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+       "thread": "family",
+       "from": "alex",
+       "at": 1797176460,
+       "kind": "voice",
+       "state": "received",
+       "text": "",
+       "seconds": 12,
+       "reason": "",
+       "seen": false,
+       "seq": 41
+      },
+      {
+       "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+       "thread": "family",
+       "from": "robin",
+       "at": 1797176460,
+       "kind": "text",
+       "state": "failed",
+       "text": "We are having pizza",
+       "seconds": 0,
+       "reason": "offline",
+       "seen": true,
+       "seq": 42
+      }
+     ],
+     "more": true
+    },
+    {
+     "v": 1,
+     "type": "comms_messages",
+     "thread": "family",
+     "messages": [],
+     "more": false
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "failed without a reason",
+     "frame": {
+      "v": 1,
+      "type": "comms_messages",
+      "thread": "family",
+      "messages": [
+       {
+        "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+        "thread": "family",
+        "from": "alex",
+        "at": 1797176460,
+        "kind": "voice",
+        "state": "failed",
+        "text": "",
+        "seconds": 12,
+        "reason": "",
+        "seen": false,
+        "seq": 41
+       }
+      ],
+      "more": false
+     }
+    },
+    {
+     "why": "sent with a reason",
+     "frame": {
+      "v": 1,
+      "type": "comms_messages",
+      "thread": "family",
+      "messages": [
+       {
+        "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+        "thread": "family",
+        "from": "alex",
+        "at": 1797176460,
+        "kind": "voice",
+        "state": "sent",
+        "text": "",
+        "seconds": 12,
+        "reason": "offline",
+        "seen": false,
+        "seq": 41
+       }
+      ],
+      "more": false
+     }
+    }
+   ]
+  },
+  "comms_message": {
+   "description": "A message that is new, or whose state changed (the same id).",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "message"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_message"
+    },
+    "message": {
+     "$ref": "#/$defs/message"
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_message",
+     "message": {
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+      "thread": "family",
+      "from": "alex",
+      "at": 1797176460,
+      "kind": "text",
+      "state": "received",
+      "text": "WOW. Fly it Saturday?",
+      "seconds": 0,
+      "reason": "",
+      "seen": false,
+      "seq": 41
+     }
+    },
+    {
+     "v": 1,
+     "type": "comms_message",
+     "message": {
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+      "thread": "family",
+      "from": "alex",
+      "at": 1797176460,
+      "kind": "other",
+      "state": "received",
+      "text": "video",
+      "seconds": 0,
+      "reason": "",
+      "seen": false,
+      "seq": 41
+     }
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "a state there is not",
+     "frame": {
+      "v": 1,
+      "type": "comms_message",
+      "message": {
+       "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+       "thread": "family",
+       "from": "alex",
+       "at": 1797176460,
+       "kind": "voice",
+       "state": "read",
+       "text": "",
+       "seconds": 12,
+       "reason": "",
+       "seen": false,
+       "seq": 41
+      }
+     }
+    }
+   ]
+  },
+  "comms_refused": {
+   "description": "The message under this id was not taken and is nowhere but on the tablet.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "reason"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_refused"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "reason": {
+     "enum": [
+      "offline",
+      "refused"
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_refused",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+     "reason": "offline"
+    },
+    {
+     "v": 1,
+     "type": "comms_refused",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "reason": "refused"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "for no reason",
+     "frame": {
+      "v": 1,
+      "type": "comms_refused",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad1",
+      "reason": ""
+     }
+    }
+   ]
+  },
+  "comms_media": {
+   "description": "A recording (Ogg Opus, mono) or a picture (JPEG) in pieces, in order. No parts: there is none (any more).",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "comms",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "variant",
+    "part",
+    "parts",
+    "data"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "comms_media"
+    },
+    "id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "variant": {
+     "enum": {
+      "$const": "comms_variants"
+     }
+    },
+    "part": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "comms_media_parts_most"
+     }
+    },
+    "parts": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "comms_media_parts_most"
+     }
+    },
+    "data": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "x-rules": [
+    "clip-part"
+   ],
+   "if": {
+    "properties": {
+     "parts": {
+      "const": 0
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "part": {
+      "const": 0
+     },
+     "data": {
+      "const": ""
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "data": {
+      "type": "string",
+      "x-base64": {
+       "minBytes": 1,
+       "maxBytes": {
+        "$const": "comms_part_bytes_most"
+       }
+      }
+     }
+    }
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "comms_media",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+     "variant": "full",
+     "part": 0,
+     "parts": 2,
+     "data": "c2l4dGVlbiBieXRlcyBvaw=="
+    },
+    {
+     "v": 1,
+     "type": "comms_media",
+     "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+     "variant": "full",
+     "part": 0,
+     "parts": 0,
+     "data": ""
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "a part past the last",
+     "frame": {
+      "v": 1,
+      "type": "comms_media",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+      "variant": "full",
+      "part": 2,
+      "parts": 2,
+      "data": "c2l4dGVlbiBieXRlcyBvaw=="
+     }
+    },
+    {
+     "why": "none, with data",
+     "frame": {
+      "v": 1,
+      "type": "comms_media",
+      "id": "7d444840-9dc0-11d1-b245-5ffdce74fad0",
+      "variant": "full",
+      "part": 0,
+      "parts": 0,
+      "data": "c2l4dGVlbiBieXRlcyBvaw=="
+     }
+    }
+   ]
+  }
+ }
+}

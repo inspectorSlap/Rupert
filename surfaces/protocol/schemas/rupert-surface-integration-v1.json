@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rupert-surface-integration-v1.json",
+  "title": "Rupert Surface integration v1: the read-only status document the gateway fetches",
+  "x-contract": "rupert-surface-integration-v1",
+  "x-doc": "protocol/rupert-surface-integration-v1.md",
+  "x-contexts": {
+    "upstream": {
+      "description": "The gateway's adapter in contract rupert-surface-v1 (gateway/rupertlife.py rupert_surface_v1).",
+      "context": {},
+      "gateway": {"file": "integration"},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "status": {
+      "description": "Unknown additive fields are ignored.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "upstream",
+      "type": "object",
+      "required": ["version", "generatedAt", "lastBrainTickAt", "feed", "notifications"],
+      "properties": {
+        "version": {"$ref": "constants.json#/$defs/version"},
+        "generatedAt": {"type": "string", "x-format": "iso-zoned"},
+        "lastBrainTickAt": {"type": ["string", "null"], "x-format": "iso-zoned"},
+        "feed": {"type": "array", "maxItems": {"$const": "integration_feed_most"}, "items": {"$ref": "#/$defs/feed_entry"}},
+        "notifications": {"type": "array", "maxItems": {"$const": "integration_notifications_most"}, "items": {"$ref": "#/$defs/notification"}}
+      },
+      "examples": [
+        {"version": 1, "generatedAt": "2026-12-10T08:00:00Z", "lastBrainTickAt": "2026-12-10T07:59:00.123+00:00",
+         "feed": [{"id": "f1", "title": "Morning", "body": "Clear skies today.", "createdAt": "2026-12-10T07:00:00Z", "extra": 1}],
+         "notifications": [{"id": "n1", "channel": "home", "body": "Bins go out tonight.", "deliveredAt": null}],
+         "additive": {"ignored": true}},
+        {"version": 1, "generatedAt": "2026-12-10T08:00:00-05:00", "lastBrainTickAt": null, "feed": [], "notifications": []}
+      ],
+      "x-invalid-examples": [
+        {"why": "a time without a zone", "frame": {"version": 1, "generatedAt": "2026-12-10T08:00:00", "lastBrainTickAt": null, "feed": [], "notifications": []}},
+        {"why": "no lastBrainTickAt", "frame": {"version": 1, "generatedAt": "2026-12-10T08:00:00Z", "feed": [], "notifications": []}},
+        {"why": "six feed entries", "frame": {"version": 1, "generatedAt": "2026-12-10T08:00:00Z", "lastBrainTickAt": null, "notifications": [], "feed": [
+          {"id": "1", "title": "", "body": "", "createdAt": null}, {"id": "2", "title": "", "body": "", "createdAt": null}, {"id": "3", "title": "", "body": "", "createdAt": null},
+          {"id": "4", "title": "", "body": "", "createdAt": null}, {"id": "5", "title": "", "body": "", "createdAt": null}, {"id": "6", "title": "", "body": "", "createdAt": null}]}},
+        {"why": "version 2", "frame": {"version": 2, "generatedAt": "2026-12-10T08:00:00Z", "lastBrainTickAt": null, "feed": [], "notifications": []}}
+      ]
+    },
+    "feed_entry": {
+      "type": "object",
+      "required": ["id", "title", "body", "createdAt"],
+      "properties": {
+        "id": {"type": "string", "maxLength": {"$const": "integration_id_most"}},
+        "title": {"type": "string", "maxLength": {"$const": "integration_title_most"}},
+        "body": {"type": "string", "maxLength": {"$const": "integration_body_most"}},
+        "createdAt": {"type": ["string", "null"], "x-format": "iso-zoned"}
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["id", "channel", "body", "deliveredAt"],
+      "properties": {
+        "id": {"type": "string", "maxLength": {"$const": "integration_id_most"}},
+        "channel": {"type": "string", "maxLength": {"$const": "integration_channel_most"}},
+        "body": {"type": "string", "maxLength": {"$const": "integration_body_most"}},
+        "deliveredAt": {"type": ["string", "null"], "x-format": "iso-zoned"}
+      }
+    }
+  }
+}

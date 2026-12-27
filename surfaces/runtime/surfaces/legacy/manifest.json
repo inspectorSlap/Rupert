@@ -1,0 +1,7 @@
+{
+  "id": "legacy",
+  "title": "Default",
+  "privilege": "none",
+  "orientation": "portrait",
+  "note": "The interface that shipped before packs: what a tablet shows when it is not told a pack, or is told one this runtime does not bundle (runtime/Main.qml). Descriptive only; it grants nothing."
+}

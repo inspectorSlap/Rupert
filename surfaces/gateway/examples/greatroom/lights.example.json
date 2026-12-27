@@ -1,0 +1,32 @@
+{
+  "base_url": "http://127.0.0.1:8123",
+  "token": "put-a-home-assistant-token-here",
+  "bindings": {
+    "counter": "light.example_counter",
+    "pantry": "light.example_pantry",
+    "table": "light.example_table",
+    "window_seat": "light.example_window_seat",
+    "stove": "light.example_stove",
+    "corner_lamp": "light.example_corner_lamp",
+    "hall": "light.example_hall"
+  },
+  "labels": {
+    "counter": "Counter",
+    "pantry": "Pantry",
+    "table": "Table",
+    "window_seat": "Window seat",
+    "stove": "Wood stove",
+    "corner_lamp": "Corner lamp",
+    "hall": "Hall"
+  },
+  "allowed_devices": [
+    "greatroom-tablet"
+  ],
+  "allow_local_http": true,
+  "modes": {
+    "counter": {
+      "select": "input_select.example_counter_mode",
+      "script": "script.example_counter_mode"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "room": "den",
+  "name": "Den",
+  "state": "/var/lib/rupert-gateway-den-cache",
+  "capabilities": {
+    "lights": {"config": "lights.json", "second_attempt": true},
+    "light-groups": {"id": "den", "room_entity": true, "members": ["den_window", "den_reading"], "room_scenes": "room-scenes.json", "ceiling": "den_ceiling"},
+    "tv": {"config": "tv.json", "name": "Projector"}
+  }
+}

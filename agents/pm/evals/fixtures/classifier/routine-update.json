@@ -1,0 +1,43 @@
+{
+  "fixtureId": "example-routine-update",
+  "surface": "classifier",
+  "description": "A client asks for a small website change with no deadline.",
+  "tags": [
+    "low",
+    "action:create"
+  ],
+  "source": {
+    "collection": "synthetic",
+    "originalId": "example-routine-update",
+    "scrubbed": true,
+    "seededAt": "2026-01-05T15:00:00.000Z"
+  },
+  "input": {
+    "messageId": "example-message",
+    "threadId": "example-thread",
+    "subject": "Opening hours",
+    "from": "Maya Lin <maya.lin@harbor.example>",
+    "fromEmail": "maya.lin@harbor.example",
+    "toEmails": [
+      "robin.ellis@northstar.example"
+    ],
+    "ccEmails": [],
+    "sender": {
+      "brand": "tideline",
+      "name": "Maya Lin"
+    },
+    "date": "2026-01-05T15:00:00.000Z",
+    "body": "Hi Robin, please change Saturday's hours on the store page to 9 to 5. No rush."
+  },
+  "expected": {
+    "structured": {
+      "action": "create",
+      "brand": "tideline",
+      "list": "customer_website",
+      "confidence": "high",
+      "meetingDetected": false,
+      "thread_context": "new-thread",
+      "urgencyTier": "low"
+    }
+  }
+}

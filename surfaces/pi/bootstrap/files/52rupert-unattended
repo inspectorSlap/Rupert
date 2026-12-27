@@ -1,0 +1,16 @@
+// Rupert Pi: daily Debian and Debian-Security updates, never an automatic reboot, Docker excluded
+// (a nightly Docker restart could leave Home Assistant stopped: its container restarts only on
+// failure). Installed by pi/bootstrap/bootstrap.py as
+// /etc/apt/apt.conf.d/52rupert-unattended. Docker is updated by hand.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=${distro_codename},label=Debian";
+        "origin=Debian,codename=${distro_codename},label=Debian-Security";
+        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+};
+Unattended-Upgrade::Package-Blacklist {
+        "docker.io";
+        "docker-cli";
+        "containerd";
+        "runc";
+};
+Unattended-Upgrade::Automatic-Reboot "false";

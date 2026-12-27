@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "Rupert Surfaces",
+  "controls": [
+    {
+      "id": "source_status",
+      "type": "text",
+      "label": "Connecting to the gateway."
+    }
+  ]
+}

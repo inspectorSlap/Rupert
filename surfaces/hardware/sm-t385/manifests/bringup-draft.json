@@ -1,0 +1,52 @@
+{
+  "status": "bootloader_and_first_linux_boot_verified",
+  "scope": "one identified SM-T385 development tablet",
+  "waived": [
+    "stock firmware acquisition",
+    "all backups"
+  ],
+  "phase_1": {
+    "purpose": "install upstream second-stage bootloader, then verify fastboot",
+    "artifact": "lk2nd-gta2slte.img",
+    "source_repository": "https://github.com/akprof2000/samsung-t385-postmarketos",
+    "source_commit": "e6bca89d3f8fc306895c60b213bae740df2a4bb4",
+    "sha256": "172a4d9deeadb7b0679fe00c06ac6101065477b9d72ef210ec0386af6b7be709",
+    "bytes": 1394688,
+    "only_allowed_write_target_if_approved": "BOOT",
+    "pit_partition_id": 23,
+    "partition_bytes": 33554432,
+    "all_other_partition_writes": "forbidden",
+    "proposed_command_template": "samloader flash --no-reboot --partition BOOT <verified-lk2nd-gta2slte.img>",
+    "prohibited_options": [
+      "--erase",
+      "--pit",
+      "--skip-size-check",
+      "--disable-verity",
+      "--disable-verification",
+      "--csc-code"
+    ],
+    "gates": [
+      "explicit approval of this exact BOOT-only overwrite and stated binary/Knox risks",
+      "recheck artifact hash and the one connected development tablet identity",
+      "retain partition size checks and stop on any Samsung rejection"
+    ],
+    "lock_status_note": "OEM unlocking enabled and confirmed by ADB; Download screen FRP/OEM fields unavailable. Do not infer FRP off. Stop on Samsung rejection.",
+    "operator_approval": "Approved \u2014 go ahead with the BOOT-only write and test fastboot."
+  },
+  "phase_2": {
+    "status": "userdata_installed_linux_boot_usb_ssh_verified",
+    "rootfs_image": "samsung-gta2slte-mbr.img",
+    "kernel_image": null,
+    "write_targets": [
+      "USERDATA"
+    ],
+    "reason": "Image built and validated; establish lk2nd partition mapping before proposing a rootfs write target.",
+    "rootfs_image_sha256": "aeb95c859d8f5166e451e71470794b868d59422d5733235cab75ae42074fb68d",
+    "image_bytes": 3152019456,
+    "live_target_bytes": 11421069312,
+    "sparse_chunk_bytes": 268435456,
+    "operator_approval": "Approved \u2014 go ahead with the USERDATA-only flash and first Linux boot.",
+    "layout": "msdos"
+  },
+  "operator_observed_oem_unlock_setting": "enabled_confirmed_by_adb"
+}

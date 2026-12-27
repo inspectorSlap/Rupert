@@ -1,0 +1,9 @@
+{
+  "id": "manylights",
+  "title": "Many lights",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": [],
+  "optionalCapabilities": ["lights.room", "room.names", "tv", "weather", "power.phase", "doorbell", "doorbell.call"],
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. A layout: the lights, their areas and the scenes come from the gateway's room-lights file (room-lights-v1), the room's name and its TV from its settings. A scene with no icon of its own shows its first letter."
+}

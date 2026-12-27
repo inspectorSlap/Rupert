@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "seasons": {
+    "winter": {"from": "12-01", "to": "02-28"}
+  },
+  "scenes": [
+    {"id": "sketch", "label": "Sketch", "lamps": {"level": 90, "tone": "daylight"}, "ceiling": {"level": 100}},
+    {"id": "gallery", "label": "Gallery", "lamps": {"level": 40, "tone": "warm"}, "ceiling": {"level": 60}},
+    {"id": "wind_down", "label": "Wind down", "lamps": {"level": 15, "tone": "candle"}, "ceiling": {"level": 0}},
+    {"id": "all_off", "lamps": {"level": 0}, "ceiling": {"level": 0}},
+    {"id": "first_snow", "label": "First snow", "season": "winter", "lamps": {"level": 100, "tone": "white"}, "ceiling": {"level": 0}},
+    {"id": "lanterns", "label": "Lanterns", "season": "winter", "lamps": {"level": 70, "tones": {"studio_desk": "red", "studio_shelf": "purple"}}, "ceiling": {"level": 0}}
+  ]
+}

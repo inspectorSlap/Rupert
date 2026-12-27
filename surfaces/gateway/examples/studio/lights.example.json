@@ -1,0 +1,19 @@
+{
+  "base_url": "http://127.0.0.1:8123",
+  "token": "put-a-home-assistant-token-here",
+  "bindings": {
+    "studio_desk": "light.example_studio_desk",
+    "studio_shelf": "light.example_studio_shelf",
+    "studio_track": "light.example_studio_track"
+  },
+  "labels": {
+    "studio_desk": "Desk",
+    "studio_shelf": "Shelf",
+    "studio_track": "Track lights"
+  },
+  "allowed_devices": [
+    "studio-tablet"
+  ],
+  "allow_local_http": true,
+  "group_entity": "light.example_studio_lamps"
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+# The checklist for mapping an app's letter grid, from a draft map. Dry run unless --send. See tv_grid_session.py.
+exec python3 "$(dirname -- "$0")/tv_grid_session.py" "$@"

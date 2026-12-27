@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "scenes": [
+    {"id": "morning", "lamps": {"level": 50, "tone": "warm"}},
+    {"id": "homework", "lamps": {"level": 80, "tone": "neutral"}},
+    {"id": "project", "lamps": {"level": 100, "tone": "daylight"}},
+    {"id": "chill", "lamps": {"level": 40, "tone": "warm"}},
+    {"id": "bedtime", "lamps": {"level": 10, "tone": "candle"}},
+    {"id": "all_off", "lamps": {"level": 0}}
+  ]
+}

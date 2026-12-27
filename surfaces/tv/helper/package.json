@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Only so that Node reads these as plain scripts, whatever repository this folder is in. The TV gets no copy.",
+  "type": "commonjs"
+}

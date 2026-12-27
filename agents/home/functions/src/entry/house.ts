@@ -1,0 +1,33 @@
+import { onRequest } from 'firebase-functions/v2/https';
+import { logger } from 'firebase-functions/v2';
+import { takeRead } from '../groceries/cart';
+import { applyChanges } from '../groceries/changes';
+import { keptFeed, keptOrders, refreshFeed } from '../groceries/feed';
+import { authorizeHouse } from '../house/credentials';
+import { noteContact } from '../house/contact';
+import { handleHouse } from '../house/handler';
+import { getDb, REGION } from '../platform/runtime';
+import { readPublications } from '../publications/store';
+
+/** What the Pi calls. Public by address, closed by credential; it binds no secret. */
+export const house = onRequest({ region: REGION, cors: false, invoker: 'public', maxInstances: 2, timeoutSeconds: 60, memory: '512MiB' }, async (req, res) => {
+  const db = getDb();
+  try {
+    const r = await handleHouse(
+      { method: req.method, path: req.path, authorization: req.get('authorization'), ifNoneMatch: req.get('if-none-match'), body: req.rawBody?.toString('utf8') },
+      {
+        authorize: (authorization, channel) => authorizeHouse(db, authorization, channel, Date.now()),
+        publications: () => readPublications(db),
+        groceries: () => keptFeed(db, Date.now()),
+        orders: () => keptOrders(db),
+        change: (changes) => applyChanges(db, changes, Date.now()),
+        cart: async (read) => { const call = await takeRead(db, read, Date.now()); await refreshFeed(db, Date.now()); return call; },
+        noteContact: (home) => noteContact(db, home, Date.now()),
+      },
+    );
+    res.status(r.status).set(r.headers).end(r.body);
+  } catch (err) {
+    logger.error('house: request failed', { path: req.path, err: (err as Error)?.message });
+    res.status(500).json({ error: 'internal' });
+  }
+});

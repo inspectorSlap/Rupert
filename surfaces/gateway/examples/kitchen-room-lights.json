@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "lights": [
+    {"id": "kitchen", "label": "Kitchen", "area": "Kitchen", "modes": ["bright", "evening"]},
+    {"id": "counter", "label": "Counter", "area": "Kitchen"},
+    {"id": "table", "label": "Table", "area": "Eating"},
+    {"id": "corner_lamp", "label": "Corner lamp", "area": "Sitting", "tones": true},
+    {"id": "hall", "label": "Hall", "area": "Hall"}
+  ],
+  "scenes": [
+    {"id": "morning", "label": "Morning", "lights": {
+      "kitchen": {"level": 15, "mode": "evening"}, "counter": {"level": 10},
+      "table": {"level": 0}, "corner_lamp": {"level": 10, "tone": "warm"}, "hall": {"level": 0}}},
+    {"id": "cooking", "label": "Cooking", "lights": {
+      "kitchen": {"level": 100, "mode": "bright"}, "counter": {"level": 80},
+      "table": {"level": 30}, "corner_lamp": {"level": 40}, "hall": {"level": 30}}},
+    {"id": "dinner", "label": "Dinner", "lights": {
+      "kitchen": {"level": 30, "mode": "bright"}, "counter": {"level": 50},
+      "table": {"level": 70}, "corner_lamp": {"level": 40, "tone": "warm"}, "hall": {"level": 20}}},
+    {"id": "evening", "label": "Evening", "lights": {
+      "kitchen": {"level": 20, "mode": "evening"}, "counter": {"level": 30},
+      "table": {"level": 30}, "corner_lamp": {"level": 50, "tone": "warm"}, "hall": {"level": 10}}},
+    {"id": "full_on", "label": "Full on", "lights": {
+      "kitchen": {"level": 100, "mode": "bright"}, "counter": {"level": 100},
+      "table": {"level": 100}, "corner_lamp": {"level": 100, "tone": "warm"}, "hall": {"level": 100}}}
+  ]
+}

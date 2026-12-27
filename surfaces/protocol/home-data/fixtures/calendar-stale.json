@@ -1,0 +1,46 @@
+{
+  "topic": "calendar",
+  "version": 1,
+  "publisher": "rupert-home",
+  "revision": 30,
+  "fetchedAt": "2026-12-06T20:00:00Z",
+  "ttlSeconds": 900,
+  "status": "ok",
+  "data": {
+    "day": "2026-12-06",
+    "events": [
+      {
+        "id": "ev-dinner",
+        "title": "Family dinner",
+        "start": "2026-12-06T18:00:00-05:00",
+        "end": "2026-12-06T19:00:00-05:00",
+        "allDay": false,
+        "who": ""
+      },
+      {
+        "id": "ev-shower",
+        "title": "shower",
+        "start": "2026-12-06T19:30:00-05:00",
+        "end": null,
+        "allDay": false,
+        "who": "Sam"
+      },
+      {
+        "id": "ev-bed",
+        "title": "bed",
+        "start": "2026-12-06T21:30:00-05:00",
+        "end": null,
+        "allDay": false,
+        "who": "Sam"
+      },
+      {
+        "id": "ev-recycling",
+        "title": "Recycling day",
+        "start": "2026-12-07T00:00:00-05:00",
+        "end": null,
+        "allDay": true,
+        "who": ""
+      }
+    ]
+  }
+}

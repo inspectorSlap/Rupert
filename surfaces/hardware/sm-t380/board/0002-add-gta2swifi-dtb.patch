@@ -1,0 +1,103 @@
+Add the Samsung SM-T380 (gta2swifi) lk2nd device tree as an appended DTB.
+
+Applies to github.com/msm8916-mainline/lk2nd at 09fb57ef012501522968e8c90d9fd5903301a4bb.
+The counterpart of 0002-add-gta2slte-dtb.patch in akprof2000/samsung-t385-postmarketos,
+which does not apply to this revision (its context is an older rules.mk).
+The .dts in this patch is a copy of work/t380/src/lk2nd-samsung-gta2swifi.dts.
+
+diff -Naur a/lk2nd/device/dts/msm8952/rules.mk b/lk2nd/device/dts/msm8952/rules.mk
+--- a/lk2nd/device/dts/msm8952/rules.mk	2026-11-29 05:10:21.000000000 +0000
++++ b/lk2nd/device/dts/msm8952/rules.mk	2026-12-07 23:09:54.749663000 +0000
+@@ -19,6 +19,7 @@
+ 	$(LOCAL_DIR)/msm8940-mtp.dtb \
+ 	$(LOCAL_DIR)/msm8940-oppo-a57.dtb \
+ 	$(LOCAL_DIR)/msm8940-xiaomi-santoni.dtb \
++	$(LOCAL_DIR)/samsung-gta2swifi.dtb \
+ 	$(LOCAL_DIR)/msm8952-mtp.dtb \
+ 	$(LOCAL_DIR)/msm8952-qrd-1.dtb \
+ 	$(LOCAL_DIR)/msm8956-mtp.dtb \
+diff -Naur a/lk2nd/device/dts/msm8952/samsung-gta2swifi.dts b/lk2nd/device/dts/msm8952/samsung-gta2swifi.dts
+--- a/lk2nd/device/dts/msm8952/samsung-gta2swifi.dts	1970-01-01 00:00:00.000000000 +0000
++++ b/lk2nd/device/dts/msm8952/samsung-gta2swifi.dts	2026-12-07 23:09:54.749663000 +0000
+@@ -0,0 +1,81 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * lk2nd device description: Samsung Galaxy Tab A 8.0 (2017) Wi-Fi, SM-T380
++ * (gta2swifi). CANDIDATE, never booted. Derived from samsung-gta2slte.dts of
++ * github.com/akprof2000/samsung-t385-postmarketos at e6bca89d.
++ *
++ * This is the tree Samsung's first-stage bootloader is meant to pick out of the
++ * device trees appended to the lk2nd payload, and the tree lk2nd then reads its
++ * /lk2nd node from. It describes no hardware.
++ *
++ * Root identity, and where each value comes from:
++ *
++ *   qcom,msm-id   = <307 0>   OBSERVED on the unit, stock Android device tree,
++ *                             2026-12-07 (bytes 00 00 01 33 00 00 00 00). One
++ *                             pair only, unlike the SM-T385's three.
++ *   qcom,board-id = <8 5>     OBSERVED on the unit, same read.
++ *   model                     OBSERVED stock string, "Samsung GTA2SWIFI PROJECT
++ *                             Rev05". Whether the first stage looks at it is not
++ *                             known; lk2nd.dtsi puts a model in every tree because
++ *                             "some bootloaders" want one, and the stock string is
++ *                             the least surprising value. GUESS that it helps.
++ *   qcom,pmic-id  = <0x10019 0 0 0>
++ *                             NOT OBSERVED on this unit. The SM-T385's five stock
++ *                             trees all carry this value (observed in
++ *                             lk2nd-gta2slte.img); the SM-T380 port's
++ *                             documentation/hardware_analysis.md:85 gives PMIC id
++ *                             0x10019 (upstream claim); the SM-T385 lk2nd tree says
++ *                             the first stage matches no tree without the property
++ *                             (upstream claim). Read qcom,pmic-id from the unit's
++ *                             stock device tree before trusting this line.
++ *
++ * Only board revision 5 is declared: it is the only revision read from a unit.
++ * A unit of another revision needs its own line, after its own read.
++ */
++
++#include <skeleton64.dtsi>
++#include <lk2nd.dtsi>
++
++/ {
++	model = "Samsung GTA2SWIFI PROJECT Rev05";
++
++	qcom,msm-id = <QCOM_ID_APQ8017 0>;
++	qcom,board-id = <0x8 5>;
++	qcom,pmic-id = <0x10019 0 0 0>;
++};
++
++&lk2nd {
++	gta2swifi {
++		model = "Samsung Galaxy Tab A 8.0 (2017) Wi-Fi (SM-T380)";
++		compatible = "samsung,gta2swifi", "qcom,msm8917";
++
++		/*
++		 * The unit's stock bootloader is T380DXU2BRK2 (OBSERVED). lk2nd
++		 * compares this pattern with androidboot.bootloader= on the command
++		 * line the first stage hands over. That the first stage passes it to
++		 * lk2nd is NOT OBSERVED; the SM-T385 tree says it is "not always"
++		 * passed (upstream claim).
++		 *
++		 * There is deliberately no catch-all node (lk2nd,match-cmdline = "*")
++		 * as the SM-T385 tree has. If the pattern does not match, lk2nd shows
++		 * "Unknown (FIXME!)" and publishes no lk2nd:model, which is exactly
++		 * the state the SM-T385 runs in today (its image holds only stock
++		 * trees, without /lk2nd), and it still boots because extlinux.conf
++		 * names the device tree with an explicit "fdt" line. A catch-all would
++		 * make lk2nd say "SM-T380" whatever it is running on.
++		 */
++		lk2nd,match-bootloader = "T380*";
++
++		/* Only used when extlinux.conf says "fdtdir" instead of "fdt". */
++		lk2nd,dtb-files = "msm8917-samsung-gta2swifi";
++
++		/*
++		 * No gpio-keys node. The SM-T385 tree declares Home (GPIO 128) and
++		 * Volume Up (GPIO 127), but the lk2nd binary reused here has never
++		 * run that code on either tablet (no /lk2nd node ever matched on the
++		 * SM-T385), and its source is not available to check how it decodes
++		 * the pin flags. Volume Down and Power are PMIC keys and need no
++		 * node (upstream claim, same tree).
++		 */
++	};
++};

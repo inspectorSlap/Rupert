@@ -1,0 +1,13 @@
+These files are not Apache 2.0:
+
+GPL-2.0-only   msm8917-samsung-gta2swifi.dts, linux-dts-gta2slte-to-gta2swifi.diff,
+               lk2nd-samsung-gta2swifi.dts, 0002-add-gta2swifi-dtb.patch
+BSD-3-Clause   gta2swifi_wcnss_pronto.dtsi
+
+make_linux_dts.py holds pieces of the first and the last, and what it writes has
+their licences. The trees are derived from the SM-T385 port,
+https://github.com/akprof2000/samsung-t385-postmarketos, which was derived
+from https://github.com/sapphicdisaster/t380-linux.
+
+The full texts are in LICENSES/ at the top of the repository. The other files here
+are Apache 2.0 like the rest of the repository.

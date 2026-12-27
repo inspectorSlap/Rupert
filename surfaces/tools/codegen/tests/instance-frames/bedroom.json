@@ -1,0 +1,1460 @@
+{
+ "configuration": "bedroom",
+ "script": {
+  "tablet-a": [
+   [
+    0.5,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 40,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    1.5,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "action_result",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "execution": "state-confirmed",
+     "observed": false,
+     "attempts": 1
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 40,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    6.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "action_result",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "execution": "state-confirmed",
+     "observed": true,
+     "attempts": 1
+    }
+   ],
+   [
+    9.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    9.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": null,
+       "mixed": true,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    12.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    14.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    14.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    14.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 70,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    15.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    18.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 70,
+       "mixed": false,
+       "tone": "candle",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    21.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    24.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    26.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    26.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    27.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    30.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    32.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    32.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    32.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": true
+      }
+     ]
+    }
+   ],
+   [
+    33.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    36.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    38.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    38.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    38.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 100,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    39.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    42.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    44.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000008",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    44.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000008",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    44.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": true
+      }
+     ]
+    }
+   ],
+   [
+    45.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    48.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    50.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000009",
+     "outcome": "sent"
+    }
+   ],
+   [
+    51.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    51.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "sent"
+    }
+   ],
+   [
+    52.2,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": true,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    52.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "confirmed"
+    }
+   ],
+   [
+    52.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "sent"
+    }
+   ],
+   [
+    53.2,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": false,
+       "muted": true,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    53.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "confirmed"
+    }
+   ],
+   [
+    54.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    57.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    60.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000012",
+     "outcome": "sent"
+    }
+   ],
+   [
+    61.2,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": true,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    61.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000012",
+     "outcome": "confirmed"
+    }
+   ],
+   [
+    63.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    66.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    68.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000013",
+     "outcome": "sent"
+    }
+   ],
+   [
+    69.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    70.2,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    72.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    75.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    78.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    81.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    84.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    85.2,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ]
+  ]
+ },
+ "sweep": {
+  "frames": 5112,
+  "taken": 58,
+  "sha256": "a0facc07143f718e7978a7ff47fe461c2e93506dfe880d645f465ef22789d57c"
+ }
+}

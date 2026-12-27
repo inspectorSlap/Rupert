@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "admin": "/etc/rupert-gateway/home-assistant-admin.json",
+  "targets": "/etc/rupert-gateway/house-shutdown.json",
+  "time": "22:30",
+  "keep": {
+    "lights": "/etc/rupert-gateway-den/lights.json",
+    "service": "rupert-gateway-den",
+    "words": "the den's lamps"
+  },
+  "skip": {
+    "lights": "/etc/rupert-gateway-studio/lights.json",
+    "room": "/etc/rupert-gateway-studio/room.json",
+    "tv": "/etc/rupert-gateway-studio/tv.json",
+    "service": "rupert-gateway-studio",
+    "words": "the studio's"
+  }
+}

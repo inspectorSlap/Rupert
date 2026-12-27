@@ -1,0 +1,728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "groceries-shops-v1.json",
+  "title": "The other shops: the suggested day, the later ones, the past ones (groceries-shops-v1)",
+  "x-contract": "groceries-shops-v1",
+  "x-doc": "protocol/groceries-v1.md",
+  "x-capabilities": [
+    "groceries-shops-v1"
+  ],
+  "x-contexts": {
+    "shops": {
+      "description": "Any gateway that knows the contract, a session that advertised groceries-shops-v1.",
+      "context": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "capabilities": [
+          "light-state-v1",
+          "groceries-v1",
+          "groceries-shops-v1"
+        ]
+      },
+      "gateway": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "groceries": true
+      },
+      "runtime": {
+        "features": [
+          "groceries"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "shops",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {
+          "v": 1,
+          "type": "capabilities",
+          "runtime": "rupert-surface/0.1-dev",
+          "schema_versions": [
+            1
+          ],
+          "controls": [
+            "text"
+          ],
+          "actions": [
+            "light-state-v1",
+            "groceries-v1",
+            "groceries-shops-v1"
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "without the groceries themselves",
+          "frame": {
+            "v": 1,
+            "type": "capabilities",
+            "runtime": "rupert-surface/0.1-dev",
+            "schema_versions": [
+              1
+            ],
+            "controls": [
+              "text"
+            ],
+            "actions": [
+              "light-state-v1",
+              "groceries-shops-v1"
+            ]
+          }
+        }
+      ]
+    },
+    "groceries_shops": {
+      "description": "What goes with the plan: another day Rupert suggests, when a thing is needed, later shops and past orders.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "shops",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "suggest",
+        "later",
+        "when",
+        "orders"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_shops"
+        },
+        "suggest": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "day",
+                "why"
+              ],
+              "properties": {
+                "day": {
+                  "$ref": "constants.json#/$defs/calendar_date"
+                },
+                "why": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": {
+                    "$const": "groceries_why_most"
+                  },
+                  "x-length-unit": "utf16",
+                  "x-text": "printable"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "later": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_later_most"
+          },
+          "items": {
+            "type": "object",
+            "required": [
+              "day",
+              "due"
+            ],
+            "properties": {
+              "day": {
+                "$ref": "constants.json#/$defs/calendar_date"
+              },
+              "due": {
+                "type": "array",
+                "maxItems": {
+                  "$const": "groceries_due_most"
+                },
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "product",
+                    "name"
+                  ],
+                  "properties": {
+                    "product": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9]{3,40}$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": {
+                        "$const": "groceries_name_most"
+                      },
+                      "x-length-unit": "utf16",
+                      "x-text": "printable"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "x-unique-by": "day"
+        },
+        "when": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_when_most"
+          },
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "by",
+              "wait",
+              "why"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{3,40}$"
+              },
+              "by": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "constants.json#/$defs/calendar_date"
+                  }
+                ]
+              },
+              "wait": {
+                "type": "boolean"
+              },
+              "why": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": {
+                      "$const": "groceries_why_most"
+                    },
+                    "x-length-unit": "utf16",
+                    "x-text": "printable"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "x-unique-by": "id"
+        },
+        "orders": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_orders_most"
+          },
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "day",
+              "store",
+              "count",
+              "cents",
+              "unpriced",
+              "pictures"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]{3,40}$"
+              },
+              "day": {
+                "$ref": "constants.json#/$defs/calendar_date"
+              },
+              "store": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": {
+                  "$const": "groceries_store_most"
+                },
+                "x-length-unit": "utf16",
+                "x-text": "printable"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": {
+                  "$const": "groceries_bought_most"
+                }
+              },
+              "cents": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": {
+                  "$const": "groceries_order_cents_most"
+                }
+              },
+              "unpriced": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": {
+                  "$const": "groceries_bought_most"
+                }
+              },
+              "pictures": {
+                "type": "array",
+                "maxItems": {
+                  "$const": "groceries_order_pictures_most"
+                },
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{16}$"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_shops",
+          "suggest": {
+            "day": "2026-12-17",
+            "why": "You will be out of blueberries before Saturday."
+          },
+          "later": [
+            {
+              "day": "2026-12-26",
+              "due": [
+                {
+                  "product": "pberries",
+                  "name": "Blueberries"
+                },
+                {
+                  "product": "ppopcorn",
+                  "name": "Skylark White Cheddar Popcorn"
+                }
+              ]
+            },
+            {
+              "day": "2027-01-02",
+              "due": []
+            }
+          ],
+          "when": [
+            {
+              "id": "iberries",
+              "by": "2026-12-17",
+              "wait": false,
+              "why": "The last ones were bought on the 9th."
+            },
+            {
+              "id": "ibars",
+              "by": null,
+              "wait": true,
+              "why": null
+            }
+          ],
+          "orders": [
+            {
+              "id": "o1209",
+              "day": "2026-12-09",
+              "store": "Greengrocer",
+              "count": 4,
+              "cents": 1225,
+              "pictures": [
+                "AAAAAAAAAAAAAAAA"
+              ],
+              "unpriced": 0
+            },
+            {
+              "id": "o1205",
+              "day": "2026-12-05",
+              "store": "Greengrocer",
+              "count": 2,
+              "cents": 978,
+              "pictures": [],
+              "unpriced": 1
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "groceries_shops",
+          "suggest": null,
+          "later": [],
+          "when": [],
+          "orders": []
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "an order with no day",
+          "frame": {
+            "v": 1,
+            "type": "groceries_shops",
+            "suggest": null,
+            "later": [],
+            "when": [],
+            "orders": [
+              {
+                "id": "o1209",
+                "store": "Greengrocer",
+                "count": 4,
+                "cents": 1225,
+                "pictures": [
+                  "AAAAAAAAAAAAAAAA"
+                ],
+                "unpriced": 0
+              }
+            ]
+          }
+        },
+        {
+          "why": "two orders with one id",
+          "frame": {
+            "v": 1,
+            "type": "groceries_shops",
+            "suggest": null,
+            "later": [],
+            "when": [],
+            "orders": [
+              {
+                "id": "o1209",
+                "day": "2026-12-09",
+                "store": "Greengrocer",
+                "count": 4,
+                "cents": 1225,
+                "pictures": [
+                  "AAAAAAAAAAAAAAAA"
+                ],
+                "unpriced": 0
+              },
+              {
+                "id": "o1209",
+                "day": "2026-12-09",
+                "store": "Greengrocer",
+                "count": 4,
+                "cents": 1225,
+                "pictures": [
+                  "AAAAAAAAAAAAAAAA"
+                ],
+                "unpriced": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "groceries_order": {
+      "description": "One past order: what was bought. No items: the gateway does not have it.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "shops",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "id",
+        "items"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_order"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "items": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_bought_most"
+          },
+          "items": {
+            "type": "object",
+            "required": [
+              "product",
+              "name",
+              "size",
+              "quantity",
+              "unit",
+              "paid",
+              "picture"
+            ],
+            "properties": {
+              "product": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]{3,40}$"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": {
+                  "$const": "groceries_name_most"
+                },
+                "x-length-unit": "utf16",
+                "x-text": "printable"
+              },
+              "size": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": {
+                      "$const": "groceries_size_most"
+                    },
+                    "x-length-unit": "utf16",
+                    "x-text": "printable"
+                  }
+                ]
+              },
+              "quantity": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": {
+                  "$const": "groceries_quantity_most"
+                }
+              },
+              "unit": {
+                "enum": {
+                  "$const": "groceries_units"
+                }
+              },
+              "paid": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": {
+                      "$const": "groceries_cents_most"
+                    }
+                  }
+                ]
+              },
+              "picture": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{16}$"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_order",
+          "id": "o1209",
+          "items": [
+            {
+              "product": "pberries",
+              "name": "Blueberries",
+              "size": "1 pt",
+              "quantity": 2.4,
+              "unit": "lb",
+              "paid": 579,
+              "picture": "AAAAAAAAAAAAAAAA"
+            },
+            {
+              "product": null,
+              "name": "Gift Card Envelope",
+              "size": null,
+              "quantity": 1,
+              "unit": "each",
+              "paid": null,
+              "picture": null
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "groceries_order",
+          "id": "o1209",
+          "items": []
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "an address in place of a picture",
+          "frame": {
+            "v": 1,
+            "type": "groceries_order",
+            "id": "o1209",
+            "items": [
+              {
+                "product": "pberries",
+                "name": "Blueberries",
+                "size": "1 pt",
+                "quantity": 2.4,
+                "unit": "lb",
+                "paid": 579,
+                "picture": "https://example.invalid/a.jpg"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "groceries_order_get": {
+      "description": "One past order, please.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "shops",
+      "x-needs": {
+        "capabilities": [
+          "groceries-shops-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "id"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_order_get"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_order_get",
+          "id": "o1209"
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "not an id",
+          "frame": {
+            "v": 1,
+            "type": "groceries_order_get",
+            "id": "../o1209"
+          }
+        }
+      ]
+    },
+    "groceries_day": {
+      "description": "Shop on that day. The plan's own day: keep it, and drop the suggestion.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "shops",
+      "x-needs": {
+        "capabilities": [
+          "groceries-shops-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "id",
+        "day"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_day"
+        },
+        "id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "day": {
+          "$ref": "constants.json#/$defs/calendar_date"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_day",
+          "id": "00000000-0000-4000-8000-000000000001",
+          "day": "2026-12-17"
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "no such day",
+          "frame": {
+            "v": 1,
+            "type": "groceries_day",
+            "id": "00000000-0000-4000-8000-000000000001",
+            "day": "2026-12-7"
+          }
+        },
+        {
+          "why": "not a change id",
+          "frame": {
+            "v": 1,
+            "type": "groceries_day",
+            "id": "o1209",
+            "day": "2026-12-17"
+          }
+        }
+      ]
+    }
+  }
+}

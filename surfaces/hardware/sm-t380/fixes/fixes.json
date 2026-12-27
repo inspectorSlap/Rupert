@@ -1,0 +1,24 @@
+{
+  "format": "rupert-fleet-fixes/1",
+  "model": "SM-T380",
+  "about": "Every change made live on a running SM-T380 unit, or found on one and first put in the image. Each must also be in hardware/sm-t380/image/make_unit_image.sh, so the next unit's image carries it; test_fixes_in_image.py fails otherwise.",
+  "fixes": [
+    {
+      "id": "wifi-powersave-off",
+      "file": "60-rupert-wifi-powersave.conf",
+      "installed_path": "/etc/NetworkManager/conf.d/60-rupert-wifi-powersave.conf",
+      "mode": "644",
+      "live_script": "wifi-powersave-off.sh",
+      "applied_live": ["unit A, 2026-12-09", "unit B, 2026-12-09", "SM-T385, 2026-12-12"],
+      "record": "docs/qualification/sm-t380-wifi-beacon-loss.md"
+    },
+    {
+      "id": "release-screen",
+      "file": "10-rupert-release-screen.conf",
+      "installed_path": "/etc/systemd/system/greetd.service.d/10-rupert-release-screen.conf",
+      "mode": "644",
+      "applied_live": [],
+      "record": "docs/qualification/start-screen-race.md"
+    }
+  ]
+}

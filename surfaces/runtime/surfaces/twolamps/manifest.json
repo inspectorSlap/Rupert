@@ -1,0 +1,9 @@
+{
+  "id": "twolamps",
+  "title": "Two lamps",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": ["lights.onoff", "screen.brightness"],
+  "optionalCapabilities": ["lights.level", "lights.scenes", "room.names", "tv", "weather", "power.phase", "power.policy"],
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. A layout: the room's name, its two lamps, its ceiling, up to four scenes and its TV come from the room's settings on the gateway (protocol/room-names-v1.md)."
+}

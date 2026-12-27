@@ -1,0 +1,43 @@
+{
+  "name": "ruperthome-functions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RupertHome's Cloud Functions: the home agent of the Rupert swarm.",
+  "main": "lib/index.js",
+  "engines": { "node": "22" },
+  "scripts": {
+    "build": "tsc && node scripts/stamp-build.cjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --max-warnings=0",
+    "test": "vitest run",
+    "test:emulator": "firebase emulators:exec --project demo-ruperthome --only firestore \"vitest run --config vitest.emulator.config.ts\"",
+    "shopping": "npm run --silent build && node scripts/shopping.cjs",
+    "mint:house": "npm run build && node scripts/mint-house-credential.cjs",
+    "verify": "npm run typecheck && npm run lint && npm run test"
+  },
+  "dependencies": {
+    "@google-cloud/bigquery": "^9.7.1",
+    "@holonograph/client": "^0.29.1",
+    "@holonograph/types-public": "^0.29.1",
+    "@opentelemetry/api": "1.9.0",
+    "@opentelemetry/core": "2.1.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.205.0",
+    "@opentelemetry/resources": "2.1.0",
+    "@opentelemetry/sdk-trace-base": "2.1.0",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0",
+    "google-auth-library": "^11.3.4",
+    "luxon": "^3.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "@types/luxon": "^3.4.2",
+    "@types/node": "^22.19.17",
+    "eslint": "^9.39.5",
+    "firebase": "^11.0.0",
+    "typescript": "^5.4.5",
+    "typescript-eslint": "^8.70.0",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,0 +1,17 @@
+[Unit]
+Description=Rupert host firewall (pi/firewall/rupert-firewall.sh)
+Wants=network-online.target
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/rupert-firewall load
+ExecStop=/usr/local/sbin/rupert-firewall unload
+# Wi-Fi may have no address yet at boot: try again until it has (the script refuses to guess).
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

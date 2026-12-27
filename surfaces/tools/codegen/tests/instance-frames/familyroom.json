@@ -1,0 +1,1721 @@
+{
+ "configuration": "familyroom",
+ "script": {
+  "tablet-a": [
+   [
+    0.5,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "Family room",
+      "controls": [
+       {
+        "id": "notice",
+        "type": "text",
+        "label": "Hello"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 50,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause",
+        "rewind",
+        "fast_forward",
+        "play_pause",
+        "app_youtube",
+        "app_netflix"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [],
+     "pins": []
+    }
+   ],
+   [
+    1.5,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "action_result",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "execution": "state-confirmed",
+     "observed": false,
+     "attempts": 1
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    6.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000002",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 100,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    9.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    12.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    15.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    16.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    16.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000003",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    16.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 50,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    18.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    21.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    24.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    24.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    24.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000004",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    24.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 30,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    27.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    30.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    30.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    30.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000005",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    30.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    33.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    36.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    36.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    36.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000006",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    36.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 60,
+       "mixed": false,
+       "tone": "daylight",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    39.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    42.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    42.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    42.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000007",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    42.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": false
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    45.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    48.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": false
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    48.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000008",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    48.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000008",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    48.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "familyroom",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 100,
+       "mixed": false,
+       "tone": null,
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      },
+      {
+       "id": "familyroom_ceiling",
+       "available": true,
+       "dimmable": true,
+       "any_on": false,
+       "level": null,
+       "mixed": false,
+       "tone": null,
+       "tones": [],
+       "switchable": true,
+       "all_on": false
+      }
+     ],
+     "scenes": [
+      {
+       "id": "chill",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "movie",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "project",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_red_green",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "xmas_white",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "xmas_green_red",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    51.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    54.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    56.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000009",
+     "outcome": "sent"
+    }
+   ],
+   [
+    56.2,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_youtube",
+     "recent": [
+      {
+       "app": "app_youtube",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    57.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    63.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    64.2,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_youtube",
+     "recent": [],
+     "pins": []
+    }
+   ],
+   [
+    65.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "sent"
+    }
+   ],
+   [
+    66.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    66.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "sent"
+    }
+   ],
+   [
+    69.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    72.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ],
+   [
+    74.2,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    75.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "familyroom_left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "familyroom_main",
+       "label": "Main",
+       "available": true,
+       "on": false
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "sweep": {
+  "frames": 5112,
+  "taken": 60,
+  "sha256": "105eb2c4b9a8eb86c991a6038fec86e311a11b55d3c3be86911a396a500f7762"
+ }
+}

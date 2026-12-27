@@ -1,0 +1,1424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "groceries-v1.json",
+  "title": "The house's groceries on a tablet (groceries-v1)",
+  "x-contract": "groceries-v1",
+  "x-doc": "protocol/groceries-v1.md",
+  "x-capabilities": [
+    "groceries-v1"
+  ],
+  "x-contexts": {
+    "groceries": {
+      "description": "Any gateway that knows the contract, a session that advertised groceries-v1.",
+      "context": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "capabilities": [
+          "light-state-v1",
+          "groceries-v1"
+        ]
+      },
+      "gateway": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "groceries": true
+      },
+      "runtime": {
+        "features": [
+          "groceries"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "groceries",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {
+          "v": 1,
+          "type": "capabilities",
+          "runtime": "rupert-surface/0.1-dev",
+          "schema_versions": [
+            1
+          ],
+          "controls": [
+            "text"
+          ],
+          "actions": [
+            "light-state-v1",
+            "groceries-v1"
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "out of its place",
+          "frame": {
+            "v": 1,
+            "type": "capabilities",
+            "runtime": "rupert-surface/0.1-dev",
+            "schema_versions": [
+              1
+            ],
+            "controls": [
+              "text"
+            ],
+            "actions": [
+              "light-state-v1",
+              "groceries-v1",
+              "home-data-v1"
+            ]
+          }
+        }
+      ]
+    },
+    "named": {
+      "type": "object",
+      "required": [
+        "product",
+        "name"
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "groceries_name_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan_row": {
+      "type": "object",
+      "required": [
+        "id",
+        "product",
+        "name",
+        "size",
+        "section",
+        "in",
+        "quantity",
+        "unit",
+        "cents",
+        "usual",
+        "best",
+        "regular",
+        "sale_ends",
+        "dated",
+        "picture",
+        "why",
+        "keeps_days",
+        "swap",
+        "weeks",
+        "bought",
+        "of",
+        "kin",
+        "new"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{3,40}$"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "groceries_name_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": {
+                "$const": "groceries_size_most"
+              },
+              "x-length-unit": "utf16",
+              "x-text": "printable"
+            }
+          ]
+        },
+        "section": {
+          "enum": {
+            "$const": "groceries_sections"
+          }
+        },
+        "in": {
+          "type": "boolean"
+        },
+        "quantity": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": {
+            "$const": "groceries_quantity_most"
+          }
+        },
+        "unit": {
+          "enum": {
+            "$const": "groceries_units"
+          }
+        },
+        "cents": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "usual": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "best": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "regular": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "sale_ends": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "constants.json#/$defs/calendar_date"
+            }
+          ]
+        },
+        "dated": {
+          "type": "boolean"
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16}$"
+            }
+          ]
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": {
+                "$const": "groceries_why_most"
+              },
+              "x-length-unit": "utf16",
+              "x-text": "printable"
+            }
+          ]
+        },
+        "keeps_days": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            }
+          ]
+        },
+        "swap": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/named"
+            }
+          ]
+        },
+        "weeks": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 52
+            }
+          ]
+        },
+        "bought": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_weeks_most"
+          }
+        },
+        "of": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_weeks_most"
+          }
+        },
+        "kin": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_kin_most"
+          },
+          "items": {
+            "$ref": "#/$defs/named"
+          }
+        },
+        "new": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "list_row": {
+      "type": "object",
+      "required": [
+        "id",
+        "product",
+        "name",
+        "size",
+        "quantity",
+        "unit",
+        "cents",
+        "regular",
+        "sale_ends",
+        "dated",
+        "picture",
+        "added_at",
+        "waiting"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "product": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{3,40}$"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "groceries_name_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": {
+                "$const": "groceries_size_most"
+              },
+              "x-length-unit": "utf16",
+              "x-text": "printable"
+            }
+          ]
+        },
+        "quantity": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": {
+            "$const": "groceries_quantity_most"
+          }
+        },
+        "unit": {
+          "enum": {
+            "$const": "groceries_units"
+          }
+        },
+        "cents": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "regular": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "sale_ends": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "constants.json#/$defs/calendar_date"
+            }
+          ]
+        },
+        "dated": {
+          "type": "boolean"
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16}$"
+            }
+          ]
+        },
+        "added_at": {
+          "$ref": "constants.json#/$defs/utc_time"
+        },
+        "waiting": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "found_row": {
+      "type": "object",
+      "required": [
+        "product",
+        "name",
+        "size",
+        "cents",
+        "regular",
+        "sale_ends",
+        "dated",
+        "picture"
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "groceries_name_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": {
+                "$const": "groceries_size_most"
+              },
+              "x-length-unit": "utf16",
+              "x-text": "printable"
+            }
+          ]
+        },
+        "cents": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "regular": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": {
+                "$const": "groceries_cents_most"
+              }
+            }
+          ]
+        },
+        "sale_ends": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "constants.json#/$defs/calendar_date"
+            }
+          ]
+        },
+        "dated": {
+          "type": "boolean"
+        },
+        "picture": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{16}$"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "groceries": {
+      "description": "The plan for the next shop, and how the Pi stands with RupertHome.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "groceries",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "state",
+        "fetched_at",
+        "waiting",
+        "plan"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries"
+        },
+        "state": {
+          "enum": {
+            "$const": "groceries_states"
+          }
+        },
+        "fetched_at": {
+          "$ref": "constants.json#/$defs/utc_time"
+        },
+        "waiting": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_waiting_most"
+          }
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "day",
+                "state",
+                "headline",
+                "listed",
+                "items"
+              ],
+              "properties": {
+                "day": {
+                  "$ref": "constants.json#/$defs/calendar_date"
+                },
+                "state": {
+                  "enum": {
+                    "$const": "groceries_plan_states"
+                  }
+                },
+                "headline": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": {
+                        "$const": "groceries_headline_most"
+                      },
+                      "x-length-unit": "utf16",
+                      "x-text": "printable"
+                    }
+                  ]
+                },
+                "listed": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": {
+                    "$const": "groceries_items_most"
+                  },
+                  "items": {
+                    "$ref": "#/$defs/plan_row"
+                  },
+                  "x-unique-by": "id"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries",
+          "state": "live",
+          "fetched_at": "2026-12-13T23:10:00Z",
+          "waiting": 0,
+          "plan": {
+            "day": "2026-12-19",
+            "state": "ready",
+            "headline": "Christmas is before your next shop.",
+            "listed": false,
+            "items": [
+              {
+                "id": "icrackers",
+                "product": "pcrackers",
+                "name": "Rizo Fresh Stacks The Original Crackers",
+                "size": "11.8 oz",
+                "section": "check",
+                "in": true,
+                "quantity": 1,
+                "unit": "each",
+                "cents": 489,
+                "usual": 489,
+                "best": 459,
+                "regular": 589,
+                "sale_ends": "2026-12-26",
+                "dated": false,
+                "picture": "AAAAAAAAAAAAAAAA",
+                "why": null,
+                "keeps_days": null,
+                "swap": null,
+                "weeks": null,
+                "bought": 9,
+                "of": 14,
+                "kin": [
+                  {
+                    "product": "pfamily",
+                    "name": "Rizo Crackers, Family Size"
+                  }
+                ],
+                "new": false
+              },
+              {
+                "id": "iberries",
+                "product": "pberries",
+                "name": "Blueberries",
+                "size": null,
+                "section": "fresh",
+                "in": false,
+                "quantity": 2.5,
+                "unit": "lb",
+                "cents": null,
+                "usual": null,
+                "best": null,
+                "regular": null,
+                "sale_ends": null,
+                "dated": false,
+                "picture": null,
+                "why": "They won't keep.",
+                "keeps_days": 4,
+                "swap": {
+                  "product": "pfrozen",
+                  "name": "Frozen Blueberries"
+                },
+                "weeks": 6,
+                "bought": 9,
+                "of": 14,
+                "kin": [],
+                "new": false
+              }
+            ]
+          }
+        },
+        {
+          "v": 1,
+          "type": "groceries",
+          "state": "away",
+          "fetched_at": "2026-12-13T23:10:00Z",
+          "waiting": 3,
+          "plan": null
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "two rows with one id",
+          "frame": {
+            "v": 1,
+            "type": "groceries",
+            "state": "live",
+            "fetched_at": "2026-12-13T23:10:00Z",
+            "waiting": 0,
+            "plan": {
+              "day": "2026-12-19",
+              "state": "ready",
+              "headline": "Christmas is before your next shop.",
+              "listed": false,
+              "items": [
+                {
+                  "id": "icrackers",
+                  "product": "pcrackers",
+                  "name": "Rizo Fresh Stacks The Original Crackers",
+                  "size": "11.8 oz",
+                  "section": "check",
+                  "in": true,
+                  "quantity": 1,
+                  "unit": "each",
+                  "cents": 489,
+                  "usual": 489,
+                  "best": 459,
+                  "regular": 589,
+                  "sale_ends": "2026-12-26",
+                  "dated": false,
+                  "picture": "AAAAAAAAAAAAAAAA",
+                  "why": null,
+                  "keeps_days": null,
+                  "swap": null,
+                  "weeks": null,
+                  "bought": 9,
+                  "of": 14,
+                  "kin": [
+                    {
+                      "product": "pfamily",
+                      "name": "Rizo Crackers, Family Size"
+                    }
+                  ],
+                  "new": false
+                },
+                {
+                  "id": "icrackers",
+                  "product": "pcrackers",
+                  "name": "Rizo Fresh Stacks The Original Crackers",
+                  "size": "11.8 oz",
+                  "section": "check",
+                  "in": true,
+                  "quantity": 1,
+                  "unit": "each",
+                  "cents": 489,
+                  "usual": 489,
+                  "best": 459,
+                  "regular": 589,
+                  "sale_ends": "2026-12-26",
+                  "dated": false,
+                  "picture": "AAAAAAAAAAAAAAAA",
+                  "why": null,
+                  "keeps_days": null,
+                  "swap": null,
+                  "weeks": null,
+                  "bought": 9,
+                  "of": 14,
+                  "kin": [
+                    {
+                      "product": "pfamily",
+                      "name": "Rizo Crackers, Family Size"
+                    }
+                  ],
+                  "new": false
+                }
+              ]
+            }
+          }
+        },
+        {
+          "why": "an address in place of a picture",
+          "frame": {
+            "v": 1,
+            "type": "groceries",
+            "state": "live",
+            "fetched_at": "2026-12-13T23:10:00Z",
+            "waiting": 0,
+            "plan": {
+              "day": "2026-12-19",
+              "state": "ready",
+              "headline": "Christmas is before your next shop.",
+              "listed": false,
+              "items": [
+                {
+                  "id": "icrackers",
+                  "product": "pcrackers",
+                  "name": "Rizo Fresh Stacks The Original Crackers",
+                  "size": "11.8 oz",
+                  "section": "check",
+                  "in": true,
+                  "quantity": 1,
+                  "unit": "each",
+                  "cents": 489,
+                  "usual": 489,
+                  "best": 459,
+                  "regular": 589,
+                  "sale_ends": "2026-12-26",
+                  "dated": false,
+                  "picture": "https://example.com/a.jpg",
+                  "why": null,
+                  "keeps_days": null,
+                  "swap": null,
+                  "weeks": null,
+                  "bought": 9,
+                  "of": 14,
+                  "kin": [
+                    {
+                      "product": "pfamily",
+                      "name": "Rizo Crackers, Family Size"
+                    }
+                  ],
+                  "new": false
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "groceries_list": {
+      "description": "The lines that are needed.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "groceries",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "lines"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_list"
+        },
+        "lines": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_lines_most"
+          },
+          "items": {
+            "$ref": "#/$defs/list_row"
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_list",
+          "lines": [
+            {
+              "id": "lcandles",
+              "product": null,
+              "name": "Birthday candles",
+              "size": null,
+              "quantity": 1,
+              "unit": "each",
+              "cents": null,
+              "regular": null,
+              "sale_ends": null,
+              "dated": false,
+              "picture": null,
+              "added_at": "2026-12-13T20:05:00Z",
+              "waiting": false
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "groceries_list",
+          "lines": []
+        }
+      ]
+    },
+    "groceries_found": {
+      "description": "Products for what was typed: those the Pi holds, then the store's.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "groceries",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "text",
+        "state",
+        "products"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_found"
+        },
+        "text": {
+          "type": "string",
+          "minLength": {
+            "$const": "groceries_find_least"
+          },
+          "maxLength": {
+            "$const": "groceries_find_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "state": {
+          "enum": {
+            "$const": "groceries_find_states"
+          }
+        },
+        "products": {
+          "type": "array",
+          "maxItems": {
+            "$const": "groceries_found_most"
+          },
+          "items": {
+            "$ref": "#/$defs/found_row"
+          },
+          "x-unique-by": "product"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_found",
+          "text": "rizo",
+          "state": "known",
+          "products": [
+            {
+              "product": "pcrackers",
+              "name": "Rizo Fresh Stacks The Original Crackers",
+              "size": "11.8 oz",
+              "cents": 489,
+              "regular": null,
+              "sale_ends": null,
+              "dated": true,
+              "picture": "AAAAAAAAAAAAAAAA"
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "groceries_found",
+          "text": "rizo",
+          "state": "looking",
+          "products": []
+        }
+      ]
+    },
+    "groceries_picture": {
+      "description": "One part of a photo, or word that there is none (no parts).",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "groceries",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "picture",
+        "part",
+        "parts",
+        "data"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_picture"
+        },
+        "picture": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16}$"
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_picture_parts_most"
+          }
+        },
+        "parts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_picture_parts_most"
+          }
+        },
+        "data": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_picture",
+          "picture": "AAAAAAAAAAAAAAAA",
+          "part": 0,
+          "parts": 0,
+          "data": ""
+        },
+        {
+          "v": 1,
+          "type": "groceries_picture",
+          "picture": "AAAAAAAAAAAAAAAA",
+          "part": 0,
+          "parts": 1,
+          "data": "/9j/"
+        }
+      ],
+      "x-rules": [
+        "clip-part"
+      ],
+      "if": {
+        "properties": {
+          "parts": {
+            "const": 0
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "part": {
+            "const": 0
+          },
+          "data": {
+            "const": ""
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "x-base64": {
+              "minBytes": 1,
+              "maxBytes": {
+                "$const": "groceries_part_bytes_most"
+              }
+            }
+          }
+        }
+      }
+    },
+    "groceries_refused": {
+      "description": "This change will not happen.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "groceries",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "id",
+        "reason"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_refused"
+        },
+        "id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "reason": {
+          "enum": {
+            "$const": "groceries_refusals"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_refused",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "reason": "gone"
+        }
+      ]
+    },
+    "groceries_change": {
+      "description": "How something should be.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "groceries",
+      "x-needs": {
+        "capabilities": [
+          "groceries-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "id",
+        "do"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_change"
+        },
+        "id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "do": {
+          "enum": {
+            "$const": "groceries_changes"
+          }
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        },
+        "in": {
+          "type": "boolean"
+        },
+        "quantity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": {
+            "$const": "groceries_quantity_most"
+          }
+        },
+        "product": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]{3,40}$"
+            }
+          ]
+        },
+        "day": {
+          "$ref": "constants.json#/$defs/calendar_date"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "groceries_name_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "line": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{3,40}$"
+        }
+      },
+      "additionalProperties": false,
+      "x-rules": [
+        "groceries-change"
+      ],
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_change",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "do": "set",
+          "item": "icrackers",
+          "in": false,
+          "quantity": 1
+        },
+        {
+          "v": 1,
+          "type": "groceries_change",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "do": "swap",
+          "item": "iberries",
+          "product": "pfrozen"
+        },
+        {
+          "v": 1,
+          "type": "groceries_change",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "do": "to_list",
+          "day": "2026-12-19"
+        },
+        {
+          "v": 1,
+          "type": "groceries_change",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "do": "want",
+          "product": null,
+          "name": "Lightbulbs",
+          "quantity": 2
+        },
+        {
+          "v": 1,
+          "type": "groceries_change",
+          "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "do": "line",
+          "line": "lcandles",
+          "quantity": 0
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "a line's change with an item",
+          "frame": {
+            "v": 1,
+            "type": "groceries_change",
+            "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "do": "line",
+            "line": "lcandles",
+            "quantity": 0,
+            "item": "icrackers"
+          }
+        },
+        {
+          "why": "a plan item's quantity of none",
+          "frame": {
+            "v": 1,
+            "type": "groceries_change",
+            "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "do": "set",
+            "item": "icrackers",
+            "in": true,
+            "quantity": 0
+          }
+        },
+        {
+          "why": "a swap for nothing",
+          "frame": {
+            "v": 1,
+            "type": "groceries_change",
+            "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "do": "swap",
+            "item": "iberries",
+            "product": null
+          }
+        }
+      ]
+    },
+    "groceries_find": {
+      "description": "Look for a product.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "groceries",
+      "x-needs": {
+        "capabilities": [
+          "groceries-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "text",
+        "store"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_find"
+        },
+        "text": {
+          "type": "string",
+          "minLength": {
+            "$const": "groceries_find_least"
+          },
+          "maxLength": {
+            "$const": "groceries_find_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "store": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_find",
+          "text": "ri",
+          "store": false
+        },
+        {
+          "v": 1,
+          "type": "groceries_find",
+          "text": "rizo",
+          "store": true
+        }
+      ]
+    },
+    "groceries_picture_get": {
+      "description": "Ask for one photo.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "groceries",
+      "x-needs": {
+        "capabilities": [
+          "groceries-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "picture"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "groceries_picture_get"
+        },
+        "picture": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{16}$"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "groceries_picture_get",
+          "picture": "AAAAAAAAAAAAAAAA"
+        }
+      ]
+    }
+  }
+}

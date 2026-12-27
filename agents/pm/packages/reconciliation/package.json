@@ -1,0 +1,8 @@
+{
+  "name": "@rupert/reconciliation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rupert PM reconciliation analyzer — public API surface",
+  "main": "index.ts",
+  "types": "index.ts"
+}

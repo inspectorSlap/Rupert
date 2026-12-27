@@ -1,0 +1,930 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scene-save-v1.json",
+  "title": "Saving a scene as the room is now, and UNDO (scene-save-v1)",
+  "x-contract": "scene-save-v1",
+  "x-doc": "protocol/scene-save-v1.md",
+  "x-capabilities": [
+    "scene-save-v1"
+  ],
+  "x-contexts": {
+    "room": {
+      "description": "A room-lights gateway with saved scenes (gateway/examples/kitchen-room-lights.json), a session that advertised room-lights-v1 and scene-save-v1.",
+      "context": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "capabilities": [
+          "light-state-v1",
+          "room-lights-v1",
+          "scene-save-v1"
+        ],
+        "room_lights": {
+          "lights": {
+            "kitchen": {
+              "tones": false,
+              "modes": [
+                "bright",
+                "evening"
+              ]
+            },
+            "counter": {
+              "tones": false,
+              "modes": []
+            },
+            "table": {
+              "tones": false,
+              "modes": []
+            },
+            "corner_lamp": {
+              "tones": true,
+              "modes": []
+            },
+            "hall": {
+              "tones": false,
+              "modes": []
+            }
+          },
+          "scenes": [
+            "morning",
+            "cooking",
+            "dinner",
+            "evening",
+            "full_on"
+          ]
+        },
+        "scene_save": {
+          "room": {
+            "scenes": [
+              "morning",
+              "cooking",
+              "dinner",
+              "evening",
+              "full_on"
+            ],
+            "fixed": [
+              "full_on"
+            ]
+          }
+        }
+      },
+      "gateway": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "room_lights": {
+          "file": "gateway/examples/kitchen-room-lights.json",
+          "bindings": {
+            "kitchen": "light.example_kitchen",
+            "counter": "light.example_counter",
+            "table": "light.example_table",
+            "corner_lamp": "light.example_corner_lamp",
+            "hall": "light.example_hall"
+          },
+          "modes": {
+            "kitchen": {
+              "select": "input_select.example_mode",
+              "script": "script.example_mode"
+            }
+          }
+        },
+        "scene_save": true
+      },
+      "runtime": {
+        "features": [
+          "room",
+          "scene-save"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "room",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {
+          "v": 1,
+          "type": "capabilities",
+          "runtime": "rupert-surface/0.1-dev",
+          "schema_versions": [
+            1
+          ],
+          "controls": [
+            "text"
+          ],
+          "actions": [
+            "light-state-v1",
+            "room-lights-v1",
+            "scene-save-v1"
+          ]
+        },
+        {
+          "v": 1,
+          "type": "capabilities",
+          "runtime": "rupert-surface/0.1-dev",
+          "schema_versions": [
+            1
+          ],
+          "controls": [
+            "text"
+          ],
+          "actions": [
+            "light-state-v1",
+            "house-v1",
+            "scene-save-v1"
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "out of its place",
+          "frame": {
+            "v": 1,
+            "type": "capabilities",
+            "runtime": "rupert-surface/0.1-dev",
+            "schema_versions": [
+              1
+            ],
+            "controls": [
+              "text"
+            ],
+            "actions": [
+              "light-state-v1",
+              "scene-save-v1",
+              "room-lights-v1"
+            ]
+          }
+        }
+      ]
+    },
+    "saved_light": {
+      "type": "object",
+      "required": [
+        "id",
+        "level",
+        "tone"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "level": {
+          "$ref": "constants.json#/$defs/scene_level"
+        },
+        "tone": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "constants.json#/$defs/scene_tone"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "saved_scene": {
+      "type": "object",
+      "required": [
+        "id",
+        "fixed",
+        "undo",
+        "lights"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "fixed": {
+          "type": "boolean"
+        },
+        "undo": {
+          "type": "boolean"
+        },
+        "lights": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "room_lights_most"
+          },
+          "items": {
+            "$ref": "#/$defs/saved_light"
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "saved_room": {
+      "type": "object",
+      "required": [
+        "id",
+        "scenes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "room_scenes_most"
+          },
+          "items": {
+            "$ref": "#/$defs/saved_scene"
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scene_saves": {
+      "description": "Every scene a tablet may hold: each light's level and tone as the scene sets it now (an offline light keeps it when saved), whether it is fixed (Full on, All off) and whether UNDO can take back its last save.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "room",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "rooms"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "scene_saves"
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "house_rooms_most"
+          },
+          "items": {
+            "$ref": "#/$defs/saved_room"
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "scene_saves",
+          "rooms": [
+            {
+              "id": "room",
+              "scenes": [
+                {
+                  "id": "morning",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 15,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 10,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 0,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 10,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 0,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "cooking",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 80,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 40,
+                      "tone": null
+                    },
+                    {
+                      "id": "hall",
+                      "level": 30,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "dinner",
+                  "fixed": false,
+                  "undo": true,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 50,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 70,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 40,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 0,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "evening",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 20,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 50,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 10,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "full_on",
+                  "fixed": true,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 100,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 100,
+                      "tone": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "scene_saves",
+          "rooms": [
+            {
+              "id": "kitchen",
+              "scenes": [
+                {
+                  "id": "morning",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 15,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 10,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 0,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 10,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 0,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "cooking",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 80,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 40,
+                      "tone": null
+                    },
+                    {
+                      "id": "hall",
+                      "level": 30,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "dinner",
+                  "fixed": false,
+                  "undo": true,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 50,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 70,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 40,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 0,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "evening",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 20,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 30,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 50,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 10,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "full_on",
+                  "fixed": true,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "kitchen",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "counter",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "table",
+                      "level": 100,
+                      "tone": null
+                    },
+                    {
+                      "id": "corner_lamp",
+                      "level": 100,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "hall",
+                      "level": 100,
+                      "tone": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "familyroom",
+              "scenes": [
+                {
+                  "id": "chill",
+                  "fixed": false,
+                  "undo": false,
+                  "lights": [
+                    {
+                      "id": "lamps",
+                      "level": 60,
+                      "tone": "warm"
+                    },
+                    {
+                      "id": "ceiling",
+                      "level": 50,
+                      "tone": null
+                    }
+                  ]
+                },
+                {
+                  "id": "movie",
+                  "fixed": false,
+                  "undo": true,
+                  "lights": [
+                    {
+                      "id": "lamps",
+                      "level": 10,
+                      "tone": "candle"
+                    },
+                    {
+                      "id": "ceiling",
+                      "level": 0,
+                      "tone": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "a scene twice",
+          "frame": {
+            "v": 1,
+            "type": "scene_saves",
+            "rooms": [
+              {
+                "id": "room",
+                "scenes": [
+                  {
+                    "id": "morning",
+                    "fixed": false,
+                    "undo": false,
+                    "lights": [
+                      {
+                        "id": "kitchen",
+                        "level": 15,
+                        "tone": null
+                      },
+                      {
+                        "id": "counter",
+                        "level": 10,
+                        "tone": null
+                      },
+                      {
+                        "id": "table",
+                        "level": 0,
+                        "tone": null
+                      },
+                      {
+                        "id": "corner_lamp",
+                        "level": 10,
+                        "tone": "warm"
+                      },
+                      {
+                        "id": "hall",
+                        "level": 0,
+                        "tone": null
+                      }
+                    ]
+                  },
+                  {
+                    "id": "morning",
+                    "fixed": false,
+                    "undo": false,
+                    "lights": [
+                      {
+                        "id": "kitchen",
+                        "level": 15,
+                        "tone": null
+                      },
+                      {
+                        "id": "counter",
+                        "level": 10,
+                        "tone": null
+                      },
+                      {
+                        "id": "table",
+                        "level": 0,
+                        "tone": null
+                      },
+                      {
+                        "id": "corner_lamp",
+                        "level": 10,
+                        "tone": "warm"
+                      },
+                      {
+                        "id": "hall",
+                        "level": 0,
+                        "tone": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "why": "a level over 100",
+          "frame": {
+            "v": 1,
+            "type": "scene_saves",
+            "rooms": [
+              {
+                "id": "room",
+                "scenes": [
+                  {
+                    "id": "dinner",
+                    "fixed": false,
+                    "undo": false,
+                    "lights": [
+                      {
+                        "id": "hall",
+                        "level": 101,
+                        "tone": null
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scene_save": {
+      "description": "Scene `scene` of room `room` becomes the room as the gateway reads it now (save), or its version before the last save comes back (undo).",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "room",
+      "x-needs": {
+        "context": [
+          "scene_save"
+        ],
+        "capabilities": [
+          "scene-save-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "event_id",
+        "room",
+        "scene",
+        "kind"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "scene_save"
+        },
+        "event_id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "room": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "scene": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "kind": {
+          "enum": {
+            "$const": "scene_save_kinds"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "x-rules": [
+        "scene-save-request"
+      ],
+      "examples": [
+        {
+          "v": 1,
+          "type": "scene_save",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "room",
+          "scene": "dinner",
+          "kind": "save"
+        },
+        {
+          "v": 1,
+          "type": "scene_save",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "room",
+          "scene": "dinner",
+          "kind": "undo"
+        },
+        {
+          "v": 1,
+          "type": "scene_save",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "room",
+          "scene": "full_on",
+          "kind": "save"
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "a scene the room does not have",
+          "frame": {
+            "v": 1,
+            "type": "scene_save",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "room",
+            "scene": "party",
+            "kind": "save"
+          }
+        },
+        {
+          "why": "a room this tablet does not hold",
+          "frame": {
+            "v": 1,
+            "type": "scene_save",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "attic",
+            "scene": "dinner",
+            "kind": "save"
+          }
+        },
+        {
+          "why": "another kind",
+          "frame": {
+            "v": 1,
+            "type": "scene_save",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "room",
+            "scene": "dinner",
+            "kind": "apply"
+          }
+        }
+      ]
+    },
+    "scene_save_result": {
+      "description": "What became of it. saved, undone; refused (a fixed scene, nothing to undo, no light there to read); failed (the state file could not be read or written).",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "room",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "event_id",
+        "outcome"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "scene_save_result"
+        },
+        "event_id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "outcome": {
+          "enum": {
+            "$const": "scene_save_outcomes"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "scene_save_result",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "outcome": "saved"
+        },
+        {
+          "v": 1,
+          "type": "scene_save_result",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "outcome": "refused"
+        }
+      ]
+    }
+  }
+}

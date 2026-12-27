@@ -1,0 +1,4 @@
+lib/
+coverage/
+*.local.json
+installation.addon/

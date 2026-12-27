@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tv-text-v1.json",
+  "title": "Typing into the TV from the keyboard slider (tv-text-v1)",
+  "x-contract": "tv-text-v1",
+  "x-doc": "protocol/tv-text-v1.md",
+  "x-capabilities": ["tv-text-v1"],
+  "description": "Designed 2026-12-10, wired 2026-12-10: a gateway started with the keyboard path to its TV (room.json tv_text, the private tvtext.json; or --tv-text) takes tv-text-v1, any other refuses it. Steps: protocol/tv-text-v1.md.",
+  "x-contexts": {
+    "text": {
+      "description": "One TV with keys and the keyboard path, a session that advertised tv-key-v1 and tv-text-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "tv-key-v1", "tv-text-v1"],
+        "tv": {"id": "room_tv", "keys": ["power_on", "power_off", "volume_up", "volume_down", "up", "down", "left", "right", "ok", "back", "home"], "apps": [], "text": true}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "tv": {"id": "room_tv", "keys": ["power_on", "power_off", "volume_up", "volume_down", "up", "down", "left", "right", "ok", "back", "home"], "text": true}
+      },
+      "runtime": {"features": ["tv", "tv-text"]}
+    },
+    "keys-only": {
+      "description": "One TV with keys and no keyboard path (no tvtext.json): tv-text-v1 is refused.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "tv-key-v1"],
+        "tv": {"id": "room_tv", "keys": ["power_on", "power_off", "volume_up", "volume_down", "up", "down", "left", "right", "ok", "back", "home"], "apps": []}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "tv": {"id": "room_tv", "keys": ["power_on", "power_off", "volume_up", "volume_down", "up", "down", "left", "right", "ok", "back", "home"]}
+      },
+      "runtime": {"features": ["tv"]}
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "text",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-key-v1", "tv-text-v1"]},
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "light-group-v1", "light-room-v1", "tv-key-v1", "tv-app-v1", "tv-text-v1"]}
+      ],
+      "x-invalid-examples": [
+        {"why": "the keyboard without the TV keys", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-text-v1"]}},
+        {"why": "the keyboard before the TV keys", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-text-v1", "tv-key-v1"]}}
+      ]
+    },
+    "capabilities_keys_only": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "keys-only",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-key-v1", "tv-app-v1"]}
+      ],
+      "x-invalid-examples": [
+        {"why": "the keyboard to a gateway without the keyboard path", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-key-v1", "tv-text-v1"]}}
+      ]
+    },
+    "tv_keyboard": {
+      "description": "The keyboard slider opened (the gateway may connect to the TV) or closed (it disconnects).",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "text",
+      "type": "object",
+      "required": ["v", "type", "tv", "open"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_keyboard"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "open": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["tv.text"], "capabilities": ["tv-key-v1", "tv-text-v1"]},
+      "x-rules": ["tv-text-request"],
+      "examples": [
+        {"v": 1, "type": "tv_keyboard", "tv": "room_tv", "open": true},
+        {"v": 1, "type": "tv_keyboard", "tv": "room_tv", "open": false}
+      ],
+      "x-invalid-examples": [
+        {"why": "another TV", "frame": {"v": 1, "type": "tv_keyboard", "tv": "other_tv", "open": true}},
+        {"why": "open as a word", "frame": {"v": 1, "type": "tv_keyboard", "tv": "room_tv", "open": "yes"}}
+      ]
+    },
+    "tv_text": {
+      "description": "One line of text for the TV's open text box (send), or the end of the input (end).",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "text",
+      "type": "object",
+      "required": ["v", "type", "action_id", "tv", "action"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_text"},
+        "action_id": {"$ref": "constants.json#/$defs/uuid"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "action": {"enum": {"$const": "tv_text_actions"}},
+        "text": {"type": "string", "minLength": 1, "maxLength": {"$const": "tv_text_units_most"}, "x-length-unit": "utf16", "x-text": "no-c0"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"action": {"const": "send"}}}, "then": {"required": ["text"]}},
+        {"if": {"properties": {"action": {"const": "end"}}}, "then": {"not": {"required": ["text"]}}}
+      ],
+      "x-needs": {"context": ["tv.text"], "capabilities": ["tv-key-v1", "tv-text-v1"]},
+      "x-rules": ["tv-text-request"],
+      "examples": [
+        {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "send", "text": "lanterns adrift"},
+        {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3", "tv": "room_tv", "action": "end"},
+        {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4", "tv": "room_tv", "action": "send", "text": "Amélie 🎬 2001"}
+      ],
+      "x-invalid-examples": [
+        {"why": "send without text", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "send"}},
+        {"why": "end with text", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "end", "text": "x"}},
+        {"why": "empty text", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "send", "text": ""}},
+        {"why": "a newline in the text", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "send", "text": "two\nlines"}},
+        {"why": "201 UTF-16 units: 100 emoji and a letter", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "send", "text": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬a"}},
+        {"why": "another TV", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "other_tv", "action": "end"}},
+        {"why": "an action that does not exist", "frame": {"v": 1, "type": "tv_text", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "tv": "room_tv", "action": "key", "text": "KEY_ENTER"}}
+      ]
+    },
+    "tv_text_state": {
+      "description": "The gateway's keyboard connection to the TV, and whether the TV reports its own keyboard open. Sent to the session that opened the keyboard whenever either changes.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "text",
+      "type": "object",
+      "required": ["v", "type", "tv", "link", "field"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_text_state"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "link": {"enum": {"$const": "tv_text_links"}},
+        "field": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false,
+      "if": {"not": {"properties": {"link": {"const": "open"}}}},
+      "then": {"properties": {"field": {"type": "null"}}},
+      "examples": [
+        {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "open", "field": true},
+        {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "open", "field": null},
+        {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "connecting", "field": null},
+        {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "pairing", "field": null},
+        {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "closed", "field": null}
+      ],
+      "x-invalid-examples": [
+        {"why": "a text box reported while not connected", "frame": {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "closed", "field": false}},
+        {"why": "a link state that does not exist", "frame": {"v": 1, "type": "tv_text_state", "tv": "room_tv", "link": "paired", "field": null}}
+      ]
+    },
+    "tv_text_result": {
+      "description": "What became of one tv_text, exactly once, to the session that sent it.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "text",
+      "type": "object",
+      "required": ["v", "type", "action_id", "outcome"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_text_result"},
+        "action_id": {"$ref": "constants.json#/$defs/uuid"},
+        "outcome": {"enum": {"$const": "tv_text_outcomes"}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "tv_text_result", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "outcome": "sent"},
+        {"v": 1, "type": "tv_text_result", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3", "outcome": "not-sent"},
+        {"v": 1, "type": "tv_text_result", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4", "outcome": "unknown"},
+        {"v": 1, "type": "tv_text_result", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad5", "outcome": "refused"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a key outcome that text does not have", "frame": {"v": 1, "type": "tv_text_result", "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2", "outcome": "confirmed"}}
+      ]
+    }
+  }
+}

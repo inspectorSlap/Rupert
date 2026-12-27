@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "transport-v1.json",
+  "title": "Development transport v1: the session frames every surface uses",
+  "x-contract": "transport-v1",
+  "x-doc": "protocol/development-transport.md",
+  "x-contexts": {
+    "plain": {
+      "description": "A gateway with the mock interface and no adapters.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": [],
+        "controls": {"notice": "text", "press": "button", "switch": "toggle", "dial": "slider"},
+        "doorbell": false
+      },
+      "gateway": {"devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"}},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "hello": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "device_id", "token"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "hello"},
+        "device_id": {"$ref": "constants.json#/$defs/device_id"},
+        "token": {"$ref": "constants.json#/$defs/device_token"}
+      },
+      "additionalProperties": false,
+      "x-rules": ["hello-credential"],
+      "examples": [
+        {"v": 1, "type": "hello", "device_id": "tablet-one", "token": "shared-frames-test-token-not-a-real-secret0"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a device the gateway does not know", "frame": {"v": 1, "type": "hello", "device_id": "tablet-two", "token": "shared-frames-test-token-not-a-real-secret0"}},
+        {"why": "the wrong token", "frame": {"v": 1, "type": "hello", "device_id": "tablet-one", "token": "shared-frames-test-token-not-a-real-secret1"}}
+      ]
+    },
+    "snapshot": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "interface"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "snapshot"},
+        "interface": {"$ref": "#/$defs/interface"}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "snapshot", "interface": {"version": 1, "title": "Room", "controls": [
+          {"id": "dial", "type": "slider", "label": "Dial", "value": 40}]}}
+      ]
+    },
+    "interface": {
+      "description": "A version-1 interface: server.valid_interface and runtime/model.cpp SurfaceModel::validate.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway", "runtime"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["version", "title", "controls"],
+      "properties": {
+        "version": {"$ref": "constants.json#/$defs/version"},
+        "title": {"type": "string", "minLength": 1, "maxLength": {"$const": "interface_title_most"}, "x-length-unit": "utf16"},
+        "controls": {"type": "array", "minItems": 1, "maxItems": {"$const": "interface_controls_most"}, "items": {"$ref": "#/$defs/control"}, "x-unique-by": "id"}
+      },
+      "additionalProperties": false,
+      "x-rules": ["interface-size"],
+      "examples": [
+        {"version": 1, "title": "Room", "controls": [
+          {"id": "notice", "type": "text", "label": "Hello"},
+          {"id": "press", "type": "button", "label": "Press"},
+          {"id": "switch", "type": "toggle", "label": "Switch", "value": true},
+          {"id": "dial", "type": "slider", "label": "Dial", "value": 12.5}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "a text control with a value", "frame": {"version": 1, "title": "Room", "controls": [{"id": "notice", "type": "text", "label": "Hello", "value": 1}]}},
+        {"why": "a toggle without its value", "frame": {"version": 1, "title": "Room", "controls": [{"id": "switch", "type": "toggle", "label": "Switch"}]}},
+        {"why": "a slider value that is true", "frame": {"version": 1, "title": "Room", "controls": [{"id": "dial", "type": "slider", "label": "Dial", "value": true}]}}
+      ]
+    },
+    "control": {
+      "type": "object",
+      "required": ["id", "type", "label"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/control_id"},
+        "type": {"enum": {"$const": "control_kinds"}},
+        "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "interface_label_most"}, "x-length-unit": "utf16"},
+        "value": true
+      },
+      "additionalProperties": false,
+      "x-rules": ["interface-control"],
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "toggle"}}}, "then": {"properties": {"value": {"type": "boolean"}}}},
+        {"if": {"properties": {"type": {"const": "slider"}}}, "then": {"properties": {"value": {"type": "number", "minimum": 0, "maximum": {"$const": "slider_most"}}}}}
+      ]
+    },
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "runtime", "schema_versions", "controls", "actions"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "capabilities"},
+        "runtime": {"const": {"$const": "runtime_name"}},
+        "schema_versions": {"const": {"$const": "schema_versions"}},
+        "controls": {"type": "array", "minItems": 1, "maxItems": {"$const": "capability_controls_most"}, "items": {"enum": {"$const": "control_kinds"}}, "uniqueItems": true},
+        "actions": {"x-rules": ["capabilities-actions"]}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text", "button", "toggle", "slider"], "actions": []},
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "light-group-v1", "light-room-v1", "tv-key-v1", "light-attempts-v1", "tv-app-v1", "room-lights-v1"]},
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["toggle", "text"], "actions": ["light-state-v1", "tv-key-v1", "tv-app-v1"]}
+      ],
+      "x-invalid-examples": [
+        {"why": "room power without the room capability", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "light-room-v1"]}},
+        {"why": "out of order", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-key-v1", "light-group-v1"]}},
+        {"why": "the doorbell to a gateway without one", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "doorbell-v1"]}},
+        {"why": "the call without the doorbell", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "doorbell-call-v1"]}},
+        {"why": "a capability twice", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "tv-key-v1", "tv-key-v1"]}},
+        {"why": "an optional capability alone", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["room-lights-v1"]}},
+        {"why": "schema version true", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [true], "controls": ["text"], "actions": []}}
+      ]
+    },
+    "health": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "runtime_uptime_s", "pending_events", "mem_available_kib", "battery_percent"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "health"},
+        "runtime_uptime_s": {"type": "integer", "minimum": 0, "maximum": {"$const": "health_uptime_s_most"}},
+        "pending_events": {"type": "integer", "minimum": 0, "maximum": {"$const": "pending_events_most"}},
+        "mem_available_kib": {"type": ["integer", "null"], "minimum": 0, "maximum": {"$const": "health_mem_kib_most"}},
+        "battery_percent": {"type": ["integer", "null"], "minimum": 0, "maximum": {"$const": "health_battery_most"}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "health", "runtime_uptime_s": 3600, "pending_events": 0, "mem_available_kib": 512000, "battery_percent": 87},
+        {"v": 1, "type": "health", "runtime_uptime_s": 0, "pending_events": 32, "mem_available_kib": null, "battery_percent": null}
+      ]
+    },
+    "ping": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type"],
+      "properties": {"v": {"$ref": "constants.json#/$defs/version"}, "type": {"const": "ping"}},
+      "additionalProperties": false,
+      "examples": [{"v": 1, "type": "ping"}],
+      "x-raw-examples": [
+        {"why": "v written 1.0", "raw": "{\"v\":1.0,\"type\":\"ping\"}"},
+        {"why": "a key given twice: the last one counts", "raw": "{\"v\":1,\"type\":\"pong\",\"type\":\"ping\"}"},
+        {"why": "a key given twice: the last one counts", "raw": "{\"v\":1,\"type\":\"ping\",\"type\":\"pong\"}"},
+        {"why": "NaN is not JSON", "raw": "{\"v\":1,\"type\":\"ping\",\"x\":NaN}"}
+      ]
+    },
+    "pong": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type"],
+      "properties": {"v": {"$ref": "constants.json#/$defs/version"}, "type": {"const": "pong"}},
+      "additionalProperties": false,
+      "examples": [{"v": 1, "type": "pong"}],
+      "x-raw-examples": [
+        {"why": "v written 1e0", "raw": "{\"v\":1e0,\"type\":\"pong\"}"},
+        {"why": "a key given twice: the last one counts", "raw": "{\"v\":1,\"type\":\"ping\",\"type\":\"pong\"}"},
+        {"why": "a key given twice: the last one counts", "raw": "{\"v\":1,\"type\":\"pong\",\"v\":2}"},
+        {"why": "NaN is not JSON", "raw": "{\"v\":NaN,\"type\":\"pong\"}"}
+      ]
+    },
+    "interaction": {
+      "description": "A tap on a control. A lamp (light-actions-v1) takes true or false; a mock control what its kind takes.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "event_id", "control", "value"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "interaction"},
+        "event_id": {"$ref": "constants.json#/$defs/uuid"},
+        "control": {"type": "string"},
+        "value": true
+      },
+      "additionalProperties": false,
+      "x-rules": ["interaction-request"],
+      "examples": [
+        {"v": 1, "type": "interaction", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "control": "press", "value": true},
+        {"v": 1, "type": "interaction", "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "control": "switch", "value": false},
+        {"v": 1, "type": "interaction", "event_id": "a8098c1a-f86e-11da-bd1a-00112444be1e", "control": "dial", "value": 55.5}
+      ],
+      "x-invalid-examples": [
+        {"why": "a button pressed with false", "frame": {"v": 1, "type": "interaction", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "control": "press", "value": false}},
+        {"why": "a text control", "frame": {"v": 1, "type": "interaction", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "control": "notice", "value": true}},
+        {"why": "a slider past 100", "frame": {"v": 1, "type": "interaction", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "control": "dial", "value": 100.5}},
+        {"why": "a lamp on a gateway without lamps", "frame": {"v": 1, "type": "interaction", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "control": "left", "value": true}}
+      ]
+    },
+    "ack": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "plain",
+      "type": "object",
+      "required": ["v", "type", "event_id", "outcome", "execution"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "ack"},
+        "event_id": {"$ref": "constants.json#/$defs/uuid"},
+        "outcome": {"const": "received"},
+        "execution": {"enum": ["pending", "mock-only"]}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "ack", "event_id": "0f8fad5b-d9cb-469f-a165-70867728950e", "outcome": "received", "execution": "mock-only"},
+        {"v": 1, "type": "ack", "event_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "outcome": "received", "execution": "pending"}
+      ]
+    }
+  }
+}

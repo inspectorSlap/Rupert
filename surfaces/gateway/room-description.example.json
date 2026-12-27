@@ -1,0 +1,16 @@
+{
+  "comment": "An invented kitchen. Copy it, and change every line to your own.",
+  "room": "kitchen",
+  "title": "Kitchen",
+  "tablet": "rupert-t380-kitchen",
+  "lights": [
+    {"id": "ceiling", "label": "Ceiling", "area": "Kitchen", "entity": "light.kitchen_ceiling"},
+    {"id": "counter", "label": "Counter", "area": "Kitchen", "entity": "light.kitchen_counter"},
+    {"id": "table", "label": "Table lamp", "area": "Dining", "entity": "light.dining_table_lamp", "tones": true}
+  ],
+  "scenes": [
+    {"id": "cooking", "label": "Cooking", "lights": {"ceiling": {"level": 100}, "counter": {"level": 100}, "table": {"level": 30}}},
+    {"id": "dinner", "label": "Dinner", "lights": {"ceiling": {"level": 20}, "counter": {"level": 10}, "table": {"level": 60, "tone": "warm"}}}
+  ],
+  "tv": {"media_player": "media_player.kitchen_tv", "remote": "remote.kitchen_tv"}
+}

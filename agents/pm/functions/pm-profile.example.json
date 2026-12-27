@@ -1,0 +1,308 @@
+{
+  "operator": {
+    "name": "Robin",
+    "fullName": "Robin Ellis",
+    "slug": "robin",
+    "title": "Studio Director",
+    "email": "robin.ellis@northstar.example",
+    "signInEmails": [
+      "robin.ellis@northstar.example",
+      "robin.personal@example.com"
+    ],
+    "greetingNames": [
+      "robin",
+      "rob",
+      "mx. ellis",
+      "mx ellis",
+      "ellis",
+      "r.ellis",
+      "robin ellis"
+    ],
+    "pronouns": {
+      "subject": "they",
+      "object": "them",
+      "possessive": "their",
+      "reflexive": "themselves",
+      "plural": true
+    }
+  },
+  "organization": {
+    "name": "Northstar Studio",
+    "shortName": "Northstar",
+    "domain": "northstar.example",
+    "exemptLocalPart": "^o(wen)?[._-]?park",
+    "draftDescription": "a digital agency that builds client websites and booking tools",
+    "filterDescription": "a digital design agency",
+    "filterDescriptionShort": "a design agency",
+    "personaDescription": "a digital agency serving retail and travel companies",
+    "rubricDescription": "a digital agency serving retail clients"
+  },
+  "deployment": {
+    "projectId": "demo-rupert-pm",
+    "dashboardUrl": "https://dashboard.pm.example",
+    "exchangeUrl": "https://exchange.pm.example",
+    "lensUrl": "https://lens.pm.example",
+    "lensKeyName": "work",
+    "skillsBucket": "demo-rupert-skills",
+    "clickupWebhookUrl": "https://clickup.pm.example",
+    "calendarWebhookUrl": "https://calendar.pm.example",
+    "wisprCallbackUrl": "https://wispr.pm.example/callback",
+    "recoveryRunbookUrl": "https://docs.pm.example/recovery",
+    "promptRenderAudience": "https://prompt.pm.example",
+    "promptRenderCallers": [
+      "demo-rupert-life@appspot.gserviceaccount.com",
+      "100000000000-compute@developer.gserviceaccount.com"
+    ],
+    "web": {
+      "apiKey": "demo-web-key",
+      "authDomain": "demo-rupert-pm.firebaseapp.com",
+      "projectId": "demo-rupert-pm",
+      "appId": "1:100000000000:web:demo"
+    }
+  },
+  "clients": {
+    "fallbackBrand": "tideline",
+    "testBrand": {
+      "slug": "test-client",
+      "name": "Test Client"
+    },
+    "brands": [
+      {
+        "id": "tideline",
+        "displayName": "Tideline",
+        "badgeClass": "badge-blue",
+        "sortOrder": 1,
+        "tier": 1
+      },
+      {
+        "id": "atlas",
+        "displayName": "Atlas",
+        "badgeClass": "badge-green",
+        "sortOrder": 2,
+        "tier": 2
+      },
+      {
+        "id": "beacon",
+        "displayName": "BeaconNow",
+        "badgeClass": "badge-purple",
+        "sortOrder": 3,
+        "tier": 1
+      },
+      {
+        "id": "test",
+        "displayName": "Test Client",
+        "badgeClass": "badge-gray",
+        "sortOrder": 99,
+        "tier": 3
+      }
+    ],
+    "lists": [
+      {
+        "id": "pro_website",
+        "displayName": "Tideline — Pro Website Management",
+        "brandId": "tideline",
+        "secret": "CLICKUP_LIST_TIDELINE_PRO_WEBSITE",
+        "promptDescription": "trade website, partner resources, product specifications",
+        "sortOrder": 1,
+        "match": "pro",
+        "inFolder": true
+      },
+      {
+        "id": "customer_website",
+        "displayName": "Tideline — Customer Website Management",
+        "brandId": "tideline",
+        "secret": "CLICKUP_LIST_TIDELINE_CUSTOMER_WEBSITE",
+        "promptDescription": "customer website, store pages, help content",
+        "sortOrder": 2,
+        "match": "customer",
+        "inFolder": true
+      },
+      {
+        "id": "atlas",
+        "displayName": "Atlas Portal",
+        "brandId": "atlas",
+        "secret": "CLICKUP_LIST_ATLAS",
+        "promptDescription": "reference portal and its search",
+        "sortOrder": 3,
+        "match": "atlas",
+        "inFolder": false
+      }
+    ],
+    "senders": {
+      "maya.lin@harbor.example": {
+        "brand": "tideline",
+        "name": "Maya Lin"
+      },
+      "jordan.reyes@harbor.example": {
+        "brand": "atlas",
+        "name": "Jordan Reyes"
+      }
+    }
+  },
+  "clickup": {
+    "workspaces": [
+      {
+        "id": "100000001",
+        "name": "Northstar Studio"
+      },
+      {
+        "id": "100000002",
+        "name": "Booking Desk"
+      }
+    ],
+    "transcriptListId": "200000001",
+    "space": "Harbor",
+    "folder": "Tideline",
+    "directReleaseTag": "direct"
+  },
+  "schedule": {
+    "timezone": "America/New_York",
+    "workingDays": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "hardBlocks": [
+      {
+        "label": "Team lunch",
+        "startHour": 12,
+        "endHour": 13,
+        "overridable": false
+      }
+    ],
+    "softBlocks": [],
+    "dayWeights": {
+      "mon": 0.5,
+      "tue": 0.5,
+      "wed": 0.5,
+      "thu": 0.5,
+      "fri": 0.5
+    },
+    "preferredWindow": {
+      "startHour": 9,
+      "endHour": 17
+    },
+    "absoluteCutoff": 17,
+    "dayOrder": ""
+  },
+  "meetings": {
+    "provider": "zoom"
+  },
+  "mail": {
+    "historicalSenders": [
+      "maya.lin@harbor.example",
+      "jordan.reyes@harbor.example"
+    ],
+    "trainingExcludedAddresses": [
+      "robin.personal@example.com"
+    ]
+  },
+  "sms": {
+    "senderRelation": "business partner",
+    "statusExample": "the staff launch went well",
+    "taskRules": "RULE 3-6 — ClickUp (staff_bugs / feature_requests)\nOnly use these if the message contains a SPECIFIC, ACTIONABLE product or development request for Booking Desk.\n- staff_bugs:        Bug or broken behaviour in the Booking Desk staff app\n- feature_requests:  New feature, enhancement, or larger scope request for Booking Desk\n\n",
+    "lists": {
+      "staff_bugs": {
+        "workspaceId": "100000002",
+        "listId": "200000002",
+        "displayName": "Staff App Bugs"
+      },
+      "feature_requests": {
+        "workspaceId": "100000002",
+        "listId": "200000001",
+        "displayName": "Feature Requests"
+      }
+    }
+  },
+  "appConfig": {
+    "zoomPersonalRoomUrl": "https://zoom.example/robin",
+    "perBrandDraftTriggers": {
+      "tideline": [
+        "validate",
+        "deployed"
+      ],
+      "atlas": [
+        "validate",
+        "deployed"
+      ]
+    },
+    "smsDriveFolderId": "demo-folder",
+    "employeeMonitoringEnabled": false,
+    "emergencyMonitoringAddresses": [
+      "tech@northstar.example",
+      "support@northstar.example"
+    ],
+    "stagingInboxTags": [
+      "bookingstaging"
+    ],
+    "transcriptCategories": {
+      "staff_app": [
+        "badge-green",
+        "Staff App"
+      ]
+    }
+  },
+  "prompts": {
+    "classifierRouting": "**Subdomain routing override**\n- Any email referencing `events.tideline.example` must route to the customer website list.\n\n**Direct-release tagging:** whenever the request is a Store Locator request, add the tag \"direct\".",
+    "urgencyAnchorsFirst": "- Emails with subject \"Re: Harbor Escalation Case #XXXX\" forwarding routine Store Locator updates: \"Escalation\" is part of the case number, not a real-time signal. → \"medium\"\n",
+    "urgencyAnchorsLast": "- Broken checkout on a public website: feature down on a live site → \"high\"\n",
+    "highContentError": ", wrong product details *first reported* on a live customer-facing page",
+    "mediumContentPage": "product information page",
+    "spamRubricContext": "OPERATOR CONTEXT — Robin also runs Booking Desk, which sends automated staging notices to the +bookingstaging address. Those notices are 'promotional': real mail, routed out of the inbox. A notice about Robin's own booking is 'legitimate'.\n\n"
+  },
+  "examples": {
+    "brandOne": "tideline",
+    "brandTwo": "atlas",
+    "brandThree": "beacon",
+    "productThree": "BeaconNow",
+    "taskTopic": "Beacon demo-video",
+    "brandThreeLabel": "Beacon",
+    "routineUpdate": "Store Locator",
+    "caseIds": "support case IDs",
+    "homepage": "product homepage",
+    "ticketTitle": "Prepare BeaconNow app description for store review",
+    "ticketTag": "beacon-now",
+    "credentialMail": "Your admin password has been reset",
+    "vendorMail": "Your email testing tool is moving to a new provider — action required",
+    "teamAlias": "support@",
+    "productSuite": "Booking Desk",
+    "productAppTwo": "Booking Desk Staff App",
+    "internalProject": "Compass",
+    "contact": "Maya",
+    "contactFull": "Maya Lin",
+    "contactLocal": "maya.lin",
+    "contactEmail": "maya.lin@harbor.example",
+    "contactTwo": "Jordan",
+    "clientDomain": "harbor.example",
+    "colleagueEmail": "owen.park@northstar.example",
+    "teammateOne": "Noor",
+    "teammateTwo": "Theo",
+    "searchName": "Laurence",
+    "nameTyped": "Kathryn",
+    "nameActual": "Katherine",
+    "rescheduleReason": "dentist visit",
+    "hardBlock": "Team lunch",
+    "hardBlockHint": "team lunch",
+    "blockStart": "12",
+    "blockEnd": "13",
+    "testSenderEmail": "robin.personal@example.com",
+    "assigneeEmail": "noor.haddad@northstar.example",
+    "formerEmployeeEmail": "former.colleague@northstar.example",
+    "allowlistEmail": "sam@compass.example",
+    "allowlistDomain": "compass.example",
+    "contactPlaceholder": "owen@northstar.example",
+    "contactNote": "Design Lead, Northstar",
+    "ticketGuidance": "This is about the CMS on the product site — treat as a bug ticket on pro_website",
+    "listPlaceholder": "Tideline — Pro Website",
+    "brandPlaceholder": "Tideline",
+    "listDescriptionPlaceholder": "trade website, partner resources, product specifications",
+    "smsSenderPlaceholder": "Sender name",
+    "contactNamePlaceholder": "Owen Park",
+    "goLiveRequest": "Can this go live on Monday, May 5?",
+    "fridayRequest": "Could this be added by Friday?",
+    "meetingPhrase": "discuss the garden tour",
+    "meetingName": "Garden Tour Discussion"
+  }
+}

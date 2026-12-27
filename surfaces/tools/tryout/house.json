@@ -1,0 +1,27 @@
+{
+  "comment": "The invented house of the try-out and of docs/build. Change it and start again. The room is written as for a real one (gateway/room-description.example.json); 'house' is what the pretend Home Assistant has.",
+  "room": {
+    "room": "kitchen",
+    "title": "Kitchen",
+    "tablet": "panel-kitchen",
+    "lights": [
+      {"id": "ceiling", "label": "Ceiling", "area": "Kitchen", "entity": "light.kitchen_ceiling"},
+      {"id": "counter", "label": "Counter", "area": "Kitchen", "entity": "light.kitchen_counter"},
+      {"id": "table", "label": "Table lamp", "area": "Dining", "entity": "light.dining_table_lamp", "tones": true},
+      {"id": "shelf", "label": "Shelf", "area": "Dining", "entity": "light.dining_shelf"}
+    ],
+    "scenes": [
+      {"id": "cooking", "label": "Cooking", "lights": {"ceiling": {"level": 100}, "counter": {"level": 100}, "table": {"level": 30}, "shelf": {"level": 0}}},
+      {"id": "dinner", "label": "Dinner", "lights": {"ceiling": {"level": 20}, "counter": {"level": 10}, "table": {"level": 60, "tone": "warm"}, "shelf": {"level": 40}}},
+      {"id": "evening", "label": "Evening", "lights": {"ceiling": {"level": 0}, "counter": {"level": 15}, "table": {"level": 40, "tone": "candle"}, "shelf": {"level": 25}}}
+    ],
+    "tv": {"media_player": "media_player.kitchen_tv", "remote": "remote.kitchen_tv"}
+  },
+  "house": {
+    "light.kitchen_ceiling": {"name": "Ceiling", "on": true, "level": 80},
+    "light.kitchen_counter": {"name": "Counter", "on": true, "level": 60},
+    "light.dining_table_lamp": {"name": "Table lamp", "on": false, "level": 40, "kelvin": 2700},
+    "light.dining_shelf": {"name": "Shelf", "on": false, "level": 25},
+    "media_player.kitchen_tv": {"name": "Kitchen TV", "on": false}
+  }
+}

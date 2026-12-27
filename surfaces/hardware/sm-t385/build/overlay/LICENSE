@@ -1,0 +1,12 @@
+The three folders here are not Apache 2.0. They come from the SM-T385 port,
+https://github.com/akprof2000/samsung-t385-postmarketos, with changes.
+
+kernel/     GPL-2.0-only: the patches, the kernel configuration, APKBUILD and
+            msm8917-samsung-gta2slte.dts. They change the Linux kernel.
+            gta2slte_wcnss_pronto.dtsi is BSD-3-Clause.
+device/     MIT, as its APKBUILD says.
+libcamera/  LGPL-2.1-or-later AND GPL-2.0-or-later, as its APKBUILD says: the
+            patches change libcamera, and new files in them name one of the two.
+            The sensor files (*.yaml) are CC0-1.0, except where a file says otherwise.
+
+The full texts are in LICENSES/ at the top of the repository.

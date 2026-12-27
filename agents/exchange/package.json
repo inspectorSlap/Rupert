@@ -1,0 +1,8 @@
+{
+  "name": "rupert-exchange",
+  "private": true,
+  "workspaces": [
+    "sdk",
+    "functions"
+  ]
+}

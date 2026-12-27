@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tv-keys-v1.json",
+  "title": "One TV's keys, what is on it and its recents (tv-key-v1, tv-app-v1)",
+  "x-contract": "tv-keys-v1",
+  "x-doc": "protocol/tv-keys-v1.md",
+  "x-capabilities": ["tv-key-v1", "tv-app-v1", "room-names-v1"],
+  "x-contexts": {
+    "tv": {
+      "description": "One TV with most fixed keys, two opt-in keys and two app keys.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "tv-key-v1", "tv-app-v1"],
+        "tv": {"id": "room_tv",
+               "keys": ["power_on", "power_off", "volume_up", "volume_down", "mute_on", "mute_off", "up", "down", "left", "right", "ok", "back", "home", "play", "pause", "rewind", "fast_forward", "app_netflix", "app_youtube"],
+               "apps": ["app_netflix", "app_youtube"]}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "tv": {"id": "room_tv", "extra": ["rewind", "fast_forward", "app_netflix", "app_youtube"],
+               "keys": ["power_on", "power_off", "volume_up", "volume_down", "mute_on", "mute_off", "up", "down", "left", "right", "ok", "back", "home", "play", "pause", "rewind", "fast_forward", "app_netflix", "app_youtube"]}
+      },
+      "runtime": {"features": ["tv"]}
+    },
+    "names": {
+      "description": "One TV with a name, to a session that asked for the room's names (room-names-v1).",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "tv-key-v1", "room-names-v1"],
+        "tv": {"id": "room_tv", "keys": ["power_on", "power_off"], "apps": []}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "tv": {"id": "room_tv", "extra": [], "keys": ["power_on", "power_off"]}
+      },
+      "runtime": {"features": ["tv", "room-names"]}
+    },
+    "recents": {
+      "description": "The --tv-recents file of a TV with these app keys.",
+      "context": {"apps": ["app_netflix", "app_youtube", "app_plex"]},
+      "gateway": {"file": "tv-recents", "apps": ["app_netflix", "app_youtube", "app_plex"]},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "tv": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "tv",
+      "type": "object",
+      "required": ["v", "type", "tvs"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv"},
+        "tvs": {"type": "array", "minItems": 1, "maxItems": {"$const": "tv_rows_most"}, "items": {"$ref": "#/$defs/tv_row"}, "x-unique-by": "id"}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": true, "power": true, "muted": false,
+          "keys": ["power_on", "power_off", "volume_up", "volume_down", "mute_on", "mute_off", "up", "down", "left", "right", "ok", "back", "home", "play", "pause", "rewind", "fast_forward", "app_netflix", "app_youtube"]}]},
+        {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": true, "power": false, "muted": null, "keys": ["power_on", "power_off", "volume_up"]}]},
+        {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": false, "power": null, "muted": null, "keys": []}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "an unavailable TV offering keys", "frame": {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": false, "power": null, "muted": null, "keys": ["ok"]}]}},
+        {"why": "an unavailable TV reported off", "frame": {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": false, "power": false, "muted": null, "keys": []}]}},
+        {"why": "three TVs", "frame": {"v": 1, "type": "tv", "tvs": [{"id": "a", "available": false, "power": null, "muted": null, "keys": []}, {"id": "b", "available": false, "power": null, "muted": null, "keys": []}, {"id": "c", "available": false, "power": null, "muted": null, "keys": []}]}}
+      ]
+    },
+    "tv_names": {
+      "description": "tv to a session with room-names-v1: the row says what the TV is called.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "names",
+      "$ref": "#/$defs/tv",
+      "examples": [
+        {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": true, "power": false, "muted": null, "keys": ["power_on", "power_off"], "name": "Den TV"}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "an empty name", "frame": {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": false, "power": null, "muted": null, "keys": [], "name": ""}]}},
+        {"why": "a name that is not text", "frame": {"v": 1, "type": "tv", "tvs": [{"id": "room_tv", "available": false, "power": null, "muted": null, "keys": [], "name": 3}]}}
+      ]
+    },
+    "tv_row": {
+      "type": "object",
+      "required": ["id", "available", "power", "muted", "keys"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/control_id"},
+        "available": {"type": "boolean"},
+        "power": {"type": ["boolean", "null"]},
+        "muted": {"type": ["boolean", "null"]},
+        "keys": {"type": "array", "maxItems": {"$const": "tv_keys_most"}, "items": {"$ref": "constants.json#/$defs/name_id"}, "uniqueItems": true},
+        "name": {"$ref": "constants.json#/$defs/shown_name"}
+      },
+      "additionalProperties": false,
+      "x-fields-need-capability": {"room-names-v1": ["name"]},
+      "if": {"properties": {"available": {"const": false}}},
+      "then": {"properties": {"power": {"type": "null"}, "muted": {"type": "null"}, "keys": {"maxItems": 0}}}
+    },
+    "tv_key": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "tv",
+      "type": "object",
+      "required": ["v", "type", "action_id", "tv", "key"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_key"},
+        "action_id": {"$ref": "constants.json#/$defs/uuid"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "key": {"$ref": "constants.json#/$defs/name_id"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["tv"], "capabilities": ["tv-key-v1"]},
+      "x-rules": ["tv-key-request"],
+      "examples": [
+        {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdd", "tv": "room_tv", "key": "volume_up"},
+        {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cde", "tv": "room_tv", "key": "app_youtube"},
+        {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdf", "tv": "room_tv", "key": "rewind"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a fixed key this TV is not configured with", "frame": {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdd", "tv": "room_tv", "key": "source"}},
+        {"why": "an opt-in key this gateway was not started with", "frame": {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdd", "tv": "room_tv", "key": "play_pause"}},
+        {"why": "another TV", "frame": {"v": 1, "type": "tv_key", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdd", "tv": "other_tv", "key": "ok"}}
+      ]
+    },
+    "tv_result": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "tv",
+      "type": "object",
+      "required": ["v", "type", "action_id", "outcome"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_result"},
+        "action_id": {"$ref": "constants.json#/$defs/uuid"},
+        "outcome": {"enum": ["refused", "expired", "unavailable", "sent", "unknown", "confirmed", "unconfirmed"]}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "tv_result", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdd", "outcome": "sent"},
+        {"v": 1, "type": "tv_result", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cde", "outcome": "confirmed"},
+        {"v": 1, "type": "tv_result", "action_id": "e4eaaaf2-d142-11e1-b3e4-080027620cdf", "outcome": "refused"}
+      ]
+    },
+    "tv_apps": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "tv",
+      "type": "object",
+      "required": ["v", "type", "tv", "front", "recent", "pins"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_apps"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "front": {"anyOf": [{"type": "null"}, {"$ref": "constants.json#/$defs/app_key"}]},
+        "recent": {"type": "array", "maxItems": {"$const": "tv_recent_most"}, "items": {"$ref": "#/$defs/recent"}, "x-unique-by": "app"},
+        "pins": {"type": "array", "maxItems": {"$const": "tv_pins_most"}, "items": {"$ref": "#/$defs/pin"}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "tv_apps", "tv": "room_tv", "front": "app_youtube",
+         "recent": [{"app": "app_youtube", "at": "2026-12-09T21:14:03Z"}, {"app": "app_netflix", "at": "2026-12-08T19:00:00Z"}],
+         "pins": [{"label": "Cartoons", "app": "app_youtube"}]},
+        {"v": 1, "type": "tv_apps", "tv": "room_tv", "front": null, "recent": [], "pins": []}
+      ],
+      "x-invalid-examples": [
+        {"why": "an app twice in recents", "frame": {"v": 1, "type": "tv_apps", "tv": "room_tv", "front": null, "recent": [{"app": "app_youtube", "at": "2026-12-09T21:14:03Z"}, {"app": "app_youtube", "at": "2026-12-08T19:00:00Z"}], "pins": []}},
+        {"why": "a pin label with a newline", "frame": {"v": 1, "type": "tv_apps", "tv": "room_tv", "front": null, "recent": [], "pins": [{"label": "Two\nlines", "app": "app_youtube"}]}},
+        {"why": "a time with a zone offset", "frame": {"v": 1, "type": "tv_apps", "tv": "room_tv", "front": null, "recent": [{"app": "app_youtube", "at": "2026-12-09T21:14:03+00:00"}], "pins": []}}
+      ]
+    },
+    "recent": {
+      "type": "object",
+      "required": ["app", "at"],
+      "properties": {"app": {"$ref": "constants.json#/$defs/app_key"}, "at": {"$ref": "constants.json#/$defs/utc_second"}},
+      "additionalProperties": false
+    },
+    "pin": {
+      "type": "object",
+      "required": ["label", "app"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "tv_pin_label_most"}, "x-length-unit": "utf16", "x-text": "no-c0"},
+        "app": {"$ref": "constants.json#/$defs/app_key"}
+      },
+      "additionalProperties": false
+    },
+    "tv_recent_remove": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "tv",
+      "type": "object",
+      "required": ["v", "type", "tv", "app"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "tv_recent_remove"},
+        "tv": {"$ref": "constants.json#/$defs/control_id"},
+        "app": {"$ref": "constants.json#/$defs/app_key"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["tv.apps"], "capabilities": ["tv-app-v1"]},
+      "x-rules": ["tv-recent-remove-request"],
+      "examples": [
+        {"v": 1, "type": "tv_recent_remove", "tv": "room_tv", "app": "app_netflix"}
+      ],
+      "x-invalid-examples": [
+        {"why": "an app key this TV does not have", "frame": {"v": 1, "type": "tv_recent_remove", "tv": "room_tv", "app": "app_hulu"}},
+        {"why": "another TV", "frame": {"v": 1, "type": "tv_recent_remove", "tv": "other_tv", "app": "app_netflix"}}
+      ]
+    },
+    "tv_recents_file": {
+      "description": "The --tv-recents file: tv.valid_recents, every app one of the TV's app keys.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "recents",
+      "type": "object",
+      "required": ["version", "recent", "pins"],
+      "properties": {
+        "version": {"$ref": "constants.json#/$defs/version"},
+        "recent": {"type": "array", "maxItems": {"$const": "tv_recent_most"}, "items": {"$ref": "#/$defs/file_recent"}, "x-unique-by": "app"},
+        "pins": {"type": "array", "maxItems": {"$const": "tv_pins_most"}, "items": {"$ref": "#/$defs/file_pin"}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"version": 1, "recent": [{"app": "app_plex", "at": "2026-12-10T08:00:00Z"}], "pins": [{"label": "Family films", "app": "app_netflix"}, {"label": "News", "app": "app_youtube"}]},
+        {"version": 1, "recent": [], "pins": []}
+      ],
+      "x-invalid-examples": [
+        {"why": "an app the TV does not have", "frame": {"version": 1, "recent": [{"app": "app_hulu", "at": "2026-12-10T08:00:00Z"}], "pins": []}},
+        {"why": "a time in Arabic-Indic digits", "frame": {"version": 1, "recent": [{"app": "app_plex", "at": "٢٠٢٦-12-10T08:00:00Z"}], "pins": []}},
+        {"why": "version true", "frame": {"version": true, "recent": [], "pins": []}},
+        {"why": "version 1.0", "frame": {"version": 1.0, "recent": [], "pins": []}}
+      ]
+    },
+    "file_recent": {
+      "type": "object",
+      "required": ["app", "at"],
+      "properties": {"app": {"type": "string", "x-in-context": "apps"}, "at": {"$ref": "constants.json#/$defs/utc_second"}},
+      "additionalProperties": false
+    },
+    "file_pin": {
+      "type": "object",
+      "required": ["label", "app"],
+      "properties": {
+        "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "tv_pin_label_most"}, "x-length-unit": "utf16", "x-text": "no-c0"},
+        "app": {"type": "string", "x-in-context": "apps"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

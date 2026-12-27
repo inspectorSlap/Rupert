@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scenes": [
+    {"id": "morning", "lamps": {"level": 30}, "ceiling": {"level": 40}},
+    {"id": "evening", "lamps": {"level": 70}, "ceiling": {"level": 50}},
+    {"id": "night", "lamps": {"level": 5}, "ceiling": {"level": 0}},
+    {"id": "all_off", "lamps": {"level": 0}, "ceiling": {"level": 0}}
+  ]
+}

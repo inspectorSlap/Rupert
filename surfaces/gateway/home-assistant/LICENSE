@@ -1,0 +1,10 @@
+These files are GPL-3.0-or-later, not Apache 2.0:
+
+cync_routing.py, cync_frame_buffer.py, cync_session_trace.py
+
+Each one makes a changed copy of files of pycync 0.6.1
+(https://github.com/Kinachi249/pycync, GPL-3.0-or-later) and holds pieces of them.
+What they write is GPL-3.0-or-later too.
+
+The full text is in LICENSES/GPL-3.0.txt at the top of the repository. The other files
+here are Apache 2.0 like the rest of the repository.

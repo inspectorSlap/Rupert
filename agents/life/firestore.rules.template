@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOperator() {
+      return request.auth != null
+        && request.auth.token.email == '__OPERATOR_EMAIL__'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /signalOutputs/{signal}                { allow read: if isOperator(); allow write: if false; }
+    match /signalOutputs/{signal}/series/{key}   { allow read: if isOperator(); allow write: if false; }
+    match /brainTicks/{id}            { allow read: if isOperator(); allow write: if false; }
+    match /brainInsights/{id}         { allow read: if isOperator(); allow write: if false; }
+    match /feed/{id}                  { allow read: if isOperator(); allow write: if false; }
+    match /morningBrief/{id}          { allow read: if isOperator(); allow write: if false; }
+    match /lifeContext/{id}           { allow read: if isOperator(); allow write: if false; }
+    match /briefingQueue/{id}         { allow read: if isOperator(); allow update: if isOperator(); allow create, delete: if false; }
+    match /traces/{id}                { allow read: if isOperator(); allow write: if false; }
+    match /signals/{id}               { allow read: if isOperator(); allow write: if false; }
+    match /signalResults/{id}         { allow read: if isOperator(); allow write: if false; }
+    match /scripts/{id}               { allow read: if isOperator(); allow write: if false; }
+    match /tick_queue/{id}            { allow read: if isOperator(); allow write: if false; }
+    match /tick_config/{id}           { allow read: if isOperator(); allow write: if false; }
+    match /ticks/{id}                 { allow read: if isOperator(); allow write: if false; }
+    match /goals/{id}                 { allow read: if isOperator(); allow write: if false; }
+    match /goalEvents/{id}            { allow read: if isOperator(); allow write: if false; }
+    match /researchPrograms/{id}      { allow read: if isOperator(); allow write: if false; }
+    match /researchPrograms/{id}/annotations/{annotationId} { allow read: if isOperator(); allow write: if false; }
+    match /researchSnapshots/{id}     { allow read: if isOperator(); allow write: if false; }
+    match /research_projects/{id}     { allow read: if isOperator(); allow write: if false; }
+    match /research_projects/{id}/hypotheses/{hId} { allow read: if isOperator(); allow write: if false; }
+    match /newsAlerts/{id}            { allow read: if isOperator(); allow write: if false; }
+    match /newsItems/{id}             { allow read: if isOperator(); allow write: if false; }
+    match /researchAlerts/{id}        { allow read: if isOperator(); allow write: if false; }
+    match /scheduleOverrides/{id}     { allow read: if isOperator(); allow write: if false; }
+    match /reminders/{id}             { allow read: if isOperator(); allow write: if false; }
+    match /chatHistory/{id}           { allow read: if isOperator(); allow write: if false; }
+    match /swarmIncidents/{id}        { allow read: if isOperator(); allow write: if false; }
+    match /pendingBookings/{id}       { allow read: if isOperator(); allow write: if false; }
+    match /pendingPlaceConfirmations/{id} { allow read: if isOperator(); allow write: if false; }
+    // __DASHBOARD_RULES__
+    match /bugQueue/{id}              { allow read: if isOperator(); allow write: if false; }
+    match /swarmHealth/{id}           { allow read: if isOperator(); allow write: if false; }
+    match /chatTurns/{id}             { allow read: if isOperator(); allow write: if false; }
+    match /chatNotices/{id}           { allow read: if isOperator(); allow write: if false; }
+    match /notificationLog/{id}       { allow read: if isOperator(); allow write: if false; }
+    match /notifications/{id}         { allow read: if isOperator(); allow write: if false; }
+    match /devices/{deviceId}         { allow read: if isOperator(); allow write: if false; }
+    match /profile/{section}          { allow read: if isOperator(); allow write: if false; }
+    match /profile/learning/entries/{id} {
+      allow read: if isOperator();
+      allow write: if false;
+    }
+    match /config/{id}                { allow read, write: if false; }
+    match /operationClaims/{id}       { allow read, write: if false; }
+    match /watchState/{id}            { allow read, write: if false; }
+    match /dailyDigests/{id}          { allow read: if isOperator(); allow update: if isOperator(); allow create, delete: if false; }
+    match /settings/{id}              { allow read: if isOperator(); allow write: if isOperator(); }
+    match /evalRuns/{id}              { allow read: if isOperator(); allow write: if false; }
+    match /evalBaselines/{id}         { allow read: if isOperator(); allow write: if false; }
+    match /soakLog/{id}               { allow read: if isOperator(); allow write: if false; }
+    match /agent_alerts/{id}   { allow read: if isOperator(); allow update: if isOperator(); allow create, delete: if false; }
+    match /corpusTracker/{id}          { allow read: if isOperator(); allow write: if false; }
+    match /voices/{voiceId}    { allow read: if isOperator(); allow update: if isOperator(); allow create, delete: if false; }
+    match /lensRawRequests/{id}       { allow read, write: if false; }
+    match /lensHealth/{id}            { allow read, write: if false; }
+    match /lensRubricDecoupling/{id}  { allow read, write: if false; }
+  }
+}

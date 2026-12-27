@@ -1,0 +1,11 @@
+{
+  "format": "rupert-pi/1",
+  "comment": "For a house of your own (docs/build/4-pi.md). Copy it to /root/rupert-private/pi.json on the Pi and change every line. cync: only if your lights are GE Cync. home_assistant_on_lan: the phone app needs it; it puts Home Assistant's login page on your home network.",
+  "house": "new",
+  "account": "YOUR-PI-ACCOUNT",
+  "interface": "eth0",
+  "tls_name": "panels.local",
+  "timezone": "America/Chicago",
+  "cync": false,
+  "home_assistant_on_lan": false
+}

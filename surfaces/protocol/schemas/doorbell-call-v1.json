@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "doorbell-call-v1.json",
+  "title": "Listening to and watching the door (doorbell-call-v1)",
+  "x-contract": "doorbell-call-v1",
+  "x-doc": "protocol/doorbell-call-v1.md",
+  "x-capabilities": ["doorbell-call-v1"],
+  "x-contexts": {
+    "call": {
+      "description": "A gateway with the doorbell and its camera, a session that advertised doorbell-v1 and doorbell-call-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "doorbell-v1", "doorbell-call-v1"],
+        "doorbell": true,
+        "calls": true
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "doorbell": {"base_url": "https://homeassistant.example", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"],
+                     "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef",
+                                  "events": {"chime": "event.example_chime", "motion": "event.example_motion"}},
+                     "camera": "camera.example_door"}
+      },
+      "runtime": {"features": ["doorbell", "call"]}
+    }
+  },
+  "$defs": {
+    "doorbell_call_ready": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "answerable"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call_ready"},
+        "answerable": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "doorbell_call_ready", "answerable": true},
+        {"v": 1, "type": "doorbell_call_ready", "answerable": false}
+      ]
+    },
+    "doorbell_call": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "call", "state", "reason"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call"},
+        "call": {"$ref": "constants.json#/$defs/uuid"},
+        "state": {"enum": {"$const": "call_states"}},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"state": {"enum": ["connecting", "live"]}}}, "then": {"properties": {"reason": {"const": ""}}}},
+        {"if": {"properties": {"state": {"const": "ended"}}}, "then": {"properties": {"reason": {"enum": {"$const": "call_ended_reasons"}}}}},
+        {"if": {"properties": {"state": {"const": "failed"}}}, "then": {"properties": {"reason": {"enum": {"$const": "call_failed_reasons"}}}}}
+      ],
+      "examples": [
+        {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "connecting", "reason": ""},
+        {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "live", "reason": ""},
+        {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "ended", "reason": "limit"},
+        {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "failed", "reason": "busy"}
+      ],
+      "x-invalid-examples": [
+        {"why": "ended with a failure's reason", "frame": {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "ended", "reason": "busy"}},
+        {"why": "live with a reason", "frame": {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "live", "reason": "stream"}},
+        {"why": "idle is the tablet's own word", "frame": {"v": 1, "type": "doorbell_call", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "state": "idle", "reason": ""}}
+      ]
+    },
+    "doorbell_call_video": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "call", "seq", "jpeg"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call_video"},
+        "call": {"$ref": "constants.json#/$defs/uuid"},
+        "seq": {"type": "integer", "minimum": 1, "maximum": {"$const": "call_video_seq_most"}},
+        "jpeg": {"type": "string", "x-base64": {"minBytes": 2, "maxBytes": {"$const": "call_jpeg_bytes_most"}, "prefixHex": "ffd8"}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "doorbell_call_video", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 1, "jpeg": "/9j/4AAQSkZJRgABAQ=="},
+        {"v": 1, "type": "doorbell_call_video", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 2400, "jpeg": "/9j/2wBDAP/Z"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a picture that is not a JPEG", "frame": {"v": 1, "type": "doorbell_call_video", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 1, "jpeg": "R0lGODlh"}},
+        {"why": "sequence 0", "frame": {"v": 1, "type": "doorbell_call_video", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 0, "jpeg": "/9j/4AAQSkZJRgABAQ=="}}
+      ]
+    },
+    "doorbell_call_audio": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "call", "seq", "pcm"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call_audio"},
+        "call": {"$ref": "constants.json#/$defs/uuid"},
+        "seq": {"type": "integer", "minimum": 1, "maximum": {"$const": "call_audio_seq_most"}},
+        "pcm": {"type": "string", "x-base64": {"minBytes": 2, "maxBytes": {"$const": "call_pcm_bytes_most"}, "evenBytes": true}}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "doorbell_call_audio", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 1, "pcm": "AAABAAIA"},
+        {"v": 1, "type": "doorbell_call_audio", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 3000, "pcm": "AAA="}
+      ],
+      "x-invalid-examples": [
+        {"why": "an odd number of bytes", "frame": {"v": 1, "type": "doorbell_call_audio", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 1, "pcm": "AAAA"}},
+        {"why": "no sound", "frame": {"v": 1, "type": "doorbell_call_audio", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538", "seq": 1, "pcm": ""}}
+      ]
+    },
+    "doorbell_call_start": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "call"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call_start"},
+        "call": {"$ref": "constants.json#/$defs/uuid"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["doorbell", "calls"], "capabilities": ["doorbell-v1", "doorbell-call-v1"]},
+      "examples": [{"v": 1, "type": "doorbell_call_start", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538"}],
+      "x-invalid-examples": [
+        {"why": "an upper-case call id", "frame": {"v": 1, "type": "doorbell_call_start", "call": "C56A4180-65AA-42EC-A945-5FD21DEC0538"}}
+      ]
+    },
+    "doorbell_call_end": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "call",
+      "type": "object",
+      "required": ["v", "type", "call"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_call_end"},
+        "call": {"$ref": "constants.json#/$defs/uuid"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["doorbell", "calls"], "capabilities": ["doorbell-v1", "doorbell-call-v1"]},
+      "examples": [{"v": 1, "type": "doorbell_call_end", "call": "c56a4180-65aa-42ec-a945-5fd21dec0538"}]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Bounded input-policy experiment — development SM-T385 only
+
+This is a manual qualification tool, not a boot service, driver or fleet policy. It requires the operator-connected Samsung 5 V / 2 A reference supply, model/driver checks, existing 1.5 A input / 2 A charge settings, dedicated-charger classification and healthy protection flags. Do not run on another device or unqualified source. The scripts do not identify the adapter electronically.
+
+Stage chip.py, observe.py, restore.sh and start.sh under /var/tmp/rupert-input-policy-trial/, then run start.sh as root. Results are retained in /var/lib/rupert-input-policy-trial; an existing directory is refused. Normal power/brightness settings are preserved. A four-minute independent fallback stops the observer and restores settings; the observer also has a three-minute runtime cap and ExecStopPost restoration.
+
+At verified maximum brightness, observe 30 seconds at 1.5 A, 60 seconds at 1.8 A, then 30 seconds at 1.5 A. Only VBUSCNTL input-limit bits are changed; upper bits are preserved and readback checked. No charge-current, float-voltage, AICL-threshold, interrupt-mask, firmware or other register writes. Status/config reads exclude IRQ latches. Poll at roughly 200 ms; log roughly once per second, plus guard failures. The battery gauge may update slower than this logging frequency: samples are not independent measurements.
+
+Abort for external-power/type change, active AICL/UVLO/OVP, missing VBUSOK, unexpected register changes, battery temperature >=38°C, thermal zone >=55°C, stale heartbeat, runtime restart, low battery reserve, or wrong panel brightness. These are conservative trial boundaries, not calibrated fleet thresholds. Input restoration is armed before the first trial write; preflight failure does not overwrite inherited limits. Restore 1.5 A only on healthy DCP, otherwise 100 mA. Unknown I2C failure cannot guarantee hardware restoration; independent fallback retries and final readback must be checked. This userspace polling cannot replace kernel interrupt handling or guarantee reaction during a kernel hang.
+
+After observer completion, verify original power configuration/brightness byte-for-byte, input readback, unchanged charge/voltage/AICL settings, service/heartbeat health, and then disarm the fallback. Retain failed evidence. A retry requires distinct result/unit names. Do not deploy this userspace register writer as a permanent fix.
+
+Run `python3 test_trial.py` locally for actual-function checks of write masking/readback, invalid targets, protection stops, unarmed rollback and degraded-source rollback. These tests do not validate physical charger behavior.

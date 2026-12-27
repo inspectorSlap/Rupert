@@ -1,0 +1,18 @@
+{
+  "id": "familyroom",
+  "title": "Family room",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": ["lights.onoff"],
+  "optionalCapabilities": ["lights.scenes", "tv", "tv.nowplaying", "weather", "power.phase"],
+  "lights": [
+    { "id": "familyroom_left", "label": "LEFT" },
+    { "id": "familyroom_right", "label": "RIGHT" },
+    { "id": "familyroom_main", "label": "CEILING" }
+  ],
+  "groups": ["familyroom", "familyroom_ceiling"],
+  "scenes": ["chill", "movie", "project", "all_off"],
+  "holidayScenes": ["xmas_red_green", "xmas_white", "xmas_green_red"],
+  "tv": "familyroom_tv",
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. Surface.qml carries the same light and scene lists; keep them in step."
+}

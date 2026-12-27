@@ -1,0 +1,78 @@
+{
+  "about": "Deliberate values that tools/checks/private-data.py would otherwise report. Each entry: kind, value, optional paths (globs) it is limited to, and the reason. Never add a real home address, MAC, serial, Wi-Fi name, entity id or household name here: remove it from the file instead.",
+  "values": [
+    {
+      "kind": "address",
+      "value": "172.16.42.1",
+      "reason": "postmarketOS's fixed USB-network address on every tablet; not on the home network"
+    },
+    {
+      "kind": "address",
+      "value": "10.0.0.1",
+      "paths": [
+        "gateway/test_tv_apps.py"
+      ],
+      "reason": "test fixture: an invented TV address the parser must accept or refuse"
+    },
+    {
+      "kind": "address",
+      "value": "10.0.0.5",
+      "paths": [
+        "gateway/test_room_options.py"
+      ],
+      "reason": "test fixture: an invented TV address in a local_api option"
+    },
+    {
+      "kind": "address",
+      "value": "10.0.0.1",
+      "paths": [
+        "recipes/test_recipes.py"
+      ],
+      "reason": "test fixture: an invented home-network address in a link the recipe service must refuse"
+    },
+    {
+      "kind": "address",
+      "value": "169.254.1.1",
+      "paths": [
+        "recipes/test_recipes.py"
+      ],
+      "reason": "test fixture: an invented link-local address in a link the recipe service must refuse"
+    },
+    {
+      "kind": "address",
+      "value": "1.1.1.1",
+      "paths": [
+        "recipes/test_recipes.py"
+      ],
+      "reason": "test fixture: a well-known public resolver in links the recipe service must refuse for their port or user name"
+    },
+    {
+      "kind": "email",
+      "value": "hi@typemade.mx",
+      "paths": [
+        "runtime/fonts/*"
+      ],
+      "reason": "the font author's copyright line in the OFL licence"
+    }
+  ],
+  "files": [
+    {
+      "path": "tools/tryout/house.json",
+      "kinds": [
+        "room"
+      ],
+      "reason": "the try-out's invented house"
+    },
+    {
+      "path": "tools/checks/test_private_data.py",
+      "reason": "the check's own tests: invented addresses, MACs, serials and keys it must report"
+    },
+    {
+      "path": "hardware/sm-t385/build/overlay/*",
+      "kinds": [
+        "email"
+      ],
+      "reason": "upstream postmarketOS and libcamera packages and patches carry their authors' addresses"
+    }
+  ]
+}

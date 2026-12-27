@@ -1,0 +1,43 @@
+{
+  "format": "rupert-surface-facts/1",
+  "note": "Invented values that show the shape. Not read from any tablet. No serial number, address or other unit identifier belongs in this file.",
+  "collected": "2026-12-06",
+  "android": {
+    "product_model": "SM-T380",
+    "product_device": "gta2swifi",
+    "board_platform": "msm8937",
+    "soc_id": 307,
+    "hardware_revision": 2,
+    "android_release": "9",
+    "security_patch": "2019-01-01",
+    "build": "EXAMPLE.T380XXXXXXXX",
+    "bootloader": "T380XXXXXXXX",
+    "kernel": "3.18.x",
+    "verified_boot_state": "green",
+    "flash_locked": true,
+    "oem_unlock_supported": true,
+    "oem_unlock_allowed": true,
+    "warranty_bit": 0,
+    "stock_device_tree_model": null
+  },
+  "download_mode": {
+    "model": "SM-T380",
+    "bootloader": "T380XXXXXXXX",
+    "storage": "16 GB",
+    "pit": {
+      "BOOT": {"id": 23, "bytes": 33554432},
+      "RECOVERY": {"id": 24, "bytes": 33554432},
+      "SYSTEM": {"id": 45, "bytes": 3674210304},
+      "USERDATA": {"id": 48, "bytes": 0}
+    }
+  },
+  "battery": {"percent": 80, "temperature_c": 27.5, "health": "good", "status": "charging"},
+  "storage": {"emmc_bytes": 15758000128, "life_a": 1, "life_b": 1, "pre_eol": 1},
+  "operator": {
+    "oem_unlock_enabled": true,
+    "frp_clear": true,
+    "backup_decision": "waived",
+    "knox_trip_acknowledged": true,
+    "surface": "bedroom"
+  }
+}

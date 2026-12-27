@@ -1,0 +1,8 @@
+{
+  "format": "rupert-pi/1",
+  "comment": "Placeholders only. The real file is pi.json in the private rebuild directory; pi/bootstrap/backup.py writes it from the live Pi.",
+  "account": "raspberrypi",
+  "interface": "wlan0",
+  "tls_name": "gateway.local",
+  "rooms": {"familyroom": 9444, "kitchen": 9445}
+}

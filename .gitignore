@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env*
+*.log
+*.pem
+*.key
+.firebase/
+.firebaserc
+.runtimeconfig.json
+secrets/
+*.local
+
+.DS_Store
+*.private.json

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "home-data-v1.json",
+  "title": "Display data from RupertHome on a tablet: the weather (home-data-v1)",
+  "x-contract": "home-data-v1",
+  "x-doc": "protocol/home-data-v1.md",
+  "x-capabilities": ["home-data-v1"],
+  "x-contexts": {
+    "weather": {
+      "description": "Any gateway that knows the contract, a session that advertised home-data-v1. The gateway takes it with or without home data of its own: a missing weather file never costs a tablet its session.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "home-data-v1"]
+      },
+      "gateway": {"devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"}},
+      "runtime": {"features": ["home-data"]}
+    }
+  },
+  "$defs": {
+    "temperature": {"type": "integer", "minimum": {"$const": "weather_temp_least"}, "maximum": {"$const": "weather_temp_most"}},
+    "condition": {"enum": {"$const": "weather_conditions"}},
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "weather",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text", "button", "toggle", "slider"], "actions": ["light-state-v1", "home-data-v1"]}
+      ],
+      "x-invalid-examples": [
+        {"why": "home data before room lights", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "home-data-v1", "room-lights-v1"]}},
+        {"why": "home data on its own", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["home-data-v1"]}}
+      ]
+    },
+    "home_data": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "weather",
+      "type": "object",
+      "required": ["v", "type", "topic", "state", "fetched_at", "data"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "home_data"},
+        "topic": {"const": "weather"},
+        "state": {"enum": {"$const": "home_data_states"}},
+        "fetched_at": {"$ref": "constants.json#/$defs/utc_time"},
+        "data": {
+          "type": "object",
+          "required": ["units", "current", "daily"],
+          "properties": {
+            "units": {"enum": {"$const": "weather_units"}},
+            "current": {
+              "type": "object",
+              "required": ["temp", "condition", "high", "low"],
+              "properties": {
+                "temp": {"$ref": "#/$defs/temperature"},
+                "condition": {"$ref": "#/$defs/condition"},
+                "high": {"type": ["integer", "null"], "minimum": {"$const": "weather_temp_least"}, "maximum": {"$const": "weather_temp_most"}},
+                "low": {"type": ["integer", "null"], "minimum": {"$const": "weather_temp_least"}, "maximum": {"$const": "weather_temp_most"}}
+              },
+              "additionalProperties": false
+            },
+            "daily": {
+              "description": "The days after the one it was fetched on, soonest first.",
+              "type": "array",
+              "maxItems": {"$const": "weather_days_most"},
+              "items": {
+                "type": "object",
+                "required": ["date", "high", "low", "condition"],
+                "properties": {
+                  "date": {"$ref": "constants.json#/$defs/calendar_date"},
+                  "high": {"$ref": "#/$defs/temperature"},
+                  "low": {"$ref": "#/$defs/temperature"},
+                  "condition": {"$ref": "#/$defs/condition"}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "home_data", "topic": "weather", "state": "fresh", "fetched_at": "2026-12-09T22:30:00Z",
+         "data": {"units": "F", "current": {"temp": 41, "condition": "clear", "high": 47, "low": 33},
+                  "daily": [{"date": "2026-12-10", "high": 44, "low": 31, "condition": "partly-cloudy"},
+                            {"date": "2026-12-11", "high": 38, "low": 27, "condition": "snow"},
+                            {"date": "2026-12-12", "high": 41, "low": 30, "condition": "clear"}]}},
+        {"v": 1, "type": "home_data", "topic": "weather", "state": "stale", "fetched_at": "2026-12-09T19:30:00Z",
+         "data": {"units": "C", "current": {"temp": -3, "condition": "unknown", "high": null, "low": null}, "daily": []}}
+      ],
+      "x-invalid-examples": [
+        {"why": "a topic this version does not carry", "frame": {"v": 1, "type": "home_data", "topic": "calendar", "state": "fresh", "fetched_at": "2026-12-09T22:30:00Z", "data": {"units": "F", "current": {"temp": 41, "condition": "clear", "high": 47, "low": 33}, "daily": []}}},
+        {"why": "missing is never sent", "frame": {"v": 1, "type": "home_data", "topic": "weather", "state": "missing", "fetched_at": "2026-12-09T22:30:00Z", "data": null}},
+        {"why": "a day that is not a date", "frame": {"v": 1, "type": "home_data", "topic": "weather", "state": "fresh", "fetched_at": "2026-12-09T22:30:00Z", "data": {"units": "F", "current": {"temp": 41, "condition": "clear", "high": 47, "low": 33}, "daily": [{"date": "2026-13-10", "high": 44, "low": 31, "condition": "clear"}]}}},
+        {"why": "the place is not sent to a tablet", "frame": {"v": 1, "type": "home_data", "topic": "weather", "state": "fresh", "fetched_at": "2026-12-09T22:30:00Z", "data": {"location": "Home", "units": "F", "current": {"temp": 41, "condition": "clear", "high": 47, "low": 33}, "daily": []}}}
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "household",
+  "title": "Rupert.Home",
+  "privilege": "household",
+  "orientation": "portrait",
+  "requiresCapabilities": [],
+  "optionalCapabilities": ["groceries", "house", "power.phase", "home-data", "doorbell", "doorbell.call"],
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. Rooms, lights, products and lists come from the gateway (house-v1, groceries-v1)."
+}

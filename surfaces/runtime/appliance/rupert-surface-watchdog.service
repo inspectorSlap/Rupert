@@ -1,0 +1,16 @@
+[Unit]
+Description=Rupert Surface graphical session watchdog
+After=greetd.service
+ConditionPathExists=/etc/systemd/system/greetd.service.d/zz-rupert-surface.conf
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/rupert-surface/watchdog.py
+Restart=on-failure
+RestartSec=5
+WatchdogSec=120
+NotifyAccess=main
+StateDirectory=rupert-supervisor
+StateDirectoryMode=0700
+UMask=0077
+[Install]
+WantedBy=graphical.target

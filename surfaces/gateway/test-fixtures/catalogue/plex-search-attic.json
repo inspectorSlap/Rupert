@@ -1,0 +1,122 @@
+{
+ "MediaContainer": {
+  "size": 4,
+  "Hub": [
+   {
+    "title": "Movies",
+    "type": "movie",
+    "hubIdentifier": "movie",
+    "size": 2,
+    "more": false,
+    "Metadata": [
+     {
+      "ratingKey": "48213",
+      "key": "/library/metadata/48213",
+      "guid": "plex://movie/5d7768000000000000048213",
+      "type": "movie",
+      "title": "Night of the Paper Moon",
+      "year": 1968,
+      "summary": "An invented summary for a test.",
+      "librarySectionTitle": "Films",
+      "thumb": "/library/metadata/48213/thumb/1765400000",
+      "art": "/library/metadata/48213/art/1765400000",
+      "score": "0.9",
+      "Media": [
+       {
+        "id": 1,
+        "videoResolution": "4k",
+        "bitrate": 58123,
+        "container": "mkv",
+        "Part": [
+         {
+          "id": 1,
+          "file": "/invented/Films/Invented.Film.1968.2160p.BluRay.REMUX.HDR.mkv"
+         }
+        ]
+       },
+       {
+        "id": 2,
+        "videoResolution": "1080",
+        "bitrate": 9000,
+        "container": "mp4",
+        "Part": [
+         {
+          "id": 2,
+          "file": "/invented/Films/Invented.Film.1968.1080p.WEB-DL.mp4"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "ratingKey": "48377",
+      "key": "/library/metadata/48377",
+      "guid": "plex://movie/5d7768000000000000048377",
+      "type": "movie",
+      "title": "An Invented Film",
+      "year": 2019,
+      "summary": "An invented summary for a test.",
+      "librarySectionTitle": "Films",
+      "thumb": "/library/metadata/48377/thumb/1765400000",
+      "art": "/library/metadata/48377/art/1765400000",
+      "score": "0.9"
+     }
+    ]
+   },
+   {
+    "title": "Shows",
+    "type": "show",
+    "hubIdentifier": "show",
+    "size": 1,
+    "more": false,
+    "Metadata": [
+     {
+      "ratingKey": "5120",
+      "key": "/library/metadata/5120",
+      "guid": "plex://show/5d7768000000000000005120",
+      "type": "show",
+      "title": "The Kite",
+      "year": 2022,
+      "summary": "An invented summary for a test.",
+      "librarySectionTitle": "Series",
+      "thumb": "/library/metadata/5120/thumb/1765400000",
+      "art": "/library/metadata/5120/art/1765400000",
+      "score": "0.9",
+      "childCount": 3,
+      "leafCount": 28
+     }
+    ]
+   },
+   {
+    "title": "Episodes",
+    "type": "episode",
+    "hubIdentifier": "episode",
+    "size": 1,
+    "more": false,
+    "Metadata": [
+     {
+      "ratingKey": "5133",
+      "key": "/library/metadata/5133",
+      "guid": "plex://episode/5d7768000000000000005133",
+      "type": "episode",
+      "title": "An Episode",
+      "year": 2022,
+      "summary": "An invented summary for a test.",
+      "librarySectionTitle": "Series",
+      "thumb": "/library/metadata/5133/thumb/1765400000",
+      "art": "/library/metadata/5133/art/1765400000",
+      "score": "0.9",
+      "grandparentTitle": "The Kite"
+     }
+    ]
+   },
+   {
+    "title": "People",
+    "type": "person",
+    "hubIdentifier": "actor",
+    "size": 0,
+    "more": false
+   }
+  ]
+ }
+}

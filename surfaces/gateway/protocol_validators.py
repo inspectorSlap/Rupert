@@ -1,0 +1,1 @@
+../protocol/schemas/generated/protocol_validators.py

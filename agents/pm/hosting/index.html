@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rupert — {{organization.name}}</title>
+  <link rel="icon" type="image/png" href="images/rupertLogo_small_favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="images/rupertLogo_small_dm.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Josefin+Slab:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#111217" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rupert" />
+  <style>
+    /* ── Chat bubbles ──────────────────────────── */
+    .chat-msg { display: flex; gap: 10px; }
+    .chat-msg--user { flex-direction: row-reverse; }
+    .chat-bubble { max-width: 75%; padding: 10px 14px; border-radius: 16px; font-size: 0.9rem; line-height: 1.55; }
+    .chat-msg--rupert .chat-bubble { background: var(--surface); border: 1px solid var(--border); border-radius: 4px 16px 16px 16px; }
+    .chat-msg--user .chat-bubble { background: var(--accent); color: #fff; border-radius: 16px 4px 16px 16px; }
+    .chat-bubble p { margin: 0 0 6px; }
+    .chat-bubble p:last-child { margin: 0; }
+    .chat-bubble ul { margin: 4px 0; padding-left: 18px; }
+    .chat-bubble li { margin: 2px 0; }
+    .chat-bubble strong { font-weight: 600; }
+    .chat-link { color: var(--accent); text-decoration: underline; word-break: break-all; }
+    .chat-link:hover { opacity: 0.8; }
+    .chat-timestamp { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; text-align: right; }
+    .chat-msg--rupert .chat-timestamp { text-align: left; }
+    .chat-typing .chat-bubble { padding: 14px; }
+    .chat-typing-dots { display: flex; gap: 4px; align-items: center; }
+    .chat-typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); display: block; animation: chat-bounce 1.2s infinite; }
+    .chat-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes chat-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+    #chat-input { overflow-y: hidden; }
+
+    /* ── Chat drawer ──────────────────────────── */
+    .chat-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0;
+      width: 70vw; z-index: 200;
+      background: var(--surface);
+      border-left: 0.5px solid var(--border);
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      box-shadow: -8px 0 32px rgba(0,0,0,0.18);
+    }
+    .chat-drawer.open { transform: translateX(0); }
+    .chat-drawer-header {
+      padding: 16px 20px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0;
+    }
+    .chat-drawer-header h3 { flex: 1; font-size: 15px; font-weight: 500; }
+    .chat-drawer-messages {
+      flex: 1; overflow-y: auto;
+      padding: 16px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .chat-drawer-input {
+      border-top: 0.5px solid var(--border);
+      padding: 12px 20px;
+      display: flex; gap: 10px; align-items: flex-end;
+      flex-shrink: 0;
+    }
+    .chat-overlay {
+      position: fixed; inset: 0; z-index: 199;
+      background: rgba(0,0,0,0.25);
+      display: none;
+    }
+    .chat-overlay.open { display: block; }
+    @media (max-width: 640px) { .chat-drawer { width: 100%; } }
+
+    /* ── Transcript styles ────────────────────── */
+    .tr-upload-area { cursor: default; transition: border-color 0.15s; }
+    .tr-upload-area.drag-over { border-color: var(--accent) !important; }
+    .tr-upload-inner { display:flex; flex-direction:column; align-items:center; padding:2.5rem 1.5rem; }
+    .tr-progress-bar-bg { height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+    .tr-progress-bar-fill { height:100%; background:var(--accent); border-radius:4px; transition:width 0.5s ease; }
+    .tr-error { padding:12px 16px; background:rgba(239,68,68,0.1); border:1px solid var(--red); border-radius:8px; color:var(--red); font-size:0.875rem; }
+    .tr-item { margin-bottom:1rem; }
+    .tr-item-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:1rem 1.25rem 0.75rem; flex-wrap:wrap; }
+    .tr-item-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .tr-checkbox-wrap { display:flex; align-items:center; gap:6px; cursor:pointer; }
+    .tr-checkbox-label { font-size:0.85rem; font-weight:500; }
+    .tr-speaker { font-size:0.8rem; color:var(--text-muted); }
+    .tr-item-body { padding:0 1.25rem 0.75rem; display:flex; flex-direction:column; gap:8px; }
+    .tr-title-input { width:100%; box-sizing:border-box; padding:8px 12px; border:1px solid var(--border); border-radius:6px; font-size:0.95rem; font-weight:500; background:var(--surface); color:var(--text); }
+    .tr-title-input:focus { outline:none; border-color:var(--accent); }
+    .tr-desc-input { width:100%; box-sizing:border-box; padding:8px 12px; min-height:72px; resize:vertical; border:1px solid var(--border); border-radius:6px; font-size:0.85rem; line-height:1.5; background:var(--surface); color:var(--text); }
+    .tr-desc-input:focus { outline:none; border-color:var(--accent); }
+    .tr-priority-row { display:flex; align-items:center; gap:10px; font-size:0.85rem; }
+    .tr-priority-select { padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:var(--surface); color:var(--text); font-size:0.85rem; }
+    .tr-reasoning { padding:0 1.25rem 1rem; }
+    .tr-reasoning summary { font-size:0.8rem; color:var(--text-muted); cursor:pointer; }
+    .tr-reasoning p { margin:6px 0 0; font-size:0.82rem; color:var(--text-muted); line-height:1.5; }
+    .tr-nearmiss-item { padding:0.75rem 0; border-bottom:1px solid var(--border); }
+    .tr-nearmiss-item:last-child { border-bottom:none; }
+    .tr-nearmiss-header { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+    .tr-nearmiss-title { font-weight:500; font-size:0.9rem; }
+    .tr-nearmiss-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .tr-nearmiss-desc { font-size:0.83rem; color:var(--text-muted); margin:0 0 4px; line-height:1.5; }
+    .tr-upgrade-btn { font-size:0.78rem; padding:3px 10px; }
+    .tr-push-result { margin:0; padding:10px 1.25rem; font-size:0.85rem; border-top:1px solid var(--border); }
+    .tr-push-result.ok   { color:var(--green); }
+    .tr-push-result.warn { color:var(--amber-base); }
+    .tr-completed-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tr-completed-item:last-child { border-bottom:none; }
+    .tr-completed-title { font-size:0.9rem; font-weight:500; flex:1; }
+    .tr-completed-meta { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+    .tr-completed-at { font-size:0.78rem; color:var(--text-muted); }
+    .tr-completed-link { font-size:0.8rem; color:var(--accent); text-decoration:none; }
+    .tr-completed-link:hover { text-decoration:underline; }
+    .tr-attach-zone { margin:0 1.25rem 0.75rem; border:1.5px dashed var(--border); border-radius:8px; padding:10px 14px; cursor:pointer; transition:border-color 0.15s, background 0.15s; }
+    .tr-attach-zone:hover, .tr-attach-zone.drag-over { border-color:var(--accent); background:rgba(99,102,241,0.04); }
+    .tr-attach-hint { font-size:0.78rem; color:var(--text-muted); pointer-events:none; user-select:none; }
+    .tr-attach-previews { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+    .tr-attach-thumb { position:relative; width:64px; height:64px; border-radius:6px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
+    .tr-attach-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+    .tr-attach-thumb-remove { position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.55); color:#fff; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+    .tr-tab-bar { display:flex; border-bottom:1px solid var(--border); padding:0 1.25rem; }
+    .tr-input-tab { background:none; border:none; border-bottom:2px solid transparent; padding:0.7rem 1rem; font-size:0.85rem; font-weight:500; cursor:pointer; color:var(--text-muted); transition:color 0.15s, border-color 0.15s; margin-bottom:-1px; }
+    .tr-input-tab.active { color:var(--text); border-bottom-color:var(--accent); }
+    .tr-input-tab:hover:not(.active) { color:var(--text); }
+  </style>
+</head>
+<body>
+
+  <!-- ── Sign-in overlay ──────────────────────────────────── -->
+  <div id="signin-screen" style="display:none">
+    <div class="signin-card">
+      <div style="font-family:var(--font-serif);font-size:2rem;font-weight:500;text-align:center;margin-bottom:1.5rem;line-height:1">
+        <span style="color:var(--accent)">R</span>upert.
+      </div>
+      <p style="color:var(--text-muted);text-align:center;margin-bottom:1.5rem;font-size:0.9rem">
+        Sign in to access the {{organization.name}} dashboard.
+      </p>
+      <button id="google-signin-btn" class="btn btn-google">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right:8px;vertical-align:middle">
+          <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+          <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
+          <path d="M3.964 10.705A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.705V4.963H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.037l3.007-2.332z" fill="#FBBC05"/>
+          <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.963L3.964 6.295C4.672 4.169 6.656 3.58 9 3.58z" fill="#EA4335"/>
+        </svg>
+        Sign in with Google
+      </button>
+      <p id="signin-error" style="color:var(--red);text-align:center;margin-top:1rem;font-size:0.85rem;display:none"></p>
+    </div>
+  </div>
+
+  <!-- ── Top navigation ──────────────────────────────────── -->
+  <nav class="topnav">
+    <a href="#dashboard" class="wordmark" aria-label="Rupert home"><span class="r">R</span>upert.</a>
+
+    <div class="nav-items">
+      <a href="#dashboard" data-route="dashboard">Dashboard</a>
+      <a href="#pipeline" data-route="pipeline">Pipeline</a>
+      <a href="#operations" data-route="operations">Operations</a>
+      <a href="#configure" data-route="configure">Configure</a>
+      <a href="#transcripts" data-route="transcripts">Transcripts</a>
+      <a href="#digest" data-route="digest">Digest</a>
+      <a href="#attention" data-route="attention">Attention</a>
+    </div>
+
+    <div class="nav-actions">
+      <span id="status-dot" style="display:none"></span>
+      <span class="live-indicator">
+        <span id="status-label">Live</span>
+        <span id="last-updated" style="margin-left:4px;font-size:11px;color:var(--text-muted)"></span>
+      </span>
+      <button id="global-refresh-btn" class="btn btn-ghost" style="font-size:12px;padding:5px 12px" title="Refresh dashboard">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Refresh
+      </button>
+      <button id="btn-theme" class="mode-toggle" onclick="toggleMode()" title="Toggle mode" aria-label="Toggle mode">
+        <svg id="mode-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════ DASHBOARD ══════════════════════════════ -->
+  <section class="view" data-route="dashboard">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <div class="subtitle" id="dash-subtitle">Your queue · <span id="dash-date"></span></div>
+        </div>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost period-btn active" data-period="today" style="font-size:12px;padding:5px 14px;border-radius:20px">Today</button>
+          <button class="btn btn-ghost period-btn" data-period="week"  style="font-size:12px;padding:5px 14px;border-radius:20px">Week</button>
+          <button class="btn btn-ghost period-btn" data-period="month" style="font-size:12px;padding:5px 14px;border-radius:20px">Month</button>
+        </div>
+      </div>
+
+      <!-- KPI grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="label">Emails processed <span class="arrow">→</span></div>
+          <div class="value" id="stat-emails">—</div>
+          <div class="delta" id="stat-emails-delta"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Tickets created <span class="arrow">→</span></div>
+          <div class="value" id="stat-created">—</div>
+          <div class="delta" id="stat-created-delta"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Meetings booked <span class="arrow">→</span></div>
+          <div class="value" id="stat-meetings">—</div>
+          <div class="delta" id="stat-meetings-delta"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="label">Pipeline active <span class="arrow">→</span></div>
+          <div class="value" id="stat-pipeline">—</div>
+          <div class="delta" id="stat-pipeline-delta"></div>
+        </div>
+      </div>
+
+      <!-- Daily auto-action digest -->
+      <article class="triage-card" id="digest-section" style="display:none">
+        <div class="card-header">
+          <h2>Rupert's Actions</h2>
+          <span class="chip amber" id="digest-count" style="display:none"></span>
+          <span id="digest-date-label" style="font-size:12px;color:var(--text-muted);margin-left:auto;margin-right:8px">Today</span>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="btn btn-ghost" style="padding:3px 8px;font-size:12px" onclick="navigateDigestDate(-1)">‹</button>
+            <button class="btn btn-ghost" style="padding:3px 8px;font-size:12px" onclick="navigateDigestDate(1)">›</button>
+          </div>
+          <button class="btn btn-primary" id="digest-ack-btn" style="margin-left:8px;padding:5px 14px;font-size:12px" onclick="acknowledgeDigest()">Mark reviewed</button>
+        </div>
+        <p class="card-desc">Auto-actions Rupert took while you were away — ticket closures, draft cancellations, and scope changes.</p>
+        <div id="digest-list">
+          <p class="empty-state">No auto-actions recorded today.</p>
+        </div>
+      </article>
+
+      <!-- Alerts triage card -->
+      <article class="triage-card" id="alerts-section">
+        <div class="card-header">
+          <h2>Alerts</h2>
+          <span class="chip amber" id="alert-count" style="display:none"></span>
+          <button class="clear-all" id="clear-alerts-btn" style="display:none">Clear all →</button>
+        </div>
+        <p class="card-desc">Emails Rupert couldn't confidently classify — needs your call.</p>
+        <!-- Brand filter bar (managed by dashboard.js) -->
+        <div id="alert-filters" style="display:none;padding:0 0 12px">
+          <button class="filter-btn active" data-filter="brand" data-value="">All brands</button>
+          <span id="alert-brand-filters-dynamic"></span>
+        </div>
+        <div id="alerts-list">
+          <p class="empty-state">No unresolved alerts.</p>
+        </div>
+      </article>
+
+      <!-- Meeting requests triage card -->
+      <article class="triage-card" id="calendar-section" style="display:none">
+        <div class="card-header">
+          <h2>Meeting Requests</h2>
+          <span class="chip amber" id="calendar-count"></span>
+        </div>
+        <p class="card-desc">Inbound requests Rupert is managing — pending, booked, or dismissed. Reply "book N" in GChat to confirm a slot.</p>
+        <div id="calendar-list">
+          <p class="empty-state">No meeting requests yet.</p>
+        </div>
+      </article>
+
+      <!-- Reminders triage card -->
+      <article class="triage-card" id="reminders-section">
+        <div class="card-header">
+          <h2>Reminders</h2>
+        </div>
+        <p class="card-desc">Upcoming reminders Rupert will deliver to Google Chat.</p>
+        <div id="reminders-list">
+          <p class="empty-state">No upcoming reminders.</p>
+        </div>
+      </article>
+
+      <!-- Email drafts triage card -->
+      <article class="triage-card" id="drafts-section" style="display:none">
+        <div class="card-header">
+          <h2>Email Drafts</h2>
+          <span class="chip amber" id="draft-count"></span>
+          <button class="clear-all" onclick="dismissAllDrafts()">Clear all →</button>
+        </div>
+        <p class="card-desc">Rupert-generated draft replies — review and send from Gmail.</p>
+        <div id="drafts-ai-avg" style="display:none;margin-bottom:10px;font-size:0.8rem;color:var(--text-muted)"></div>
+        <div id="drafts-list">
+          <p class="empty-state">No pending drafts.</p>
+        </div>
+      </article>
+
+      <!-- Recent activity archive -->
+      <details class="activity-archive">
+        <summary>
+          <span class="title">Recent activity</span>
+          <span class="count" id="activity-count"></span>
+        </summary>
+        <div style="padding:10px 22px 6px;border-top:0.5px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="filter-bar" id="activity-filters" style="border:none;padding:0">
+            <button class="filter-btn active" data-filter="action" data-value="">All</button>
+            <button class="filter-btn" data-filter="action" data-value="create">Tickets created</button>
+            <button class="filter-btn" data-filter="action" data-value="edit">Updates</button>
+            <button class="filter-btn" data-filter="action" data-value="alert">Alerts</button>
+            <button class="filter-btn" data-filter="action" data-value="booking">Bookings</button>
+          </div>
+        </div>
+        <div class="activity-list" id="activity-list">
+          <div style="padding:14px 22px;color:var(--text-muted);font-size:13px">Loading…</div>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ PIPELINE ══════════════════════════════ -->
+  <section class="view hidden" data-route="pipeline">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1>Pipeline</h1>
+          <div class="subtitle">Each ticket Rupert drafted a reply for, and what became of every draft</div>
+        </div>
+      </div>
+
+      <div id="pipeline-body"><p class="empty-state">Loading…</p></div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ OPERATIONS ════════════════════════════ -->
+  <section class="view hidden" data-route="operations">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1>Operations</h1>
+          <div class="subtitle">Every action Rupert took — input, reasoning, output</div>
+        </div>
+        <button id="trace-refresh-btn" class="btn btn-ghost btn-with-icon">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Filter pills — data-value matches Firestore `type` field values -->
+      <div class="filter-pills" id="trace-filters">
+        <button class="filter-pill filter-btn active" data-value="">All</button>
+        <button class="filter-pill filter-btn" data-value="classification">Classifications</button>
+        <button class="filter-pill filter-btn" data-value="calendar_booking">Bookings</button>
+        <button class="filter-pill filter-btn" data-value="ticket_generation">Manual</button>
+        <button class="filter-pill filter-btn" data-value="transcript">Transcript</button>
+      </div>
+
+      <div id="trace-list">
+        <p class="empty-state">Loading traces…</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ CONFIGURE ═════════════════════════════ -->
+  <section class="view hidden" data-route="configure">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1>Configure</h1>
+          <div class="subtitle">Routing, scheduling, and AI settings</div>
+        </div>
+      </div>
+
+      <div class="config-layout">
+
+        <aside class="config-sidebar">
+          <button class="config-nav-item active" data-section="routing"    onclick="setConfigSection(this)">Routing</button>
+          <button class="config-nav-item"         data-section="statuses"   onclick="setConfigSection(this)">Ticket statuses<span id="ticket-statuses-badge"></span></button>
+          <button class="config-nav-item"         data-section="scheduling" onclick="setConfigSection(this)">Scheduling</button>
+          <button class="config-nav-item"         data-section="ai"         onclick="setConfigSection(this)">AI &amp; Settings</button>
+        </aside>
+
+        <div class="config-main">
+
+          <!-- ── ROUTING ──────────────────────────── -->
+          <div class="config-section" data-section="routing">
+            <div class="config-section-header">
+              <h2>Routing</h2>
+              <p>How Rupert maps incoming emails and texts to the right brand, ClickUp list, and assignees.</p>
+            </div>
+
+            <!-- Monitored Senders -->
+            <details class="config-group" open>
+              <summary>
+                <span class="title">Monitored senders</span>
+              </summary>
+              <div class="config-group-body">
+                <div class="toolbar">
+                  <button id="add-sender-btn" class="btn btn-primary">＋ Add sender</button>
+                </div>
+                <div id="senders-list">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Add/Edit Sender Form -->
+            <div id="sender-form-card" style="display:none;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:10px">
+              <p id="sender-form-title" style="font-weight:600;margin-bottom:14px;font-size:14px">Add Sender</p>
+              <div style="display:grid;gap:12px">
+                <div>
+                  <label class="modal-label">Email Address <span class="modal-required">*</span></label>
+                  <input id="sf-email" type="email" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="client@example.com" />
+                </div>
+                <div>
+                  <label class="modal-label">Display Name <span class="modal-required">*</span></label>
+                  <input id="sf-name" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="Jane Smith" />
+                </div>
+                <div>
+                  <label class="modal-label">Brand <span class="modal-required">*</span></label>
+                  <select id="sf-brand" class="modal-select" style="width:100%">
+                    <option value="">— select a brand —</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+                  <input id="sf-isAdmin" type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)" />
+                  <label for="sf-isAdmin" style="font-size:0.9rem;cursor:pointer;margin:0">Admin (bypass brand isolation — can route to any list)</label>
+                </div>
+                <div id="sf-error" style="display:none;color:var(--red);font-size:0.85rem"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px">
+                  <button class="btn btn-ghost" onclick="cancelSenderForm()">Cancel</button>
+                  <button id="sf-submit" class="btn btn-primary" onclick="submitSenderForm()">Save Sender</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Brands -->
+            <details class="config-group">
+              <summary>
+                <span class="title">Brands</span>
+              </summary>
+              <div class="config-group-body">
+                <div class="toolbar">
+                  <button id="add-brand-btn" class="btn btn-primary">＋ Add brand</button>
+                </div>
+                <div id="brands-list">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Add/Edit Brand Form -->
+            <div id="brand-form-card" style="display:none;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:10px">
+              <p id="brand-form-title" style="font-weight:600;margin-bottom:14px;font-size:14px">Add Brand</p>
+              <div style="display:grid;gap:10px">
+                <div>
+                  <label class="modal-label">Brand ID (slug) <span class="modal-required">*</span></label>
+                  <input id="bf-id" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="e.g. {{examples.brandOne}}" />
+                </div>
+                <div>
+                  <label class="modal-label">Display Name <span class="modal-required">*</span></label>
+                  <input id="bf-name" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="e.g. {{examples.brandPlaceholder}}" />
+                </div>
+                <div>
+                  <label class="modal-label">Badge Color <span class="modal-required">*</span></label>
+                  <select id="bf-badge" class="modal-select" style="width:100%">
+                    <option value="badge-blue">Blue</option>
+                    <option value="badge-green">Green</option>
+                    <option value="badge-purple">Purple</option>
+                    <option value="badge-red">Red</option>
+                  </select>
+                </div>
+                <div id="bf-error" style="display:none;color:var(--red);font-size:0.85rem"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="btn btn-ghost" onclick="cancelBrandForm()">Cancel</button>
+                  <button id="bf-submit" class="btn btn-primary" onclick="submitBrandForm()">Save Brand</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ClickUp Lists -->
+            <details class="config-group">
+              <summary>
+                <span class="title">ClickUp lists</span>
+              </summary>
+              <div class="config-group-body">
+                <div class="toolbar">
+                  <button id="add-list-btn" class="btn btn-primary">＋ Add list</button>
+                </div>
+                <div id="lists-list">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Add/Edit List Form -->
+            <div id="list-form-card" style="display:none;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:10px">
+              <p id="list-form-title" style="font-weight:600;margin-bottom:14px;font-size:14px">Add ClickUp List</p>
+              <div style="display:grid;gap:10px">
+                <div>
+                  <label class="modal-label">List Key (slug) <span class="modal-required">*</span></label>
+                  <input id="lf-id" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="e.g. pro_website" />
+                </div>
+                <div>
+                  <label class="modal-label">Display Name <span class="modal-required">*</span></label>
+                  <input id="lf-name" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="e.g. {{examples.listPlaceholder}}" />
+                </div>
+                <div>
+                  <label class="modal-label">Brand <span class="modal-required">*</span></label>
+                  <select id="lf-brand" class="modal-select" style="width:100%">
+                    <option value="">— select brand —</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="modal-label">ClickUp List ID <span class="modal-required">*</span></label>
+                  <input id="lf-clickupid" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="ClickUp numeric list ID" />
+                </div>
+                <div>
+                  <label class="modal-label">Routing Description <span style="color:var(--text-muted);font-weight:400">(Claude uses this to decide routing)</span></label>
+                  <textarea id="lf-desc" class="modal-textarea" placeholder="e.g. {{examples.listDescriptionPlaceholder}}"></textarea>
+                </div>
+                <div>
+                  <label class="modal-label">Assignees <span style="color:var(--text-muted);font-weight:400">(one email per line)</span></label>
+                  <textarea id="lf-assignees" class="modal-textarea" placeholder="e.g. {{examples.assigneeEmail}}"></textarea>
+                </div>
+                <div id="lf-error" style="display:none;color:var(--red);font-size:0.85rem"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="btn btn-ghost" onclick="cancelListForm()">Cancel</button>
+                  <button id="lf-submit" class="btn btn-primary" onclick="submitListForm()">Save List</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- SMS Senders -->
+            <details class="config-group">
+              <summary>
+                <span class="title">SMS senders</span>
+              </summary>
+              <div class="config-group-body">
+                <div class="toolbar">
+                  <button id="add-sms-sender-btn" class="btn btn-primary" onclick="showSmsSenderForm()">＋ Add SMS sender</button>
+                </div>
+                <div id="sms-senders-list">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Add/Edit SMS Sender Form -->
+            <div id="sms-sender-form-card" style="display:none;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:10px">
+              <p id="sms-sender-form-title" style="font-weight:600;margin-bottom:14px;font-size:14px">Add SMS Sender</p>
+              <div style="display:grid;gap:10px">
+                <div>
+                  <label class="modal-label">Phone Number (E.164) <span class="modal-required">*</span></label>
+                  <input id="ssf-phone" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="+15551234567" />
+                </div>
+                <div>
+                  <label class="modal-label">Display Name <span class="modal-required">*</span></label>
+                  <input id="ssf-name" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="{{examples.smsSenderPlaceholder}}" />
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+                  <input id="ssf-isAdmin" type="checkbox" style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)" />
+                  <label for="ssf-isAdmin" style="font-size:0.9rem;cursor:pointer;margin:0">Admin sender</label>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;padding:4px 0">
+                  <input id="ssf-enabled" type="checkbox" checked style="width:16px;height:16px;cursor:pointer;accent-color:var(--accent)" />
+                  <label for="ssf-enabled" style="font-size:0.9rem;cursor:pointer;margin:0">Enabled</label>
+                </div>
+                <div id="ssf-error" style="display:none;color:var(--red);font-size:0.85rem"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end">
+                  <button class="btn btn-ghost" onclick="cancelSmsSenderForm()">Cancel</button>
+                  <button id="ssf-submit" class="btn btn-primary" onclick="submitSmsSenderForm()">Save SMS Sender</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Known Contacts -->
+            <details class="config-group">
+              <summary>
+                <span class="title">Known contacts</span>
+              </summary>
+              <div class="config-group-body">
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">People Rupert knows by name — available for calendar invites and contact lookups without needing Google Contacts.</p>
+                <div class="toolbar">
+                  <button id="add-contact-btn" class="btn btn-primary" onclick="showKnownContactForm()">＋ Add contact</button>
+                </div>
+                <div id="known-contacts-list">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </details>
+
+            <!-- Add/Edit Known Contact Form -->
+            <div id="known-contact-form-card" style="display:none;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:18px 22px;margin-bottom:10px">
+              <p id="kcf-title" style="font-weight:600;margin-bottom:14px;font-size:14px">Add Contact</p>
+              <div style="display:grid;gap:12px">
+                <div>
+                  <label class="modal-label">Full Name <span class="modal-required">*</span></label>
+                  <input id="kcf-name" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="{{examples.contactNamePlaceholder}}" />
+                </div>
+                <div>
+                  <label class="modal-label">Email Address <span class="modal-required">*</span></label>
+                  <input id="kcf-email" type="email" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="{{examples.contactPlaceholder}}" />
+                </div>
+                <div>
+                  <label class="modal-label">Notes <span style="color:var(--text-muted);font-weight:400">(optional — shown to Rupert for context)</span></label>
+                  <input id="kcf-notes" type="text" class="modal-select" style="width:100%;box-sizing:border-box" placeholder="e.g. {{examples.contactNote}}" />
+                </div>
+                <div id="kcf-error" style="display:none;color:var(--red);font-size:0.85rem"></div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:4px">
+                  <button class="btn btn-ghost" onclick="cancelKnownContactForm()">Cancel</button>
+                  <button id="kcf-submit" class="btn btn-primary" onclick="submitKnownContactForm()">Save Contact</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Training Corpus -->
+            <details class="config-group" id="training-corpus-group">
+              <summary>
+                <span class="title">Training corpus</span>
+                <span id="corpus-count-badge" style="margin-left:8px;font-size:0.75rem;color:var(--text-muted)"></span>
+              </summary>
+              <div class="config-group-body">
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">Sent emails on untracked threads — {{operator.name}}'s raw outbound writing collected for E.2 draft training. Populated automatically as you send.</p>
+                <div id="training-corpus-panel"><p class="empty-state">Loading…</p></div>
+              </div>
+            </details>
+
+            <!-- Personas -->
+            <details class="config-group" id="personas-group">
+              <summary>
+                <span class="title">Recipient personas</span>
+              </summary>
+              <div class="config-group-body">
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px">Per-recipient communication preferences inferred from thread history. Auto-extracted at draft time; refresh here to update or add manual notes.</p>
+                <div id="personas-list"><p class="empty-state">Loading…</p></div>
+              </div>
+            </details>
+
+          </div><!-- /routing -->
+
+          <!-- ── SCHEDULING ────────────────────────── -->
+          <div class="config-section hidden" data-section="scheduling">
+            <div class="config-section-header">
+              <h2>Scheduling</h2>
+              <p>Rupert's sense of your week — used to score and rank proposed meeting slots before offering them.</p>
+            </div>
+
+            <div class="config-group" style="overflow:visible">
+              <div class="config-group-body" style="border-top:none;padding-top:0">
+                <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:14px">
+                  <span id="schedule-save-msg" style="display:none;font-size:0.85rem;color:var(--green)"></span>
+                  <button id="save-schedule-btn" class="btn btn-primary" onclick="saveSchedulePrefs()">Save Changes</button>
+                </div>
+                <div id="schedule-prefs-form" style="padding:0">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </div>
+          </div><!-- /scheduling -->
+
+          <!-- ── AI & SETTINGS ─────────────────────── -->
+          <div class="config-section hidden" data-section="statuses">
+            <div class="config-section-header">
+              <h2>Ticket statuses</h2>
+              <p>What each status means, and when a client gets a reply.</p>
+            </div>
+            <div class="toolbar">
+              <button id="ticket-statuses-refresh" class="btn btn-ghost">Refresh from ClickUp</button>
+            </div>
+            <div id="ticket-statuses"><p class="empty-state">Loading…</p></div>
+          </div>
+
+          <div class="config-section hidden" data-section="ai">
+            <div class="config-section-header">
+              <h2>AI &amp; Settings</h2>
+              <p>Model selection, context windows, thresholds, and runtime parameters. Changes propagate within 5 minutes — no redeploy needed.</p>
+            </div>
+
+            <div class="config-group" style="overflow:visible">
+              <div class="config-group-body" style="border-top:none;padding-top:0">
+                <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:14px">
+                  <span id="settings-save-msg" style="display:none;font-size:0.85rem;color:var(--green)"></span>
+                  <button id="save-settings-btn" class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+                </div>
+                <div id="settings-form" style="padding:0">
+                  <p class="empty-state">Loading…</p>
+                </div>
+              </div>
+            </div>
+          </div><!-- /ai -->
+
+        </div><!-- /config-main -->
+      </div><!-- /config-layout -->
+    </div>
+  </section>
+
+  <!-- ══════════════ TRANSCRIPTS ════════════════════════════ -->
+  <section class="view hidden" data-route="transcripts">
+    <div class="container">
+
+      <div class="page-header">
+        <div>
+          <h1>Transcripts</h1>
+          <div class="subtitle">Meeting transcripts Rupert processed into tickets. Expand a file to review its extracted items and push status.</div>
+        </div>
+        <button class="btn btn-primary" onclick="window._trToggleUpload()">＋ Upload transcript</button>
+      </div>
+
+      <!-- Upload modal — opened by "+ Upload transcript" button -->
+      <div id="tr-upload-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)window._trCloseUpload()">
+        <div class="modal-card" style="max-width:680px;width:92vw;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:0">
+
+          <!-- Modal header -->
+          <div class="modal-header" style="border-bottom:0.5px solid var(--border);padding:20px 24px 16px;flex-shrink:0">
+            <h3 class="modal-title" style="font-size:1.1rem">What does this transcript cover?</h3>
+            <button class="modal-close" onclick="window._trCloseUpload()">✕</button>
+          </div>
+
+          <!-- List picker -->
+          <div style="padding:18px 24px 0;flex-shrink:0">
+            <p style="margin:0 0 12px;font-size:0.85rem;color:var(--text-muted)">Check all applicable lists. One checked → all items go there. Multiple checked → items are auto-assigned by context.</p>
+            <div id="tr-list-checkboxes" style="max-height:210px;overflow-y:auto;padding-right:6px">
+              <p class="empty-state">Loading lists…</p>
+            </div>
+          </div>
+
+          <!-- Divider -->
+          <div style="border-top:0.5px solid var(--border);margin:16px 0 0"></div>
+
+          <!-- Upload hint -->
+          <p id="tr-upload-hint" style="margin:14px 24px 0;font-size:0.85rem;color:var(--text-muted);text-align:center">
+            Select at least one list above to enable upload.
+          </p>
+
+          <!-- Upload / Paste Area -->
+          <div id="tr-upload-area" class="tr-upload-area" style="margin:12px 24px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0">
+            <div class="tr-tab-bar" style="margin:0;border-radius:0;border-bottom:0.5px solid var(--border)">
+              <button id="tr-tab-file"  class="tr-input-tab active" onclick="window._trSwitchTab('file')">📄 Upload File</button>
+              <button id="tr-tab-paste" class="tr-input-tab"        onclick="window._trSwitchTab('paste')">📋 Paste Text</button>
+            </div>
+            <div id="tr-pane-file" class="tr-upload-inner">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);margin-bottom:10px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p style="margin:0 0 4px;font-weight:500">Drop your transcript here</p>
+              <p style="margin:0 0 14px;font-size:0.82rem;color:var(--text-muted)">.md, .txt, or .docx — up to 10 MB</p>
+              <label class="btn btn-primary" style="cursor:pointer">
+                Choose File
+                <input id="tr-file-input" type="file" accept=".md,.txt,.docx" style="display:none">
+              </label>
+            </div>
+            <div id="tr-pane-paste" style="display:none;padding:1.25rem;flex-direction:column;gap:12px">
+              <p style="margin:0;font-size:0.85rem;color:var(--text-muted)">Paste any transcript text. Wispr Flow meetings don't need pasting: ask Rupert in chat to pull tickets from the meeting.</p>
+              <textarea id="tr-paste-input"
+                style="width:100%;box-sizing:border-box;min-height:200px;resize:vertical;padding:10px 12px;
+                       border:1px solid var(--border);border-radius:8px;font-size:0.85rem;line-height:1.6;
+                       background:var(--surface);color:var(--text);font-family:inherit"
+                placeholder="Paste transcript here…"></textarea>
+              <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px">
+                <span id="tr-paste-charcount" style="font-size:0.8rem;color:var(--text-muted)"></span>
+                <button id="tr-paste-btn" class="btn btn-primary" onclick="window._processPastedText()">Analyse →</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress -->
+          <div id="tr-progress-wrap" style="display:none;padding:16px 24px">
+            <div class="tr-progress-bar-bg">
+              <div id="tr-progress-bar" class="tr-progress-bar-fill" style="width:0%"></div>
+            </div>
+            <p id="tr-progress-label" style="margin:10px 0 0;font-size:0.85rem;color:var(--text-muted);text-align:center">Reading file…</p>
+          </div>
+
+          <!-- Error -->
+          <div id="tr-error" class="tr-error" style="display:none;margin:12px 24px 0"></div>
+
+          <!-- Results (shown inside modal after Claude processes) -->
+          <div id="tr-results" style="display:none;padding:0 24px">
+            <p id="tr-summary" style="display:none;margin:14px 0 0;font-size:0.85rem;color:var(--text-muted)"></p>
+            <div id="tr-brand-groups"></div>
+            <div class="triage-card" style="margin-top:14px">
+              <div class="card-header"><h2>Near-Miss Items</h2></div>
+              <p class="card-desc">Mentioned but didn't meet the confidence threshold. Upgrade any you want to include.</p>
+              <div id="tr-nearmiss-list" style="padding:8px 0"></div>
+            </div>
+          </div>
+
+          <!-- Completed / Pushed (in-session) -->
+          <div id="tr-completed-wrap" style="display:none;padding:0 24px 24px">
+            <div class="triage-card" style="margin-top:14px">
+              <div class="card-header"><h2>Pushed to ClickUp</h2></div>
+              <p class="card-desc">Tasks created this session — click any to open in ClickUp.</p>
+              <div id="tr-completed-list" style="padding:8px 0"></div>
+            </div>
+          </div>
+
+          <!-- Modal footer spacer -->
+          <div style="padding-bottom:8px"></div>
+
+        </div>
+      </div><!-- /tr-upload-modal -->
+
+      <!-- Ticket runs from Wispr Flow meetings (started from chat) -->
+      <div id="tr-run-list" class="triage-card" style="display:none;margin-bottom:14px"></div>
+
+      <!-- Session history list (primary view) -->
+      <div id="tr-session-list">
+        <p class="empty-state">Loading…</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════ DIGEST ════════════════════════════ -->
+  <section class="view hidden" data-route="digest">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1>Digest</h1>
+          <div class="subtitle">Rupert's auto-actions and escalation status by day</div>
+        </div>
+      </div>
+      <!-- ── Auto-Actions ─────────────────────────────────── -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <h2 style="font-size:15px;font-weight:500;letter-spacing:-0.01em;color:var(--text-muted)">AUTO-ACTIONS</h2>
+      </div>
+      <div id="pm-digest-date-bar" style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap"></div>
+      <div id="pm-digest-body"><p class="empty-state">Loading…</p></div>
+
+      <!-- ── Quality Signals ───────────────────────────────── -->
+      <div style="display:flex;align-items:center;gap:10px;margin-top:40px;margin-bottom:10px">
+        <h2 style="font-size:15px;font-weight:500;letter-spacing:-0.01em;color:var(--text-muted)">QUALITY SIGNALS</h2>
+        <span class="chip amber" id="pm-quality-count" style="display:none"></span>
+      </div>
+      <!-- Corpus health / BigQuery readiness tracker -->
+      <div id="pm-corpus-stats" style="margin-bottom:18px;padding:14px;background:var(--surface-sunk);border-radius:var(--radius-md);border:0.5px solid var(--border)"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px">
+        <button class="btn btn-ghost pm-qf-chip" data-qf-type="all"
+                onclick="window._pmQfFilter('all')"
+                style="font-size:11px;padding:3px 10px">All</button>
+        <button class="btn btn-ghost pm-qf-chip" data-qf-type="draft-heavy-edit"
+                onclick="window._pmQfFilter('draft-heavy-edit')"
+                style="font-size:11px;padding:3px 10px">Heavy Edit</button>
+        <button class="btn btn-ghost pm-qf-chip" data-qf-type="clickup-fp"
+                onclick="window._pmQfFilter('clickup-fp')"
+                style="font-size:11px;padding:3px 10px">False Positive</button>
+        <button class="btn btn-ghost pm-qf-chip" data-qf-type="clickup-fn"
+                onclick="window._pmQfFilter('clickup-fn')"
+                style="font-size:11px;padding:3px 10px">False Negative</button>
+      </div>
+      <div id="pm-quality-list"><p class="empty-state">Loading…</p></div>
+    </div>
+  </section>
+
+  <!-- ── Attention Feed ───────────────────────────────────── -->
+  <section class="view hidden" data-route="attention">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1>Attention</h1>
+          <div class="subtitle">What PM flagged for the day/week — meetings, big emails, and dropped balls — with its evidence</div>
+        </div>
+      </div>
+      <div id="pm-attention-body"><p class="empty-state">Loading…</p></div>
+    </div>
+  </section>
+
+  <!-- ── Chat overlay (closes drawer on outside click) ────── -->
+  <div class="chat-overlay" id="chat-overlay" onclick="closeChat()"></div>
+
+  <!-- ── Chat drawer ──────────────────────────────────────── -->
+  <div class="chat-drawer" id="chat-drawer">
+    <div class="chat-drawer-header">
+      <h3>Ask Rupert</h3>
+      <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="clearChat()">↺ New</button>
+      <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="closeChat()" aria-label="Close chat">✕</button>
+    </div>
+    <div class="chat-drawer-messages" id="chat-messages">
+      <div class="chat-msg chat-msg--rupert" id="chat-welcome">
+        <div class="chat-bubble">
+          <p style="margin:0 0 8px"><strong>Hey {{operator.name}}</strong></p>
+          <p style="margin:0 0 8px">I have full context on your recent emails, ClickUp tasks, and calendar. Ask me anything — or ask me to schedule something.</p>
+          <p style="margin:0;color:var(--text-muted);font-size:0.85rem">Try: <em>"What did {{examples.contact}} send this week?"</em> · <em>"Any blocked tasks?"</em> · <em>"Schedule a call with {{examples.teammateOne}} tomorrow at 2pm"</em></p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-drawer-input">
+      <textarea
+        id="chat-input"
+        placeholder="Ask Rupert anything…"
+        rows="1"
+        style="flex:1;resize:none;max-height:120px;line-height:1.5;padding:10px 14px;box-sizing:border-box;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;font-size:0.9rem;color:var(--text);font-family:inherit"
+      ></textarea>
+      <button id="chat-send-btn" class="btn btn-primary" style="height:42px;white-space:nowrap;flex-shrink:0" onclick="sendChatMessage()">Send</button>
+    </div>
+  </div>
+
+  <!-- ── Floating chat trigger ────────────────────────────── -->
+  <button class="chat-trigger" id="chat-trigger" onclick="openChat()" aria-label="Open chat with Rupert">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.5 6a3.5 3.5 0 0 1 3.5-3.5h4A3.5 3.5 0 0 1 13.5 6v2a3.5 3.5 0 0 1-3.5 3.5H7L4 14v-2.5H6A3.5 3.5 0 0 1 2.5 8V6z"/>
+    </svg>
+    Ask Rupert
+  </button>
+
+  <!-- ── Snooze Modal ─────────────────────────────────────── -->
+  <div id="snooze-modal" class="modal-overlay" style="display:none">
+    <div class="modal-card" style="max-width:400px">
+      <div class="modal-header">
+        <h3 class="modal-title">⏰ Snooze Alert</h3>
+        <button class="modal-close" onclick="closeSnoozeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 14px;color:var(--text-muted);font-size:0.9rem" id="snooze-subject"></p>
+        <label class="modal-label">Remind me in</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button class="btn btn-ghost snooze-preset" data-minutes="60">1 hour</button>
+          <button class="btn btn-ghost snooze-preset" data-minutes="240">4 hours</button>
+          <button class="btn btn-ghost snooze-preset" data-minutes="1440">Tomorrow 9am</button>
+        </div>
+        <label class="modal-label">Or pick a time ({{dashboard.zoneLabel}})</label>
+        <input id="snooze-datetime" type="datetime-local" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.9rem;background:var(--surface);color:var(--text)">
+        <input id="snooze-alert-id" type="hidden">
+        <input id="snooze-message" type="hidden">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeSnoozeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitSnooze()">Set Reminder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Create Ticket Modal ──────────────────────────────── -->
+  <div id="ticket-modal" class="modal-overlay" style="display:none">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Create ClickUp Ticket</h3>
+        <button class="modal-close" onclick="closeTicketModal()">✕</button>
+      </div>
+      <div class="modal-subject" id="modal-subject"></div>
+      <div class="modal-body">
+        <label class="modal-label">ClickUp List <span class="modal-required">*</span></label>
+        <select id="modal-list" class="modal-select">
+          <option value="">— select a list —</option>
+        </select>
+        <label class="modal-label" style="margin-top:14px">Guidance for Claude <span style="color:var(--text-muted);font-weight:400">(optional)</span></label>
+        <textarea id="modal-guidance" class="modal-textarea" placeholder="e.g. {{examples.ticketGuidance}}"></textarea>
+        <div id="modal-result" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeTicketModal()">Cancel</button>
+        <button id="modal-submit" class="btn btn-primary" onclick="submitTicketModal()">Generate &amp; Create Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Firebase SDKs ────────────────────────────────────── -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-functions-compat.js"></script>
+  <script src="modules/transcript.js"></script>
+  <script type="module" src="app.js"></script>
+
+  <!-- ── Inline UI helpers (non-module, global scope) ─────── -->
+  <script>
+    /* Mode icon SVGs */
+    const _SUN  = '<circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.2 3.2l1 1M11.8 11.8l1 1M3.2 12.8l1-1M11.8 4.2l1-1"/>';
+    const _MOON = '<path d="M13 8.5A5.5 5.5 0 1 1 7.5 3a4.5 4.5 0 0 0 5.5 5.5z"/>';
+
+    function renderModeIcon() {
+      const mode = document.documentElement.getAttribute('data-mode');
+      const el = document.getElementById('mode-icon');
+      if (el) el.innerHTML = mode === 'dark' ? _SUN : _MOON;
+    }
+
+    function toggleMode() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-mode', next);
+      try { localStorage.setItem('rupert-mode', next); } catch(_) {}
+      renderModeIcon();
+    }
+
+    /* Hash-based routing */
+    function route() {
+      // A route can carry a query (#transcripts?run=<id>, the link PM posts when a ticket run is ready).
+      const hash = (window.location.hash.slice(1) || 'dashboard').split('?')[0].toLowerCase();
+      document.querySelectorAll('.view').forEach(v => {
+        v.classList.toggle('hidden', v.dataset.route !== hash);
+      });
+      document.querySelectorAll('.nav-items a').forEach(a => {
+        a.classList.toggle('active', a.dataset.route === hash);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (hash === 'operations' && typeof window.loadBrainTab === 'function') {
+        window.loadBrainTab();
+      }
+      if (hash === 'pipeline' && typeof window.loadPipeline === 'function') {
+        window.loadPipeline();
+      }
+      if (hash === 'configure') {
+        if (typeof window.loadConfig      === 'function') window.loadConfig();
+        if (typeof window.loadConfigTab   === 'function') window.loadConfigTab();
+        if (typeof window.loadSettingsTab === 'function') window.loadSettingsTab();
+      }
+      if (hash === 'transcripts' && typeof window.loadTranscriptTab === 'function') {
+        window.loadTranscriptTab();
+      }
+      if (hash === 'digest' && typeof window.loadPmDigestTab === 'function') {
+        window.loadPmDigestTab();
+      }
+      if (hash === 'attention' && typeof window.loadAttentionTab === 'function') {
+        window.loadAttentionTab();
+      }
+    }
+
+    /* Chat drawer */
+    function openChat() {
+      document.getElementById('chat-drawer').classList.add('open');
+      document.getElementById('chat-overlay').classList.add('open');
+      document.getElementById('chat-trigger').style.display = 'none';
+      const input = document.getElementById('chat-input');
+      if (input) setTimeout(() => input.focus(), 260);
+    }
+
+    function closeChat() {
+      document.getElementById('chat-drawer').classList.remove('open');
+      document.getElementById('chat-overlay').classList.remove('open');
+      document.getElementById('chat-trigger').style.display = '';
+    }
+
+    /* Config section nav */
+    function setConfigSection(btn) {
+      document.querySelectorAll('.config-nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const section = btn.dataset.section;
+      document.querySelectorAll('.config-section').forEach(s => {
+        s.classList.toggle('hidden', s.dataset.section !== section);
+      });
+    }
+
+    /* Slider helpers (used by schedule-prefs-form) */
+    function updateSlider(slider, decimals) {
+      const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+      slider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${pct}%, var(--surface-sunk) ${pct}%, var(--surface-sunk) 100%)`;
+      const valueEl = slider.parentElement.querySelector('.slider-value');
+      if (valueEl) valueEl.textContent = Number(slider.value).toFixed(decimals || 0);
+    }
+
+    function initSliders() {
+      document.querySelectorAll('input[type="range"].slider').forEach(slider => {
+        const decimals = slider.step && slider.step.includes('.') ? 2 : 0;
+        updateSlider(slider, decimals);
+      });
+    }
+
+    /* Init */
+    (function() {
+      try {
+        const saved = localStorage.getItem('rupert-mode');
+        if (saved) document.documentElement.setAttribute('data-mode', saved);
+      } catch(_) {}
+      renderModeIcon();
+      window.addEventListener('hashchange', route);
+      route();
+    })();
+  </script>
+</body>
+</html>

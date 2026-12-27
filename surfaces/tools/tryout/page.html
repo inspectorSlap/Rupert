@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A wall panel, on your computer</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #ece8e0; color: #26221c; }
+  main { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; padding: 24px; }
+  #panel { background: #111; padding: 18px 14px; border-radius: 22px; box-shadow: 0 8px 30px #0004; }
+  canvas { display: block; height: min(86vh, 960px); width: auto; border-radius: 4px; touch-action: none; cursor: pointer; }
+  aside { width: 330px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  h2 { font-size: 15px; margin: 24px 0 6px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #0001; }
+  li span:nth-child(2) { flex: 1; }
+  .bulb { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #0004; }
+  button { font: inherit; padding: 3px 10px; border: 1px solid #0004; border-radius: 6px; background: #fff; cursor: pointer; }
+  #asked li { font-size: 13px; }
+  #gone { display: none; color: #a22; font-weight: 600; }
+</style>
+<main>
+  <div id="panel"><canvas width="800" height="1280" aria-label="The panel's screen"></canvas></div>
+  <aside>
+    <h1>A wall panel, on your computer</h1>
+    <p>On the left is the panel's own program. Click it as you would touch it. The house it controls is invented:</p>
+    <p id="gone">It has stopped. Look at the terminal you started it from.</p>
+    <h2>The pretend house</h2>
+    <ul id="things"></ul>
+    <h2>What the gateway asked Home Assistant to do</h2>
+    <ul id="asked"></ul>
+  </aside>
+</main>
+<script>
+const canvas = document.querySelector('canvas'), ink = canvas.getContext('2d');
+const post = (path, body) => fetch(path, {method: 'POST', headers: {'X-Tryout': '1'}, body: JSON.stringify(body)});
+async function follow() {
+  let last = -1;
+  for (;;) {
+    try {
+      const r = await fetch('/screen?' + last);
+      if (r.status === 200) {
+        last = +r.headers.get('X-Number');
+        const picture = await createImageBitmap(await r.blob());
+        ink.drawImage(picture, 0, 0);
+      }
+      document.getElementById('gone').style.display = 'none';
+    } catch (e) {
+      document.getElementById('gone').style.display = 'block';
+      await new Promise(done => setTimeout(done, 1500));
+    }
+  }
+}
+// Touches in the order they were made, sent in small bunches.
+let waiting = [], sending = false, held = false;
+async function send() {
+  if (sending) return;
+  sending = true;
+  while (waiting.length) { const points = waiting; waiting = []; try { await post('/touch', {points}); } catch (e) { break; } }
+  sending = false;
+}
+function touch(e, down) {
+  const box = canvas.getBoundingClientRect();
+  waiting.push([(e.clientX - box.left) * 800 / box.width, (e.clientY - box.top) * 1280 / box.height, down]);
+  send();
+}
+canvas.addEventListener('pointerdown', e => { held = true; canvas.setPointerCapture(e.pointerId); touch(e, true); });
+canvas.addEventListener('pointermove', e => { if (held) touch(e, true); });
+for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, e => { if (held) { held = false; touch(e, false); } });
+const el = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
+async function house() {
+  try {
+    const now = await (await fetch('/house')).json();
+    document.getElementById('things').replaceChildren(...now.things.map(t => {
+      const li = el('li'), bulb = el('span'), hand = el('button', t.on ? 'Switch off' : 'Switch on');
+      bulb.className = 'bulb';
+      const light = t.id.startsWith('light.');
+      const warm = t.rgb ? `rgb(${t.rgb})` : (t.kelvin || 2700) < 3000 ? '#ffb84d' : '#ffe9b0';
+      bulb.style.background = t.on ? (light ? warm : '#4a90d9') : '#0002';
+      hand.onclick = () => post('/switch', {id: t.id}).then(house);
+      hand.title = 'As if someone in the room did it by hand';
+      li.append(bulb, el('span', t.name + (t.on ? (light ? ` ${t.level}%` : ' on') : ' off')), hand);
+      return li;
+    }));
+    document.getElementById('asked').replaceChildren(...now.asked.slice(-10).reverse().map(a =>
+      el('li', `${a.at}  ${a.what}: ${a.service} ${Object.keys(a.with).length ? JSON.stringify(a.with) : ''}`)));
+  } catch (e) { /* follow() says so */ }
+}
+follow(); house(); setInterval(house, 1000);
+</script>
+</html>

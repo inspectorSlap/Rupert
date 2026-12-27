@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "room": "studio",
+  "name": "Studio",
+  "state": "/var/lib/rupert-gateway-studio-cache",
+  "capabilities": {
+    "lights": {"config": "lights.json", "second_attempt": true},
+    "light-groups": {"id": "studio", "room_entity": true, "members": ["studio_desk", "studio_shelf"], "room_scenes": "room-scenes.json", "ceiling": "studio_ceiling"},
+    "tv": {"config": "tv.json", "extra_keys": ["rewind", "fast_forward", "play_pause", "app_youtube"], "recents": true}
+  }
+}

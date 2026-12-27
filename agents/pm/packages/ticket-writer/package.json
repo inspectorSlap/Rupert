@@ -1,0 +1,8 @@
+{
+  "name": "@rupert/ticket-writer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rupert PM ClickUp ticket writer — public API surface",
+  "main": "index.ts",
+  "types": "index.ts"
+}

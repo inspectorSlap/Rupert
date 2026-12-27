@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "lights": [
+    {"id": "kitchen", "label": "Kitchen", "area": "Kitchen", "modes": ["bright", "evening"]},
+    {"id": "counter", "label": "Counter", "area": "Kitchen"},
+    {"id": "table", "label": "Table", "area": "Eating"},
+    {"id": "window_seat", "label": "Window seat", "area": "Eating"},
+    {"id": "stove", "label": "Wood stove", "area": "Eating"},
+    {"id": "sofa", "label": "Sofa", "area": "Sitting"},
+    {"id": "shelves", "label": "Shelves", "area": "Sitting"},
+    {"id": "corner_lamp", "label": "Corner lamp", "area": "Sitting", "tones": true},
+    {"id": "hall", "label": "Hall", "area": "Hall"}
+  ],
+  "scenes": [
+    {"id": "morning", "label": "Morning", "lights": {"kitchen": {"level": 15, "mode": "evening"}, "counter": {"level": 10}, "table": {"level": 0}, "window_seat": {"level": 0}, "stove": {"level": 0}, "sofa": {"level": 20}, "shelves": {"level": 10}, "corner_lamp": {"level": 10, "tone": "warm"}, "hall": {"level": 0}}},
+    {"id": "cooking", "label": "Cooking", "lights": {"kitchen": {"level": 100, "mode": "bright"}, "counter": {"level": 80}, "table": {"level": 30}, "window_seat": {"level": 30}, "stove": {"level": 0}, "sofa": {"level": 30}, "shelves": {"level": 30}, "corner_lamp": {"level": 40}, "hall": {"level": 30}}},
+    {"id": "dinner", "label": "Dinner", "lights": {"kitchen": {"level": 30, "mode": "bright"}, "counter": {"level": 50}, "table": {"level": 70}, "window_seat": {"level": 50}, "stove": {"level": 50}, "sofa": {"level": 30}, "shelves": {"level": 40}, "corner_lamp": {"level": 40, "tone": "warm"}, "hall": {"level": 0}}},
+    {"id": "evening", "label": "Evening", "lights": {"kitchen": {"level": 20, "mode": "evening"}, "counter": {"level": 30}, "table": {"level": 30}, "window_seat": {"level": 20}, "stove": {"level": 40}, "sofa": {"level": 30}, "shelves": {"level": 40}, "corner_lamp": {"level": 50, "tone": "warm"}, "hall": {"level": 10}}},
+    {"id": "full_on", "label": "Full on", "lights": {"kitchen": {"level": 100, "mode": "bright"}, "counter": {"level": 100}, "table": {"level": 100}, "window_seat": {"level": 100}, "stove": {"level": 100}, "sofa": {"level": 100}, "shelves": {"level": 100}, "corner_lamp": {"level": 100, "tone": "warm"}, "hall": {"level": 100}}}
+  ]
+}

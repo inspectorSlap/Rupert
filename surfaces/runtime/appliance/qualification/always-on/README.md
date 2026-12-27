@@ -1,0 +1,11 @@
+# Bounded lit-screen power qualification
+
+Operator-authorized development SM-T385 only. Stage these three reviewed files under `/var/tmp/rupert-screen-power/`, then invoke `start.sh` as root. It refuses an existing result directory, preserves original power configuration and saved brightness, arms a separate 20-minute fallback, and starts an 18-minute-limited systemd service with unconditional restoration on exit. The observation waits up to 30 seconds for power-daemon readiness.
+
+The test holds the current Rupert screen awake for five minutes at each of 8%, 30% and 100% brightness. It samples every 15 seconds after five seconds settling. It does not issue light commands or change charging current/voltage limits. The normal power daemon handles brightness requests. The watchdog remains enabled. Automatic battery suspension is temporarily disabled only within this supervised plugged-in test; loss of external power aborts and restores the original policy.
+
+Guards: battery temperature below 42°C, hottest thermal zone below 60°C, external power present, battery reserve at least 30%, fresh heartbeat, unchanged runtime PID and actual requested lit-panel state. Three consecutive samples below -50 mA battery current abort as sustained drain. This is a qualification stop condition, not a universal device limit. A full battery can legitimately report a non-charging state; battery current and temperatures must be interpreted with state of charge.
+
+Before acceptance, verify completed result, source/hash identity, original configuration and brightness restored byte-for-byte, fresh daemon state, healthy services and charging state. Then stop the fallback timer. Do not erase evidence or reuse the result directory to conceal failed attempts. A new run requires an explicitly distinct run directory/unit names. Retain the original setup-race attempt separately.
+
+Results measure battery-gauge net current, not USB input power, panel watts or adapter capability. Five minutes per level cannot qualify thermal equilibrium, battery aging, full charge-cycle behavior, a future animated UI, enclosure/mounting conditions or multi-day operation. This is not permission to make the policy permanent.

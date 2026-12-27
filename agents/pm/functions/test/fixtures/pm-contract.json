@@ -1,0 +1,2017 @@
+{
+  "routings": [
+    {
+      "surfaceId": "pm.classifier-v1",
+      "lightSourceId": [
+        "anthropic/claude-haiku/5-5",
+        "openai/gpt-4o/2024-08-06"
+      ],
+      "activeRunModes": [
+        "eval"
+      ]
+    },
+    {
+      "surfaceId": "pm.classifier.facets-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.classifier.quality-v1",
+      "lightSourceId": "xai/grok-4/0709"
+    },
+    {
+      "surfaceId": "pm.draft-voice.quality-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.spam-filter.quality-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.gchat-chat.quality-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.dashboard-chat.quality-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.scheduling.facets-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5"
+    },
+    {
+      "surfaceId": "pm.reconciliation-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.attention-importance-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.attention-followthrough-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.meeting-triage-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.sms-classifier-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.transcript-extractor-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.gchat-chat-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.dashboard-chat-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.scheduling-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
+      "surfaceId": "pm.draft-voice-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5-5/work"
+    },
+    {
+      "surfaceId": "pm.draft-subject-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5-5/work"
+    },
+    {
+      "surfaceId": "pm.classifier-reflection-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.ticket-description-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.ticket-generator-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.ticket-comment-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.persona-extractor-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.spam-filter-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.emergency-monitor-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.date-parser-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.quality-scan-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    },
+    {
+      "surfaceId": "pm.transcript-reflection-v1",
+      "lightSourceId": "anthropic/claude-haiku/5-5/work"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "pm.classifier-v1",
+      "judgePendingStalenessMs": 1800000,
+      "dimensions": [
+        {
+          "id": "classification_quality_judged",
+          "judgeSurfaceId": "pm.classifier.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_versions.classifier"
+        },
+        {
+          "id": "prompt.injected_date"
+        },
+        {
+          "id": "firestore_versions.brands"
+        },
+        {
+          "id": "firestore_versions.clickupLists"
+        },
+        {
+          "id": "firestore_versions.senders"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "fix_tier"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "ticket_status_at_call_time"
+        },
+        {
+          "id": "sender_is_operator"
+        },
+        {
+          "id": "team_pronoun_present"
+        },
+        {
+          "id": "singular_operator_pattern_present",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.classifier_judge",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "thread.compaction_mode",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "thread.compaction_ratio",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prior_thread_turns_included",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "config_field",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "prompt_hash",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "action",
+        "urgencyTier",
+        "thread_context"
+      ]
+    },
+    {
+      "id": "pm.classifier-reflection-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.classifier_reflection"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.ticket-generator-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "list"
+        },
+        {
+          "id": "has_guidance"
+        },
+        {
+          "id": "has_existing_task"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "list",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.ticket-description-v1",
+      "status": "forward-declared",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.ticket_description"
+        },
+        {
+          "id": "list.id"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "list",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.ticket-comment-v1",
+      "status": "forward-declared",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.ticket_comment"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.draft-voice-v1",
+      "judgePendingStalenessMs": 1800000,
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        },
+        {
+          "id": "draft_quality_judged",
+          "judgeSurfaceId": "pm.draft-voice.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.draft_voice"
+        },
+        {
+          "id": "draft.suggested_mode"
+        },
+        {
+          "id": "voice.id"
+        },
+        {
+          "id": "voice.extraction_version"
+        },
+        {
+          "id": "persona.extraction_version"
+        },
+        {
+          "id": "few_shot.embedding_version"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "prior_thread_turns_included",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.brand",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.has_meeting",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.is_receipt_ack",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "cohort.direct",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.is_reschedule",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "few_shot.count",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "persona.confidence",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "prompt_versions.draft_quality_judged",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.ticket_status_at_call_time",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "draft.effective_mode",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "draft.suggested_mode",
+        "draft.is_client",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.draft-subject-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "voice.id"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.persona-extractor-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.persona_extractor"
+        },
+        {
+          "id": "persona.corpus_inbound_count"
+        },
+        {
+          "id": "persona.corpus_outbound_count"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "inbound_count",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "sent_count",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "persona.is_client",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.reconciliation-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.reconciliation"
+        },
+        {
+          "id": "thread.has_pending_draft"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "has_existing_task",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "thread_state",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.attention-importance-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "attention.detector",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "attention.candidate",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.attention-followthrough-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "attention.detector",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "attention.resolution_state",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.meeting-triage-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "meeting.summary_chars",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "meeting.list_count",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.meeting_triage",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.spam-filter-v1",
+      "judgePendingStalenessMs": 1800000,
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        },
+        {
+          "id": "spam_quality_judged",
+          "judgeSurfaceId": "pm.spam-filter.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.spam_filter"
+        },
+        {
+          "id": "firestore_versions.spam_whitelist"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "lifellm_fallback_recovered",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "recipient_count",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "spam.kind",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.emergency-monitor-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.emergency_monitor"
+        },
+        {
+          "id": "firestore_versions.emergency_monitor_addresses"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "sender_domain",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "sender_is_exempt",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "robin_is_recipient",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "addressed_to_monitored_alias",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "routing_decision",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.date-parser-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.date_parser"
+        },
+        {
+          "id": "prompt.injected_date"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "constraint_length",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "today_iso",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.quality-scan-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.quality_judge"
+        },
+        {
+          "id": "training_corpus.version"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "quality_scan.kind",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.sms-classifier-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.sms_classifier"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.transcript-extractor-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.transcript_extractor"
+        },
+        {
+          "id": "firestore_versions.transcript_confidence_thresholds"
+        },
+        {
+          "id": "transcript.length_chars"
+        },
+        {
+          "id": "transcript.source",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "classification_model_anthropic"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "transcript.mode",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.transcript-reflection-v1",
+      "status": "forward-declared",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.transcript_reflection"
+        },
+        {
+          "id": "classification_model_anthropic"
+        },
+        {
+          "id": "first_pass_item_count"
+        },
+        {
+          "id": "valid_list_count"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.gchat-chat-v1",
+      "judgePendingStalenessMs": 1800000,
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        },
+        {
+          "id": "chat_quality_judged",
+          "judgeSurfaceId": "pm.gchat-chat.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.pm_gchat"
+        },
+        {
+          "id": "skills.resolved_versions"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "fix_tier"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.history_size",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.is_action_turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.source",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.tool_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "tool_invocations",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "is_terminal_turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "conversation_id",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.dashboard-chat-v1",
+      "judgePendingStalenessMs": 1800000,
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        },
+        {
+          "id": "chat_quality_judged",
+          "judgeSurfaceId": "pm.dashboard-chat.quality-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "prompt_versions.pm_gchat"
+        },
+        {
+          "id": "skills.resolved_versions"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "fix_tier"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "classification_model_anthropic",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.history_size",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.is_action_turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.source",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.tool_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "gchat.turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "tool_invocations",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "is_terminal_turn",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "conversation_id",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.scheduling-v1",
+      "status": "forward-declared",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        },
+        {
+          "id": "sched_times_free"
+        },
+        {
+          "id": "sched_constraints_ok"
+        },
+        {
+          "id": "sched_within_window"
+        },
+        {
+          "id": "sched_target_in_stack"
+        },
+        {
+          "id": "sched_write_landed"
+        },
+        {
+          "id": "sched_accuracy_judged",
+          "judgeSurfaceId": "pm.scheduling.facets-v1",
+          "passThreshold": 7
+        },
+        {
+          "id": "sched_efficacy_judged",
+          "judgeSurfaceId": "pm.scheduling.facets-v1",
+          "passThreshold": 7
+        },
+        {
+          "id": "sched_quality_judged",
+          "judgeSurfaceId": "pm.scheduling.facets-v1",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "grounding.free_busy"
+        },
+        {
+          "id": "grounding.open_slots"
+        },
+        {
+          "id": "grounding.conflict_overlaps"
+        },
+        {
+          "id": "grounding.resolved_window"
+        },
+        {
+          "id": "grounding.fell_in_past"
+        },
+        {
+          "id": "grounding.day_weights"
+        },
+        {
+          "id": "grounding.preferred_window"
+        },
+        {
+          "id": "grounding.absolute_cutoff"
+        },
+        {
+          "id": "grounding.hard_blocks"
+        },
+        {
+          "id": "grounding.soft_blocks"
+        },
+        {
+          "id": "grounding.workday_bounds"
+        },
+        {
+          "id": "grounding.raw_constraint"
+        },
+        {
+          "id": "grounding.requester"
+        },
+        {
+          "id": "grounding.meeting_purpose"
+        },
+        {
+          "id": "grounding.pending_stack"
+        },
+        {
+          "id": "grounding.active_preview"
+        },
+        {
+          "id": "grounding.now_iso"
+        },
+        {
+          "id": "grounding.timezone"
+        },
+        {
+          "id": "cohort.requester_relationship"
+        },
+        {
+          "id": "sched.intent"
+        },
+        {
+          "id": "sched.proposed_times"
+        },
+        {
+          "id": "sched.surface_now"
+        },
+        {
+          "id": "sched.target_meeting_id"
+        },
+        {
+          "id": "sched.conflict_move"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.clickup-query-v1",
+      "status": "forward-declared",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "query_type",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "match_count",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "live_fetch_triggered",
+          "emissionExpectation": "always"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.classifier.facets-v1",
+      "status": "forward-declared",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "request_fidelity"
+        },
+        {
+          "id": "entity_completeness"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.classifier.quality-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "classification_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.draft-voice.quality-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "draft_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.spam-filter.quality-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "spam_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.gchat-chat.quality-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "chat_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.dashboard-chat.quality-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "chat_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    },
+    {
+      "id": "pm.scheduling.facets-v1",
+      "role": "judge",
+      "dimensions": [
+        {
+          "id": "sched_accuracy_judged"
+        },
+        {
+          "id": "sched_efficacy_judged"
+        },
+        {
+          "id": "sched_quality_judged"
+        }
+      ],
+      "substrateColumns": [],
+      "cohortTags": []
+    }
+  ]
+}

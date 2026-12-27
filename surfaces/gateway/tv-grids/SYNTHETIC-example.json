@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "app": "synthetic",
+  "status": "synthetic",
+  "comment": "SYNTHETIC: made up for tests and for showing the format. Not any real app's grid. A gateway never loads it.",
+  "fold_case": true,
+  "key_ms": 350,
+  "select_ms": 450,
+  "edges": {"up": "stop", "down": "stop", "left": "stop", "right": "leave"},
+  "wide": "remember",
+  "layouts": {
+    "letters": [
+      ["SPACE", "SPACE", "SPACE", "DELETE", "DELETE", "CLEAR"],
+      ["a", "b", "c", "d", "e", "f"],
+      ["g", "h", "i", "j", "k", "l"],
+      ["m", "n", "o", "p", "q", "r"],
+      ["s", "t", "u", "v", "w", "x"],
+      ["y", "z", "-", "'", "PAGE:numbers", "PAGE:numbers"]
+    ],
+    "numbers": [
+      ["SPACE", "SPACE", "SPACE", "DELETE", "DELETE", "CLEAR"],
+      ["1", "2", "3", "4", "5", "6"],
+      ["7", "8", "9", "0", ".", "&"],
+      ["OTHER", ":", "!", "?", "PAGE:letters", "PAGE:letters"]
+    ]
+  },
+  "start": {"layout": "letters", "at": [1, 0], "keys": []},
+  "home": {"keys": ["down", "down", "down", "down", "down", "left", "left", "left", "left", "left"], "at": [5, 0]},
+  "switch_lands": {"numbers": [1, 0], "letters": [1, 0]},
+  "delete_on_empty": "nothing"
+}

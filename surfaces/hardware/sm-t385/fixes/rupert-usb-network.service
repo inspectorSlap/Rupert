@@ -1,0 +1,15 @@
+[Unit]
+Description=Rupert development USB networking before login
+BindsTo=sys-subsystem-net-devices-usb0.device
+After=sys-subsystem-net-devices-usb0.device
+Wants=unudhcpd@usb0.service
+Before=unudhcpd@usb0.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/sbin/ip address replace 172.16.42.1/16 dev usb0
+ExecStart=/sbin/ip link set usb0 up
+
+[Install]
+WantedBy=sys-subsystem-net-devices-usb0.device

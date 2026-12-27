@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "lights": [
+    {"id": "counter", "label": "Counter", "area": "Cooking", "modes": ["bright", "evening"]},
+    {"id": "pantry", "label": "Pantry", "area": "Cooking"},
+    {"id": "table", "label": "Table", "area": "Eating"},
+    {"id": "window_seat", "label": "Window seat", "area": "Eating"},
+    {"id": "stove", "label": "Wood stove", "area": "Sitting"},
+    {"id": "corner_lamp", "label": "Corner lamp", "area": "Sitting", "tones": true},
+    {"id": "hall", "label": "Hall", "area": "Hall"}
+  ],
+  "scenes": [
+    {"id": "breakfast", "label": "Breakfast", "lights": {"counter": {"level": 40, "mode": "evening"}, "pantry": {"level": 20}, "table": {"level": 50}, "window_seat": {"level": 30}, "stove": {"level": 0}, "corner_lamp": {"level": 0}, "hall": {"level": 10}}},
+    {"id": "baking", "label": "Baking", "lights": {"counter": {"level": 100, "mode": "bright"}, "pantry": {"level": 80}, "table": {"level": 40}, "window_seat": {"level": 20}, "stove": {"level": 0}, "corner_lamp": {"level": 20, "tone": "warm"}, "hall": {"level": 20}}},
+    {"id": "supper", "label": "Supper", "lights": {"counter": {"level": 30, "mode": "evening"}, "pantry": {"level": 0}, "table": {"level": 60}, "window_seat": {"level": 30}, "stove": {"level": 40}, "corner_lamp": {"level": 40, "tone": "warm"}, "hall": {"level": 0}}},
+    {"id": "stargazing", "label": "Stargazing", "lights": {"counter": {"level": 0}, "pantry": {"level": 0}, "table": {"level": 0}, "window_seat": {"level": 5}, "stove": {"level": 10}, "corner_lamp": {"level": 5, "tone": "warm"}, "hall": {"level": 0}}},
+    {"id": "full_on", "label": "Full on", "lights": {"counter": {"level": 100, "mode": "bright"}, "pantry": {"level": 100}, "table": {"level": 100}, "window_seat": {"level": 100}, "stove": {"level": 100}, "corner_lamp": {"level": 100, "tone": "warm"}, "hall": {"level": 100}}}
+  ]
+}

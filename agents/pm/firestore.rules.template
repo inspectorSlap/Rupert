@@ -1,0 +1,144 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Keep the policy and allowlist in sync with platform/operator-auth.ts and platform/operator-identity.ts.
+    function isOperator() {
+      return request.auth != null && isOperatorToken(request.auth.token);
+    }
+
+    function isOperatorToken(token) {
+      let email = token.get('email', null);
+      let firebase = token.get('firebase', {});
+      return email is string
+        && token.get('email_verified', false) == true
+        && firebase is map
+        && firebase.get('sign_in_provider', '') == 'google.com'
+        && email.lower() in [__OPERATOR_EMAILS__];
+    }
+
+    // Dashboard access for the operator.
+    match /classifications/{id} {
+      allow read: if isOperator();
+      allow write: if false; // only Cloud Functions write here
+    }
+    match /alerts/{id} {
+      allow read, update, delete: if isOperator();
+      allow create: if false; // Cloud Functions only
+    }
+    match /processed_messages/{id} {
+      allow read, write: if false; // internal only — email processing audit trail
+    }
+    match /operationClaims/{id} {
+      allow read, write: if false; // internal only — centralised idempotency gate
+    }
+    match /judge_jobs/{id} {
+      allow read, write: if false; // internal only — prompts and client email awaiting a verdict
+    }
+    match /lensRawRequests/{id} {
+      allow read, write: if false; // internal only — plaintext requests of the judged surfaces
+    }
+    match /config/{id} {
+      allow read, write: if false; // internal only
+    }
+    match /traces/{id} {
+      allow read: if isOperator();
+      allow write: if false; // Cloud Functions only
+    }
+    match /senders/{id} {
+      allow read: if isOperator();
+      allow write: if false; // managed via Cloud Functions (manageSender callable)
+    }
+    match /brands/{id} {
+      allow read: if isOperator();
+      allow write: if false;
+    }
+    match /clickupStatusMeanings/{id} {
+      allow read, write: if false; // read and saved through the manageTicketStatuses callable
+    }
+    match /clickupLists/{id} {
+      allow read: if isOperator();
+      allow write: if false;
+    }
+    match /reminders/{id} {
+      allow read: if isOperator();
+      allow write: if false; // managed via manageReminder callable
+    }
+    match /smsSenders/{id} {
+      allow read, write: if isOperator(); // dashboard manages SMS senders directly
+    }
+    match /knownContacts/{id} {
+      allow read: if isOperator();
+      allow write: if false; // managed via manageKnownContacts callable
+    }
+    match /transcriptPushLog/{id} {
+      allow read: if isOperator();
+      allow write: if false; // Cloud Functions only
+    }
+    match /wisprConnection/{id} {
+      allow read, write: if false; // internal only — PM's sealed Wispr Flow sign-in
+    }
+    match /meetingWatch/{id} {
+      allow read, write: if false; // internal only — the calendar channel and its token
+    }
+    match /meetingChecks/{id} {
+      allow read, write: if false; // internal only — attendee addresses; Cloud Functions write
+    }
+    match /transcriptRuns/{id} {
+      allow read, write: if false; // read through the transcriptRuns callable
+    }
+    match /clickupTasks/{id} {
+      allow read: if isOperator();
+      allow write: if false; // managed via clickupWebhook + syncClickUpTasks
+    }
+    match /emailDrafts/{id} {
+      allow read: if isOperator();
+      allow update: if isOperator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dismissed'])
+        && request.resource.data.dismissed == true; // dismissal only
+      allow create, delete: if false; // Cloud Functions only
+    }
+    match /calendarBookings/{id} {
+      allow read: if isOperator();
+      allow write: if false; // Cloud Functions only
+    }
+    match /pendingMeetings/{id} {
+      allow read: if isOperator();
+      allow update: if isOperator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'declined'
+        && resource.data.status in ['pending', 'conflict', 'held', 'superseded']; // dismissal only
+      allow create, delete: if false; // Cloud Functions only
+    }
+    match /userPreferences/{module} {
+      allow read, write: if false; // callable functions only (admin SDK bypasses rules)
+    }
+    match /learningEvents/{id} {
+      allow read, write: if false; // Cloud Functions only (admin SDK)
+    }
+    match /dailyDigests/{id} {
+      allow read: if isOperator();
+      allow update: if isOperator(); // dashboard can acknowledge
+      allow create, delete: if false; // Cloud Functions only
+    }
+    match /settings/{id} {
+      allow read: if isOperator();
+      allow write: if false; // runtime config changes use the validated operator callable
+    }
+    match /pendingConditions/{id} {
+      allow read: if isOperator();
+      allow write: if false; // Cloud Functions only
+    }
+    match /evalRuns/{id} {
+      allow read: if isOperator();
+      allow write: if false; // Cloud Functions only
+    }
+    match /personas/{id} {
+      allow read: if isOperator();
+      allow write: if false; // managed via personaExtractor callable + admin SDK
+    }
+    match /modes/{id} {
+      allow read: if isOperator();
+      allow write: if false; // seeded via seedModes callable; HIL updates via admin SDK
+    }
+  }
+}

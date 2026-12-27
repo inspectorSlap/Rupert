@@ -1,0 +1,3 @@
+#!/bin/sh
+# Read-only Home Assistant state for one room device, through the gateway host. See ha_read.py.
+exec python3 "$(dirname -- "$0")/ha_read.py" "$@"

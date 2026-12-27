@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "title": "RupertLife",
+  "controls": [
+    {
+      "id": "source_status",
+      "type": "text",
+      "label": "Connecting to RupertLife. No feed has been fetched by this gateway since it started."
+    }
+  ]
+}

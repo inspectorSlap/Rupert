@@ -1,0 +1,9 @@
+{
+  "id": "seasonal",
+  "title": "Two lamps, seasonal scenes",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": ["lights.onoff"],
+  "optionalCapabilities": ["lights.scenes", "room.names", "tv", "weather", "power.phase"],
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. A layout: the room's name, its two lamps, its ceiling, up to four scenes, the season's scenes and its TV come from the room's settings on the gateway (protocol/room-names-v1.md)."
+}

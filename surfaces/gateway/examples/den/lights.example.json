@@ -1,0 +1,19 @@
+{
+  "base_url": "http://127.0.0.1:8123",
+  "token": "put-a-home-assistant-token-here",
+  "bindings": {
+    "den_window": "light.example_den_window",
+    "den_reading": "light.example_den_reading",
+    "den_overhead": "light.example_den_overhead"
+  },
+  "labels": {
+    "den_window": "Window",
+    "den_reading": "Reading",
+    "den_overhead": "Overhead"
+  },
+  "allowed_devices": [
+    "den-tablet"
+  ],
+  "allow_local_http": true,
+  "group_entity": "light.example_den_lamps"
+}

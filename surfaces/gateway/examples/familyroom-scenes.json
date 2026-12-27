@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "seasons": {
+    "christmas": {"from": "thanksgiving+1", "to": "12-25+7"}
+  },
+  "scenes": [
+    {"id": "chill", "lamps": {"level": 60, "tone": "warm"}, "ceiling": {"level": 50}},
+    {"id": "movie", "lamps": {"level": 25, "tone": "warm"}, "ceiling": {"level": 0}},
+    {"id": "project", "lamps": {"level": 80, "tone": "neutral"}, "ceiling": {"level": 100}},
+    {"id": "all_off", "lamps": {"level": 0}, "ceiling": {"level": 0}},
+    {"id": "xmas_red_green", "season": "christmas", "lamps": {"level": 100, "tones": {"familyroom_left": "red", "familyroom_right": "green"}}, "ceiling": {"level": 0}},
+    {"id": "xmas_white", "season": "christmas", "lamps": {"level": 100, "tone": "white"}, "ceiling": {"level": 0}},
+    {"id": "xmas_green_red", "season": "christmas", "lamps": {"level": 100, "tones": {"familyroom_left": "green", "familyroom_right": "red"}}, "ceiling": {"level": 0}}
+  ]
+}

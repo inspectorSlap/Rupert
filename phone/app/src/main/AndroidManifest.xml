@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Samsung Health -->
+    <uses-permission android:name="com.samsung.android.providers.health.permission.READ" />
+
+    <!-- Health Connect — body weight + sleep/HR/HRV (Ultrahuman ring writes these to Health Connect) -->
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <!-- HRV + resting HR: requested in MainActivity but were missing here, so the read threw
+         SecurityException despite the Health Connect toggle showing granted. -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <!-- Body composition probe — bone mass, lean mass, water mass, BMR. Permissions
+         are declared so the HC settings page lists them; bridge currently only logs
+         what's available pending verification that the scale actually writes them. -->
+    <uses-permission android:name="android.permission.health.READ_BONE_MASS" />
+    <uses-permission android:name="android.permission.health.READ_LEAN_BODY_MASS" />
+    <uses-permission android:name="android.permission.health.READ_BODY_WATER_MASS" />
+    <uses-permission android:name="android.permission.health.READ_BASAL_METABOLIC_RATE" />
+    <!-- Reads made in the background (the periodic workers) need this, or every read of another
+         app's data throws SecurityException. Requested in MainActivity where offered. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+
+    <!-- Location — background tracking for home/away detection -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- Activity Recognition — movement-triggered location updates -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <!-- System -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hear the printer's mDNS answer while the screen is off (PrusaLocator) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Required on API 34+ for WorkManager foreground workers with dataSync type -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Required so Android can discover the Health Connect provider app -->
+    <queries>
+        <package android:name="com.google.android.apps.healthdata" />
+    </queries>
+
+    <application
+        android:name=".RupertApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="${appName}"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/Theme.RupertBridge">
+
+        <!-- RupertApp starts WorkManager itself, with its own settings -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!-- Android Auto — declares media + notification + template support -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- Car App Library — minimum Car API level this app requires -->
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            android:value="1" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true" />
+
+        <!-- The icon opens this name, which follows the app's id and not the code's package. A phone's home screen
+             remembers the name, so moving the code doesn't take the icon away. -->
+        <activity-alias
+            android:name="${applicationId}.MainActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+            Required by Health Connect: lets the permission manager show a rationale screen
+            linking back to this app when the user reviews Health Connect permissions.
+        -->
+        <activity-alias
+            android:name="HealthConnectPermissionActivity"
+            android:exported="true"
+            android:targetActivity=".MainActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+
+        <receiver
+            android:name=".ActivityTransitionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".GeofenceReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Re-arm ActivityRecognition + heartbeat immediately after an app update.
+             Without this, an update drops the AR registration and densification stays dead
+             until the app is reopened. -->
+        <receiver
+            android:name=".PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Firebase Cloud Messaging -->
+        <service
+            android:name=".RupertFirebaseMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Auto — media browser (Brain Insights + Director Messages) -->
+        <service
+            android:name=".RupertMediaBrowserService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback|microphone">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Auto — Car App Library chat screen (Talk to Rupert) -->
+        <service
+            android:name=".RupertCarAppService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+        </service>
+
+        <!-- Booking notification action buttons (Confirm / Skip) -->
+        <receiver
+            android:name=".BookingActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="${applicationId}.BOOKING_CONFIRM" />
+                <action android:name="${applicationId}.BOOKING_CANCEL" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Android Auto — handles play/reply actions from CarExtender notifications -->
+        <receiver
+            android:name=".RupertAutoMessagingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="${applicationId}.PLAY_ALERT" />
+                <action android:name="${applicationId}.REPLY" />
+            </intent-filter>
+        </receiver>
+
+        <!-- WorkManager foreground service type — required on API 34+ -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="rupert_alerts" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@android:drawable/stat_notify_chat" />
+
+    </application>
+
+</manifest>

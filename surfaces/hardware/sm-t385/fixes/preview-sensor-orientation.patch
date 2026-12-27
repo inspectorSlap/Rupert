@@ -1,0 +1,66 @@
+--- a/spa/plugins/libcamera/libcamera-source.cpp
++++ b/spa/plugins/libcamera/libcamera-source.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include <array>
+ #include <cstddef>
++#include <cstdlib>
+ #include <limits>
+ #include <optional>
+ #include <span>
+@@ -537,6 +538,12 @@
+ 	const StreamConfiguration& streamConfig = impl->config->at(0);
+ 	const StreamFormats &formats = streamConfig.formats();
+ 	const auto &pixel_formats = formats.pixelformats();
++	const char *preview_env = std::getenv("RUPERT_CAMERA_PREVIEW_ONLY");
++	const Size preview_size = impl->camera->id() == "/base/soc@0/cci@1b0c000/i2c-bus@0/camera-sensor@37"
++		? Size(640, 360) : Size(480, 320);
++	const bool preview_only = preview_env && strcmp(preview_env, "1") == 0 &&
++		(impl->camera->id() == "/base/soc@0/cci@1b0c000/i2c-bus@0/camera-sensor@37" ||
++		 impl->camera->id() == "/base/soc@0/cci@1b0c000/i2c-bus@0/camera-sensor@10");
+ 
+ 	result.id = SPA_PARAM_EnumFormat;
+ 	result.next = start;
+@@ -568,7 +575,7 @@
+ 
+ 	if (!sizes.empty() && port->size_index <= sizes.size()) {
+ 		if (port->size_index == 0) {
+-			Size wanted = Size(640, 480);
++			Size wanted = preview_only ? preview_size : Size(640, 480);
+ 			int best = std::numeric_limits<int>::max();
+ 
+ 			for (const auto& test : sizes) {
+@@ -595,6 +602,11 @@
+ 		goto next_fmt;
+ 	}
+ 	port->size_index++;
++
++	/* Development-only opt-in: advertise small discrete preview modes on SM-T385. */
++	if (preview_only && !sizes.empty() &&
++			(frameSize.width > preview_size.width || frameSize.height > preview_size.height))
++		goto next;
+ 
+ 	spa_pod_builder_init(&b, buffer, sizeof(buffer));
+ 	spa_pod_builder_push_object(&b, &f[0], SPA_TYPE_OBJECT_Format, SPA_PARAM_EnumFormat);
+@@ -1236,6 +1248,21 @@
+ 		if (b->videotransform) {
+ 			b->videotransform->transform =
+ 				libcamera_orientation_to_spa_transform_value(impl->config->orientation);
++			/* Opt-in board correction: rear preview is inverted on both axes. */
++			const char *rear_rotate = std::getenv("RUPERT_CAMERA_REAR_ROTATE_180");
++			if (rear_rotate && strcmp(rear_rotate, "1") == 0 &&
++					impl->camera->id() == "/base/soc@0/cci@1b0c000/i2c-bus@0/camera-sensor@37") {
++				switch (b->videotransform->transform) {
++				case SPA_META_TRANSFORMATION_None: b->videotransform->transform = SPA_META_TRANSFORMATION_180; break;
++				case SPA_META_TRANSFORMATION_90: b->videotransform->transform = SPA_META_TRANSFORMATION_270; break;
++				case SPA_META_TRANSFORMATION_180: b->videotransform->transform = SPA_META_TRANSFORMATION_None; break;
++				case SPA_META_TRANSFORMATION_270: b->videotransform->transform = SPA_META_TRANSFORMATION_90; break;
++				case SPA_META_TRANSFORMATION_Flipped: b->videotransform->transform = SPA_META_TRANSFORMATION_Flipped180; break;
++				case SPA_META_TRANSFORMATION_Flipped90: b->videotransform->transform = SPA_META_TRANSFORMATION_Flipped270; break;
++				case SPA_META_TRANSFORMATION_Flipped180: b->videotransform->transform = SPA_META_TRANSFORMATION_Flipped; break;
++				case SPA_META_TRANSFORMATION_Flipped270: b->videotransform->transform = SPA_META_TRANSFORMATION_Flipped90; break;
++				}
++			}
+ 			spa_log_debug(impl->log, "Setting videotransform for buffer %u to %u",
+ 				i, b->videotransform->transform);
+ 

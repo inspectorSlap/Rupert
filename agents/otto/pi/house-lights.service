@@ -1,0 +1,24 @@
+# The kiosk page's way to the house's lights (house-lights.py). Installed by house-lights.sh.
+[Unit]
+Description=Otto: the room's lights through the house's own system
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/otto/house-lights.py serve %d/settings.json
+# A user of its own that can read nothing but these two; the browser's user can't read the key.
+DynamicUser=yes
+LoadCredential=settings.json:/etc/otto/house-lights/settings.json
+LoadCredential=ca.pem:/etc/otto/house-lights/ca.pem
+Restart=always
+RestartSec=5
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

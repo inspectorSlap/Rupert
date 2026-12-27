@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "light-actions-v1.json",
+  "title": "Lamp state and on/off (light-state-v1, light-attempts-v1)",
+  "x-contract": "light-actions-v1",
+  "x-doc": "protocol/light-actions-v1.md",
+  "x-capabilities": ["light-state-v1", "light-attempts-v1"],
+  "x-contexts": {
+    "lamps": {
+      "description": "Two lamps and one more room light (three bindings), and the mock interface.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1"],
+        "lamps": ["left", "right", "wall"],
+        "controls": {"notice": "text", "press": "button", "switch": "toggle", "dial": "slider"}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"left": "light.example_left", "right": "light.example_right", "wall": "light.example_wall"},
+                     "labels": {"left": "Left", "right": "Right", "wall": "Wall"}}
+      },
+      "runtime": {"features": []}
+    },
+    "attempts": {
+      "description": "A session that advertised light-attempts-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "light-attempts-v1"],
+        "lamps": ["left", "right"]
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"left": "light.example_left", "right": "light.example_right"}, "labels": {"left": "Left", "right": "Right"}}
+      },
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "lighting": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "lamps",
+      "type": "object",
+      "required": ["v", "type", "lights"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "lighting"},
+        "lights": {"type": "array", "minItems": 1, "maxItems": {"$const": "lights_most"}, "items": {"$ref": "#/$defs/light_row"}, "x-unique-by": "id"}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "lighting", "lights": [
+          {"id": "left", "label": "Left", "available": true, "on": true},
+          {"id": "right", "label": "Right", "available": true, "on": false},
+          {"id": "wall", "label": "Wall", "available": false, "on": null}]},
+        {"v": 1, "type": "lighting", "lights": [{"id": "left", "label": "Left", "available": true, "on": false}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "an unavailable lamp reported on", "frame": {"v": 1, "type": "lighting", "lights": [{"id": "left", "label": "Left", "available": false, "on": true}]}},
+        {"why": "an available lamp with no state", "frame": {"v": 1, "type": "lighting", "lights": [{"id": "left", "label": "Left", "available": true, "on": null}]}}
+      ]
+    },
+    "light_row": {
+      "type": "object",
+      "required": ["id", "label", "available", "on"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/control_id"},
+        "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "light_label_most"}, "x-length-unit": "utf16"},
+        "available": {"type": "boolean"},
+        "on": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false,
+      "if": {"properties": {"available": {"const": true}}},
+      "then": {"properties": {"on": {"type": "boolean"}}},
+      "else": {"properties": {"on": {"type": "null"}}}
+    },
+    "interaction": {
+      "description": "On or off for one lamp: the transport's interaction with a lamp's control id.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "lamps",
+      "$ref": "transport-v1.json#/$defs/interaction",
+      "examples": [
+        {"v": 1, "type": "interaction", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "control": "left", "value": true},
+        {"v": 1, "type": "interaction", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3302", "control": "wall", "value": false}
+      ],
+      "x-invalid-examples": [
+        {"why": "a lamp asked for a level", "frame": {"v": 1, "type": "interaction", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "control": "left", "value": 50}},
+        {"why": "a lamp asked for null", "frame": {"v": 1, "type": "interaction", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "control": "right", "value": null}}
+      ]
+    },
+    "ack": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "lamps",
+      "$ref": "transport-v1.json#/$defs/ack",
+      "examples": [
+        {"v": 1, "type": "ack", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "outcome": "received", "execution": "pending"}
+      ]
+    },
+    "action_result": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "lamps",
+      "type": "object",
+      "required": ["v", "type", "event_id", "execution", "observed"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "action_result"},
+        "event_id": {"$ref": "constants.json#/$defs/uuid"},
+        "execution": {"enum": {"$const": "light_executions"}},
+        "observed": {"type": ["boolean", "null"]},
+        "attempts": {"type": "integer", "enum": [1, 2]}
+      },
+      "additionalProperties": false,
+      "x-fields-need-capability": {"light-attempts-v1": ["attempts"]},
+      "if": {"properties": {"execution": {"const": "state-confirmed"}}},
+      "then": {"properties": {"observed": {"type": "boolean"}}},
+      "examples": [
+        {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "execution": "state-confirmed", "observed": true},
+        {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3302", "execution": "unknown", "observed": null},
+        {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3303", "execution": "unknown", "observed": false}
+      ],
+      "x-invalid-examples": [
+        {"why": "confirmed with nothing observed", "frame": {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "execution": "state-confirmed", "observed": null}},
+        {"why": "attempts to a session that did not ask for them", "frame": {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "execution": "unknown", "observed": null, "attempts": 2}}
+      ]
+    },
+    "action_result_attempts": {
+      "description": "action_result to a session that advertised light-attempts-v1: it always carries attempts.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "attempts",
+      "$ref": "#/$defs/action_result",
+      "required": ["attempts"],
+      "examples": [
+        {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3301", "execution": "state-confirmed", "observed": true, "attempts": 2},
+        {"v": 1, "type": "action_result", "event_id": "3f2504e0-4f89-41d3-9a0c-0305e82c3302", "execution": "unknown", "observed": null, "attempts": 1}
+      ]
+    }
+  }
+}

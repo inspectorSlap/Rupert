@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run a script from stdin as root on one fleet tablet. See tablet_ssh.py for the details.
+exec python3 "$(dirname -- "$0")/tablet_ssh.py" "$@"

@@ -1,0 +1,1 @@
+{"version": 1, "surface": "bedroom", "render": "software", "orientation": "portrait", "gateway": {"host": "gateway.example", "port": 9443, "server_name": "gateway.example"}, "features": ["tv", "light-groups"]}

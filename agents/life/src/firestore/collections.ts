@@ -1,0 +1,117 @@
+export type CollectionClass = 'signal-output' | 'app-state';
+
+const declare = <T extends Record<string, CollectionClass>>(m: T) => m;
+
+export const COLLECTION_CLASS = declare({
+  apertureContracts: 'app-state',
+  apertureState: 'app-state',
+  lensHealth:            'app-state',
+  signalOutputs:         'signal-output',
+  analysisResults:       'signal-output',
+  signalThresholdEvents: 'signal-output',
+  signalResults:         'signal-output',
+
+  signals:               'app-state',
+  scripts:               'app-state',
+  locks:                 'app-state',
+
+  tick_queue:            'app-state',
+  judge_jobs:            'app-state',
+  tick_config:           'app-state',
+  ticks:                 'app-state',
+  brainTicks:            'app-state',
+  brainInsights:         'app-state',
+  briefingQueue:         'app-state',
+  morningBrief:          'app-state',
+  briefDelivery:         'app-state',
+  deliveryCooldown:      'app-state',
+  feed:                  'app-state',
+  notificationLog:       'app-state',
+  _capturedPush:         'app-state',
+  lifeContext:           'app-state',
+  reminders:             'app-state',
+  scheduleOverrides:     'app-state',
+  pendingBookings:       'app-state',
+  pendingTickets:        'app-state',
+  chatHistory:           'app-state',
+  chatTurns:             'app-state',
+  scheduledJobs:         'app-state',
+  agentFailures:         'app-state',
+  agent_alerts:          'app-state',
+  swarmHealth:           'app-state',
+  swarmIncidents:        'app-state',
+  exchangeChecks:        'app-state',
+  chatNotices:           'app-state',
+  sealedNotes:           'app-state',
+  operationClaims:       'app-state',
+  swarm:                 'app-state',
+
+  bugQueue:              'app-state',
+  profile:               'app-state',
+  pendingScripts:        'app-state',
+  pmComputeReceipts: 'app-state',
+  pmRequests: 'app-state',
+  sandboxRuns: 'app-state',
+  pendingDependencies: 'app-state',
+  sandboxScripts:        'app-state',
+  analysisIdeas:         'app-state',
+  summaries:             'app-state',
+  stopIdentities:        'app-state',
+  goals:                 'app-state',
+  goalEvents:            'app-state',
+  userPreferences:       'app-state',
+  learningEvents:        'app-state',
+  devices:               'app-state',
+  settings:              'app-state',
+  config:                'app-state',
+
+  notifications:         'app-state',
+  watchState:            'app-state',
+  dailyDigests:          'app-state',
+
+  researchAlerts:        'app-state',
+  researchPrograms:      'app-state',
+  researchSnapshots:     'app-state',
+  research_projects:     'app-state',
+
+  confirmedPlaces:       'app-state',
+  routinePlaces:         'app-state',
+  pendingPlaceConfirmations: 'app-state',
+  placeLessons:          'app-state',
+  rupertHealth:          'app-state',
+
+  newsTopics:            'app-state',
+  newsItems:             'app-state',
+  newsAlerts:            'app-state',
+
+  ottoCalendarLinks:     'app-state',
+  ottoSchoolMailLinks:   'app-state',
+  householdNotes:        'app-state',
+  householdState:        'app-state',
+  voices:                'app-state',
+  narrative:             'app-state',
+
+  conformanceFloor:      'app-state',
+  evalRuns:              'app-state',
+  evalBaselines:         'app-state',
+  soakLog:               'app-state',
+  corpusTracker:         'app-state',
+  llmCalls:              'app-state',
+  traces:                'app-state',
+  tracesV2:              'app-state',
+});
+
+export type CollectionName = keyof typeof COLLECTION_CLASS;
+
+export const COL = Object.fromEntries(Object.keys(COLLECTION_CLASS).map(k => [k, k])) as { readonly [K in CollectionName]: K };
+
+export const SUB = {
+  entries:     'entries',
+  hypotheses:  'hypotheses',
+  annotations: 'annotations',
+  series:      'series',
+  daily:       'daily',
+  changes:     'changes',
+  runs:        'runs',
+  messages:    'messages',
+} as const;

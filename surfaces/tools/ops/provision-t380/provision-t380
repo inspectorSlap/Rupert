@@ -1,0 +1,3 @@
+#!/bin/sh
+# Scripted provisioning of one SM-T380 tablet. See provision.py and docs/build/3-tablet.md.
+exec python3 "$(dirname -- "$0")/provision.py" "$@"

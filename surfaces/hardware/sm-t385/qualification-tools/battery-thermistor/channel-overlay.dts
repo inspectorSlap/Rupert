@@ -1,0 +1,24 @@
+/dts-v1/;
+/plugin/;
+/* Diagnostic exposure only. No charger, GPIO, thermal trip or pinmux changes.
+ * Stock GTA2SLTE revisions r00..r05 select P_MUX4_1_1 (0x13).
+ * Raw-code conversion remains separate until physically validated.
+ */
+/ {
+    fragment@0 {
+        target-path = "/soc/spmi@200f000/pmic@0/adc@3100";
+        __overlay__ {
+            #address-cells = <1>;
+            #size-cells = <0>;
+            channel@13 {
+                reg = <0x13>;
+                label = "battery-thermistor-candidate";
+                qcom,decimation = <512>;
+                qcom,pre-scaling = <1 1>;
+                qcom,hw-settle-time = <200>;
+                qcom,avg-samples = <1>;
+                qcom,ratiometric;
+            };
+        };
+    };
+};

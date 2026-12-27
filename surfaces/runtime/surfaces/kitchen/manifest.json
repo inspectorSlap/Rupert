@@ -1,0 +1,14 @@
+{
+  "id": "kitchen",
+  "title": "Kitchen",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": [],
+  "optionalCapabilities": ["lights.room", "tv", "weather", "power.phase", "doorbell", "doorbell.call"],
+  "roomLights": {
+    "lights": ["kitchen", "counter", "table", "window_seat", "stove", "sofa", "shelves", "corner_lamp", "hall"],
+    "scenes": ["morning", "cooking", "dinner", "evening", "full_on"]
+  },
+  "tv": "kitchen_tv",
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. The lights, their labels and the scenes come from the gateway (room-lights-v1); Surface.qml keeps the same ids for the time before the first report, and LightsPage.qml a short line and level bars per scene id. Keep them in step with the gateway's room-lights file."
+}

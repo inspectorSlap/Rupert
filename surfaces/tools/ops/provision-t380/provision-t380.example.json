@@ -1,0 +1,24 @@
+{
+  "format": "rupert-provision-t380/1",
+  "comment": "Placeholders only. The real file is artifacts/private/provision-t380.json (git-ignored). Relative paths are relative to the main checkout. {device_id} and {room} are filled in by phase 7.",
+  "usb_address": "usb-address",
+  "identity_file": "~/.ssh/id_ed25519",
+  "login_user": "user",
+  "samloader": "work/samloader-rs/target/release/samloader",
+  "images": "work/t380/out",
+  "wifi": {
+    "source_unit": "t380-a",
+    "setting_path": "/etc/NetworkManager/system-connections/home-wifi.nmconnection"
+  },
+  "gateway_check": {"host": "gateway.local", "port": 9443},
+  "rooms": {
+    "roomone": {
+      "host": "gateway.local", "port": 9443, "server_name": "gateway.local",
+      "render": "software", "features": ["tv", "light-groups"],
+      "enrol": {
+        "command": ["sudo", "-n", "/usr/bin/python3", "/opt/rupert-gateway/enroll_device.py", "{device_id}", "--lights", "--tv"],
+        "undo": ["sudo", "-n", "/usr/bin/python3", "/opt/rupert-gateway/enroll_device.py", "{device_id}", "--remove"]
+      }
+    }
+  }
+}

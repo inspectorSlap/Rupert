@@ -1,0 +1,9 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "judge_jobs", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "groceryChanges", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "storeLooks", "fieldPath": "expireAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "cartChanges", "fieldPath": "expireAt", "ttl": true, "indexes": [] }
+  ]
+}

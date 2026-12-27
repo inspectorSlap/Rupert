@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#131313"
+    android:layout_marginBottom="8dp">
+
+    <!-- Tappable header row -->
+    <LinearLayout
+        android:id="@+id/insightHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="13dp"
+        android:paddingBottom="13dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
+
+        <!-- Priority number -->
+        <TextView
+            android:id="@+id/insightPriority"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:text="3"
+            android:textSize="11sp"
+            android:textColor="#E6A817"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:background="#2A1E00"
+            android:layout_marginEnd="10dp" />
+
+        <!-- Title + meta -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/insightTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="13sp"
+                android:textColor="#EEEEEE"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="3dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/insightCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="10sp"
+                    android:textColor="#555555"
+                    android:letterSpacing="0.06" />
+
+                <TextView
+                    android:id="@+id/insightChannel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="10sp"
+                    android:textColor="#6FCF97"
+                    android:textStyle="bold"
+                    android:paddingStart="5dp"
+                    android:paddingEnd="5dp"
+                    android:paddingTop="1dp"
+                    android:paddingBottom="1dp"
+                    android:layout_marginStart="6dp"
+                    android:background="#1A2A1A" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Chevron -->
+        <TextView
+            android:id="@+id/insightChevron"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="▸"
+            android:textSize="12sp"
+            android:textColor="#555555"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+
+    <!-- Expanded message (hidden by default) -->
+    <TextView
+        android:id="@+id/insightMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="13sp"
+        android:textColor="#AAAAAA"
+        android:lineSpacingMultiplier="1.5"
+        android:paddingStart="48dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp"
+        android:visibility="gone" />
+
+</LinearLayout>

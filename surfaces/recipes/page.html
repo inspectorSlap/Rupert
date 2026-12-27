@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kitchen recipes</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#F4F5F7;color:#111217;font:16px/1.5 "DM Sans",-apple-system,"Segoe UI",Arial,sans-serif;padding:32px 20px 80px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:28px;font-weight:400;letter-spacing:-.02em}h2{font-size:18px;font-weight:600;margin:36px 0 10px}
+p{color:#5A6270;margin:4px 0 12px}
+.card{background:#fff;border:1px solid #E3E5EB;border-radius:16px;padding:20px;margin-top:14px}
+button,.btn{font:600 15px/1 inherit;font-family:inherit;border:0;border-radius:22px;padding:13px 22px;background:#111217;color:#fff;cursor:pointer}
+button.soft{background:#E9EBF0;color:#111217}button.link{background:none;color:#5A6270;padding:10px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #D4377A;outline-offset:2px}
+.mark{display:inline-block;background:#D4377A;color:#fff;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none;cursor:grab}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px}
+textarea,input{width:100%;font:inherit;border:1px solid #CBD0D8;border-radius:10px;padding:10px 12px;background:#fff;color:inherit}
+textarea:focus,input:focus{outline:2px solid #D4377A;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.row{display:flex;gap:10px;align-items:center;border-top:1px solid #E3E5EB;padding:10px 0}.row:first-child{border-top:0}
+.row div{flex:1;min-width:0}.row b{font-weight:500;display:block}.row span{color:#5A6270;font-size:14px}
+#said{display:none;border-left:4px solid #16A34A}#said.bad{border-color:#B45309}#said b{font-size:19px;font-weight:500;display:block}
+a{color:#BB2E6B}
+@media(max-width:560px){.two{grid-template-columns:1fr}.row{flex-wrap:wrap}.row div{flex-basis:100%}}
+</style></head><body><main>
+<h1>Kitchen recipes</h1>
+<div class="card" id="said" role="status"></div>
+<div class="card" id="edit" hidden></div>
+<div id="home">
+<div class="card"><label for="paste" style="margin-top:0">Send a recipe to the kitchen tablet</label>
+<p>Paste a link, or the recipe’s text with its “Ingredients” and “Directions” headings.</p>
+<textarea id="paste" rows="5"></textarea><div class="acts"><button id="send">Send to kitchen</button><button class="link" id="blank">Write one yourself</button></div></div>
+<h2>Your recipes</h2><div class="card" id="list"></div>
+<div id="gone"></div>
+<h2>The button for your browser</h2><div class="card"><p>Drag this to your bookmarks bar. Then, on any recipe’s page, click it.</p>
+<a class="mark" id="mark">Send to kitchen</a><p style="margin-top:14px">Do it once on each computer.</p></div>
+</div></main>
+<script>
+"use strict";
+const KEY="__KEY__",HOME="__HOME__",$=id=>document.getElementById(id);
+// What the button does on a recipe's page: take the recipe's own words and open this page with them. The part after # stays in the browser.
+function grab(home,key){
+  const find=(v,d)=>{if(!v||typeof v!=="object"||d>12)return null;if(!Array.isArray(v)&&[].concat(v["@type"]).includes("Recipe")&&(v.recipeIngredient||v.recipeInstructions))return v;for(const x of Object.values(v)){const f=find(x,d+1);if(f)return f}return null};
+  let r=null;for(const s of document.querySelectorAll('script[type="application/ld+json"]')){try{r=find(JSON.parse(s.textContent.replace(/[\u0000-\u001f]+/g," ")),0)}catch(e){}if(r)break}
+  const o={k:key,url:location.href,title:document.title};
+  if(r){o.recipe={};for(const f of ["name","recipeYield","totalTime","cookTime","recipeIngredient","recipeInstructions"])if(r[f])o.recipe[f]=r[f]}
+  else{const s=String(getSelection());o.text=(s.length>80?s:document.body.innerText).slice(0,200000)}
+  window.open(home+"/#"+encodeURIComponent(JSON.stringify(o)));
+}
+$("mark").href="javascript:("+encodeURIComponent(grab.toString().replace(/\n\s*/g,""))+")("+encodeURIComponent(JSON.stringify(HOME)+","+JSON.stringify(KEY))+")";
+$("mark").onclick=e=>{e.preventDefault();say("Drag it to your bookmarks bar","A click here does nothing. On a recipe’s page it sends that recipe.",true)};
+const make=(tag,props,...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+function say(title,line,bad){const s=$("said");s.className="card"+(bad?" bad":"");s.style.display="block";s.replaceChildren(make("b",{textContent:title}),make("span",{textContent:line||""}));scrollTo({top:0,behavior:"smooth"})}
+async function ask(what,body,key){
+  let r;try{r=await fetch("/api/"+what,{method:"POST",headers:{"Content-Type":"application/json","X-Rupert-Key":key||KEY},body:JSON.stringify(body)})}catch(e){throw Error("The Pi did not answer. Try again.")}
+  const a=await r.json();if(!r.ok)throw Error(a.error);return a}
+const count=o=>o.ingredients.length+(o.ingredients.length===1?" ingredient, ":" ingredients, ")+o.steps.length+(o.steps.length===1?" step":" steps");
+const lines=t=>t.split("\n").map(x=>x.trim()).filter(Boolean);
+async function send(body,key){
+  $("send").disabled=true;
+  try{const a=await ask("send",body,key),o=a.recipe;
+    say("Sent to the kitchen: "+o.name,count(o)+(a.how==="yours"?". You had changed this recipe, so the kitchen has your version.":""));$("paste").value="";load();return true}
+  catch(e){say("Not sent",e.message,true);
+    // Text whose parts it could not tell: the person says which is which, with nothing lost.
+    if(body.text&&!/^\s*https?:\S+\s*$/.test(body.text)&&/tell the/.test(e.message)){edit({name:"",serves:"",time:"",ingredients:lines(body.text),steps:[]},"Move the steps into their own box. Everything you pasted is under Ingredients.")}
+    else if(body.text)$("paste").value=body.text}
+  finally{$("send").disabled=false}}
+function edit(o,hint){
+  const e=$("edit"),f=(id,label,value,rows)=>{const i=make(rows?"textarea":"input",{id,value:value});if(rows)i.rows=rows;const l=make("label",{textContent:label});l.htmlFor=id;return make("div",{},l,i)};
+  const go=async show=>{const recipe={name:$("e-name").value,serves:$("e-serves").value,time:$("e-time").value,ingredients:lines($("e-ing").value),steps:lines($("e-steps").value)};
+    try{const a=await ask(o.id?"save":"write",{id:o.id,rev:o.rev,recipe,show});if(o.id&&show)await ask("show",{id:o.id});
+      close();say((show?"Sent to the kitchen: ":"Saved: ")+a.recipe.name,count(a.recipe));load()}catch(x){say("Not saved",x.message,true)}};
+  const close=()=>{e.hidden=true;$("home").hidden=false};
+  e.replaceChildren(make("p",{textContent:hint||"One ingredient or step on each line."}),f("e-name","Name",o.name),make("div",{className:"two"},f("e-serves","Serves",o.serves),f("e-time","Time",o.time)),
+    f("e-ing","Ingredients, one on each line",o.ingredients.join("\n"),12),f("e-steps","Steps, one on each line",o.steps.join("\n"),14),
+    make("div",{className:"acts"},make("button",{textContent:"Save",onclick:()=>go(false)}),make("button",{className:"soft",textContent:"Save and show in the kitchen",onclick:()=>go(true)}),make("button",{className:"link",textContent:"Cancel",onclick:close})));
+  e.hidden=false;$("home").hidden=true;$("e-name").focus()}
+async function load(){
+  let a;try{a=await(await fetch("/api/recipes")).json()}catch(e){return say("The Pi did not answer","Try again in a moment.",true)}
+  const act=(what,o,done)=>async()=>{try{await ask(what,{id:o.id});done()}catch(e){say("Not done",e.message,true)}load()};
+  $("list").replaceChildren(...(a.recipes.length?a.recipes.map(o=>{const s=make("span",{textContent:count(o)});if(o.url)s.append(" · ",make("a",{href:o.url,target:"_blank",rel:"noopener noreferrer",textContent:"original page"}));
+    return make("div",{className:"row"},make("div",{},make("b",{textContent:o.name}),s),make("button",{className:"soft",textContent:"Show in kitchen",onclick:act("show",o,()=>say("Sent to the kitchen: "+o.name,count(o)))}),
+      make("button",{className:"link",textContent:"Edit",onclick:()=>edit(o)}),make("button",{className:"link",textContent:"Remove",onclick:act("remove",o,()=>say("Removed: "+o.name,"You can put it back at the bottom of the list."))}))}):[make("p",{textContent:"None yet."})]));
+  if(a.recipes.length)$("list").append(make("p",{style:"margin:12px 0 0"},make("a",{href:"/recipes.json",textContent:"Download a copy of all of them"})));
+  $("gone").replaceChildren(...(a.removed.length?[make("h2",{textContent:"Removed"}),make("div",{className:"card"},...a.removed.map(o=>make("div",{className:"row"},make("div",{},make("b",{textContent:o.name})),make("button",{className:"link",textContent:"Put back",onclick:act("restore",o,()=>say("Back: "+o.name,""))}))))]:[]))}
+$("send").onclick=()=>{const text=$("paste").value.trim();if(text)send({text})};
+$("blank").onclick=()=>edit({name:"",serves:"",time:"",ingredients:[],steps:[]});
+function arrived(){if(location.hash.length<2)return;let o;try{o=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){o=null}history.replaceState(null,"","/");
+  if(o&&typeof o==="object"){const{k,...body}=o;send(body,String(k||"none"))}}
+addEventListener("hashchange",arrived);load();arrived();
+</script></body></html>

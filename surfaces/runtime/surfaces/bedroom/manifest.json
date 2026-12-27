@@ -1,0 +1,14 @@
+{
+  "id": "bedroom",
+  "title": "Bedroom",
+  "privilege": "room",
+  "orientation": "portrait",
+  "requiresCapabilities": ["lights.onoff", "screen.brightness"],
+  "optionalCapabilities": ["lights.level", "lights.scenes", "tv", "weather", "alarm", "power.phase", "power.policy"],
+  "lights": [
+    { "id": "bedroom_left", "label": "LEFT" },
+    { "id": "bedroom_right", "label": "RIGHT" }
+  ],
+  "ceiling": { "light": "bedroom_main", "group": "bedroom_ceiling", "label": "CEILING", "optional": true },
+  "note": "Descriptive only. privilege is presentation metadata and grants nothing; the gateway authorizes by device identity. Surface.qml carries the same light list; keep the two in step. The ceiling is shown only once the gateway reports it."
+}

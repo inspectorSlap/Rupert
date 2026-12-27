@@ -1,0 +1,34 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+test('weekly and monthly Life reports, signal day export and replay', async t=>{
+  assert.match(process.env.FIRESTORE_EMULATOR_HOST||'',/^127\.0\.0\.1:\d+$/);
+  delete process.env.RUPERT_LIFE_PROFILE;
+  process.env.GCLOUD_PROJECT='demo-rupert-local';
+  process.env.PUSH_SINK='capture';
+  const {admin,db}=require('../lib/firestore/admin');
+  t.after(()=>admin.app().delete());
+  const {publishSignalOutput}=require('../lib/signals/outputs');
+  const {bindLifeModel}=require('../lib/platform/lens-call');
+  const {advanceSummaries,summariesSettled}=require('../lib/brain/summaries');
+  const {signalDayRows,exportWarehouse}=require('../lib/platform/warehouse');
+  const date='2025-06-01';
+  await db.doc('devices/primary').set({fcmToken:'synthetic'});
+  await publishSignalOutput('sleep',date,{sessionDate:date,wakeConfirmedEnd:date+'T08:00:00Z'},{sources:['test']});
+  let calls=0;
+  bindLifeModel(async (id,req)=>{
+    calls++;
+    assert.equal(req.toolChoice.name,'report_summary');
+    return {content:[{type:'tool_use',name:'report_summary',input:{title:id,sections:[{heading:'Sample',body:'Fixture'}],script_proposal:{id:''}}}],correlationId:req.correlationId};
+  });
+  await advanceSummaries();
+  assert.equal(calls,0);
+  await db.doc('morningBrief/'+date).set({meta:{done:true}});
+  for(let i=0;i<3;i++) await advanceSummaries();
+  assert.equal(calls,2);
+  assert.equal((await summariesSettled(date)).settled,true);
+  assert.equal((await db.collection('summaries').get()).size,2);
+  assert.equal((await db.collection('_capturedPush').get()).size,2);
+  const rows=await signalDayRows({from:date,to:date},date+'T12:00:00Z');
+  assert.ok(rows.some(r=>r.signal==='sleep'&&r.date===date));
+  await assert.rejects(exportWarehouse(),/warehouse.project/);
+});

@@ -1,0 +1,20 @@
+{
+  "format": "rupert-provision-t380/1",
+  "comment": "For someone's first tablet (docs/build/3-tablet.md). Copy to artifacts/private/provision-t380.json and change what is marked. untested_firmware: only when your tablet is not on T380DXU2BRK2; read the guide first. A room's key is its word on the gateway; surface is the layout that draws it (rupert-surface --surfaces lists them). The rooms part is for docs/build/4-pi.md; nothing before that uses it. With a Pi you may add \"gateway_check\": {\"host\": \"panels.local\", \"port\": 22}: joining the Wi-Fi then also makes sure that the tablet reaches it.",
+  "usb_address": "172.16.42.1",
+  "identity_file": "~/.ssh/id_ed25519",
+  "login_user": "user",
+  "samloader": "~/.cargo/bin/samloader",
+  "images": "work/panels/panel-kitchen",
+  "wifi": {"setting_file": "artifacts/private/home-wifi.nmconnection"},
+  "rooms": {
+    "kitchen": {
+      "host": "panels.local", "port": 9444, "server_name": "panels.local", "ca_file": "work/panels/ca.pem",
+      "surface": "kitchen", "render": "software", "features": ["room-lights", "tv"],
+      "enrol": {
+        "command": ["sudo", "-n", "sh", "/usr/local/lib/rupert/install_room_instance.sh", "--first-device", "{device_id}", "{room}", "9444", "/root/rupert-private/rooms/kitchen"],
+        "undo": ["sudo", "-n", "sh", "/usr/local/lib/rupert/install_room_instance.sh", "--remove", "{room}"]
+      }
+    }
+  }
+}

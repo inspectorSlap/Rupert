@@ -1,0 +1,5 @@
+functions/lib/
+functions/shared/
+functions/shared-src/
+.firebase/
+exports/

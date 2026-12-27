@@ -1,0 +1,5 @@
+{
+  "llmCallees": ["lensCall"],
+  "declaredSurfaces": ["home.grocery-shopping-v1", "home.grocery-shopping.quality-v1"],
+  "note": "The lens's seam scan reads this. llmCallees is the lens client wrapper; declaredSurfaces lists RupertHome's surfaces, as RupertLife aperture/contract.template.json declares them."
+}

@@ -1,0 +1,10 @@
+{
+  "llmCallees": [
+    "lensCall"
+  ],
+  "declaredSurfaces": [
+    "otto.riddle-check-v1",
+    "otto.skin-compose-v1"
+  ],
+  "note": "Swarm seam contract. llmCallees = the lens client wrappers (the scanner only knows raw messages.create). declaredSurfaces from agents/aperture/contract.template.json."
+}

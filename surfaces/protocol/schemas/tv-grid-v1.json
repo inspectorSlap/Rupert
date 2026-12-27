@@ -1,0 +1,1877 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tv-grid-v1.json",
+ "title": "Grid typing: spelling a line into a TV app's own letter grid (tv-grid-v1)",
+ "x-contract": "tv-grid-v1",
+ "x-doc": "protocol/tv-grid-v1.md",
+ "x-capabilities": [
+  "tv-grid-v1"
+ ],
+ "description": "Designed 2026-12-10, not wired: tv-grid-v1 is not in the capability order and every x-validated-by is empty, so no session can negotiate it and no side is compared. The map document (gateway/tv-grids/*.json) and the five messages. See protocol/tv-grid-v1.md.",
+ "x-contexts": {
+  "file": {
+   "description": "A grid map file, read on its own.",
+   "context": {},
+   "gateway": {
+    "file": "tv-grid-map"
+   },
+   "runtime": {
+    "features": []
+   }
+  },
+  "grid": {
+   "description": "One TV with keys and two apps, a reviewed grid map for one of them, a session that advertised tv-key-v1, tv-app-v1 and tv-grid-v1.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1",
+     "tv-key-v1",
+     "tv-app-v1",
+     "tv-grid-v1"
+    ],
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_youtube"
+     ],
+     "apps": [
+      "app_netflix",
+      "app_youtube"
+     ],
+     "grid": [
+      "app_netflix"
+     ]
+    }
+   },
+   "gateway": {
+    "wired": false,
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_youtube"
+     ],
+     "extra": [
+      "app_netflix",
+      "app_youtube"
+     ],
+     "grid": [
+      "app_netflix"
+     ]
+    }
+   },
+   "runtime": {
+    "features": [
+     "tv",
+     "tv-grid"
+    ]
+   }
+  }
+ },
+ "$defs": {
+  "cell": {
+   "description": "[row, column] in a layout, from 0.",
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2,
+   "items": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 15
+   }
+  },
+  "tv_grid_map": {
+   "description": "One app's on-screen letter grid, as watched on the TV: gateway/tv-grids/<app key>.json, read by gateway/tv_grid.py. A cell is one character, SPACE, DELETE, CLEAR, SEARCH, OTHER, PAGE:<layout>, or null where there is no key; a word repeated in adjacent cells of a row is one wide key.",
+   "x-direction": "document",
+   "x-validated-by": [],
+   "x-context": "file",
+   "type": "object",
+   "required": [
+    "version",
+    "app",
+    "status",
+    "fold_case",
+    "key_ms",
+    "edges",
+    "layouts",
+    "start"
+   ],
+   "properties": {
+    "version": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "app": {
+     "anyOf": [
+      {
+       "enum": {
+        "$const": "tv_app_keys"
+       }
+      },
+      {
+       "const": "synthetic"
+      }
+     ]
+    },
+    "status": {
+     "enum": {
+      "$const": "tv_grid_statuses"
+     }
+    },
+    "comment": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240,
+     "x-text": "no-c0"
+    },
+    "reviewed": {
+     "description": "When and where the map was watched key by key. The room is the gateway's room word; never a name or an address.",
+     "type": "object",
+     "required": [
+      "date",
+      "room"
+     ],
+     "properties": {
+      "date": {
+       "type": "string",
+       "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+      },
+      "room": {
+       "type": "string",
+       "pattern": "^[a-z]{1,24}$"
+      },
+      "app_version": {
+       "type": "string",
+       "pattern": "^[ -~]{1,40}$"
+      }
+     },
+     "additionalProperties": false
+    },
+    "fold_case": {
+     "type": "boolean",
+     "description": "The grid has one case: the map writes letters in lower case and a typed capital is its lower-case key."
+    },
+    "key_ms": {
+     "type": "integer",
+     "minimum": {
+      "$const": "tv_grid_key_ms_least"
+     },
+     "maximum": {
+      "$const": "tv_grid_key_ms_most"
+     },
+     "description": "The least time from one key to the next. Never under the TV lane's interval."
+    },
+    "select_ms": {
+     "type": "integer",
+     "minimum": {
+      "$const": "tv_grid_key_ms_least"
+     },
+     "maximum": {
+      "$const": "tv_grid_select_ms_most"
+     },
+     "description": "The least time after a Select before the next key (default: key_ms)."
+    },
+    "edges": {
+     "description": "What an arrow does at the grid's edge in its direction: stop (nothing), wrap (the other end of the same row or column), leave (the focus goes somewhere else on the screen: never pressed there).",
+     "type": "object",
+     "required": [
+      "up",
+      "down",
+      "left",
+      "right"
+     ],
+     "properties": {
+      "up": {
+       "enum": {
+        "$const": "tv_grid_edges"
+       }
+      },
+      "down": {
+       "enum": {
+        "$const": "tv_grid_edges"
+       }
+      },
+      "left": {
+       "enum": {
+        "$const": "tv_grid_edges"
+       }
+      },
+      "right": {
+       "enum": {
+        "$const": "tv_grid_edges"
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "wide": {
+     "enum": [
+      "remember",
+      "first"
+     ],
+     "description": "Moving up or down off a wide key lands under the cell the cursor came in by (remember, the default) or under the key's first cell (first)."
+    },
+    "layouts": {
+     "type": "object",
+     "minProperties": 1,
+     "maxProperties": {
+      "$const": "tv_grid_layouts_most"
+     },
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,15}$"
+     },
+     "additionalProperties": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": {
+       "$const": "tv_grid_rows_most"
+      },
+      "items": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": {
+        "$const": "tv_grid_columns_most"
+       },
+       "items": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "minLength": 1,
+        "maxLength": 21
+       }
+      }
+     }
+    },
+    "start": {
+     "description": "Where the cursor is when the app's search screen has just been opened, after `keys` (the keys that put the focus on the grid from there; often none).",
+     "type": "object",
+     "required": [
+      "layout",
+      "at",
+      "keys"
+     ],
+     "properties": {
+      "layout": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9]{0,15}$"
+      },
+      "at": {
+       "$ref": "#/$defs/cell"
+      },
+      "keys": {
+       "type": "array",
+       "maxItems": {
+        "$const": "tv_grid_start_keys_most"
+       },
+       "items": {
+        "enum": [
+         "up",
+         "down",
+         "left",
+         "right",
+         "ok"
+        ]
+       }
+      }
+     },
+     "additionalProperties": false
+    },
+    "home": {
+     "description": "Arrow keys that bring the cursor to `at` from any key of the start layout (lost my place).",
+     "type": "object",
+     "required": [
+      "keys",
+      "at"
+     ],
+     "properties": {
+      "keys": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": {
+        "$const": "tv_grid_home_keys_most"
+       },
+       "items": {
+        "enum": [
+         "up",
+         "down",
+         "left",
+         "right"
+        ]
+       }
+      },
+      "at": {
+       "$ref": "#/$defs/cell"
+      }
+     },
+     "additionalProperties": false
+    },
+    "moves": {
+     "description": "Moves watched on the TV that the layout alone does not give: from this key, this arrow lands on that cell, does nothing (stay) or leaves the grid (leave).",
+     "type": "array",
+     "maxItems": {
+      "$const": "tv_grid_moves_most"
+     },
+     "items": {
+      "type": "object",
+      "required": [
+       "layout",
+       "from",
+       "key",
+       "to"
+      ],
+      "properties": {
+       "layout": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]{0,15}$"
+       },
+       "from": {
+        "$ref": "#/$defs/cell"
+       },
+       "key": {
+        "enum": [
+         "up",
+         "down",
+         "left",
+         "right"
+        ]
+       },
+       "to": {
+        "anyOf": [
+         {
+          "$ref": "#/$defs/cell"
+         },
+         {
+          "enum": [
+           "stay",
+           "leave"
+          ]
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "switch_lands": {
+     "description": "Where the cursor is after a PAGE key showed this layout (default: the same row and column).",
+     "type": "object",
+     "maxProperties": {
+      "$const": "tv_grid_layouts_most"
+     },
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]{0,15}$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/cell"
+     }
+    },
+    "delete_on_empty": {
+     "enum": [
+      "nothing",
+      "unknown"
+     ],
+     "description": "What DELETE does on an empty line: nothing (watched), or unknown (the default: never pressed blind)."
+    },
+    "finish": {
+     "enum": [
+      "SEARCH"
+     ],
+     "description": "After the last character, go to this key and select it."
+    }
+   },
+   "additionalProperties": false,
+   "x-rules": [
+    "tv-grid-map"
+   ],
+   "x-example-files": [
+    "gateway/tv-grids/SYNTHETIC-example.json"
+   ],
+   "examples": [
+    {
+     "version": 1,
+     "app": "synthetic",
+     "status": "synthetic",
+     "fold_case": true,
+     "key_ms": 350,
+     "edges": {
+      "up": "stop",
+      "down": "stop",
+      "left": "stop",
+      "right": "wrap"
+     },
+     "layouts": {
+      "letters": [
+       [
+        "a",
+        "b",
+        "c"
+       ],
+       [
+        "SPACE",
+        "SPACE",
+        "DELETE"
+       ]
+      ]
+     },
+     "start": {
+      "layout": "letters",
+      "at": [
+       0,
+       0
+      ],
+      "keys": []
+     }
+    },
+    {
+     "version": 1,
+     "app": "synthetic",
+     "status": "synthetic",
+     "comment": "SYNTHETIC: two layouts and every optional field.",
+     "fold_case": true,
+     "key_ms": 300,
+     "select_ms": 500,
+     "wide": "first",
+     "edges": {
+      "up": "stop",
+      "down": "stop",
+      "left": "stop",
+      "right": "leave"
+     },
+     "layouts": {
+      "letters": [
+       [
+        "a",
+        "b",
+        "PAGE:numbers"
+       ],
+       [
+        "CLEAR",
+        "DELETE",
+        null
+       ]
+      ],
+      "numbers": [
+       [
+        "1",
+        "2",
+        "PAGE:letters"
+       ],
+       [
+        "SEARCH",
+        "OTHER"
+       ]
+      ]
+     },
+     "start": {
+      "layout": "letters",
+      "at": [
+       0,
+       0
+      ],
+      "keys": [
+       "down"
+      ]
+     },
+     "home": {
+      "keys": [
+       "up",
+       "left",
+       "left"
+      ],
+      "at": [
+       0,
+       0
+      ]
+     },
+     "moves": [
+      {
+       "layout": "letters",
+       "from": [
+        0,
+        2
+       ],
+       "key": "down",
+       "to": [
+        1,
+        1
+       ]
+      },
+      {
+       "layout": "numbers",
+       "from": [
+        0,
+        2
+       ],
+       "key": "down",
+       "to": "stay"
+      }
+     ],
+     "switch_lands": {
+      "numbers": [
+       0,
+       0
+      ]
+     },
+     "delete_on_empty": "nothing",
+     "finish": "SEARCH"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "a reviewed map that does not say when and where",
+     "frame": {
+      "version": 1,
+      "app": "app_netflix",
+      "status": "reviewed",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "the synthetic status on a real app",
+     "frame": {
+      "version": 1,
+      "app": "app_netflix",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a real app's draft named synthetic",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "draft",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "an app the gateway has no key for",
+     "frame": {
+      "version": 1,
+      "app": "app_tubi",
+      "status": "draft",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a key that types two letters",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "ab",
+         "c"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a capital on a grid with one case",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "A",
+         "b"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a space written as a character",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         " "
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a page switch to a layout the map does not have",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "PAGE:numbers"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "keys faster than the TV lane sends them",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 249,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "the start on a hole",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         null,
+         "a"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "the start outside the grid",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        5,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a home that presses Select",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      },
+      "home": {
+       "keys": [
+        "ok"
+       ],
+       "at": [
+        0,
+        0
+       ]
+      }
+     }
+    },
+    {
+     "why": "an edge rule that does not exist",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "bounce"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      }
+     }
+    },
+    {
+     "why": "a stated move to a hole",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         null
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      },
+      "moves": [
+       {
+        "layout": "letters",
+        "from": [
+         0,
+         0
+        ],
+        "key": "right",
+        "to": [
+         0,
+         1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "an entity id, or anything else the map has no field for",
+     "frame": {
+      "version": 1,
+      "app": "synthetic",
+      "status": "synthetic",
+      "fold_case": true,
+      "key_ms": 350,
+      "edges": {
+       "up": "stop",
+       "down": "stop",
+       "left": "stop",
+       "right": "wrap"
+      },
+      "layouts": {
+       "letters": [
+        [
+         "a",
+         "b",
+         "c"
+        ],
+        [
+         "SPACE",
+         "SPACE",
+         "DELETE"
+        ]
+       ]
+      },
+      "start": {
+       "layout": "letters",
+       "at": [
+        0,
+        0
+       ],
+       "keys": []
+      },
+      "entity": "remote.example_tv"
+     }
+    }
+   ]
+  },
+  "tv_grid": {
+   "description": "Spell one line into the app's own letter grid with the TV's arrow keys and Select. `from` says where the cursor is: start (the app's search screen was just opened), place (where the gateway's last run left it), home (somewhere on the grid).",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [],
+   "x-context": "grid",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "action_id",
+    "tv",
+    "app",
+    "from",
+    "text"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_grid"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "app": {
+     "enum": {
+      "$const": "tv_app_keys"
+     }
+    },
+    "from": {
+     "enum": {
+      "$const": "tv_grid_origins"
+     }
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": {
+      "$const": "tv_grid_text_units_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "no-c0"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.grid"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-grid-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-grid-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_grid",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "tv": "room_tv",
+     "app": "app_netflix",
+     "from": "start",
+     "text": "lanterns adrift"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+     "tv": "room_tv",
+     "app": "app_netflix",
+     "from": "place",
+     "text": "Amélie"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4",
+     "tv": "room_tv",
+     "app": "app_netflix",
+     "from": "home",
+     "text": "comet"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an app with no grid map on this gateway",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_youtube",
+      "from": "start",
+      "text": "lanterns adrift"
+     }
+    },
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "other_tv",
+      "app": "app_netflix",
+      "from": "start",
+      "text": "lanterns adrift"
+     }
+    },
+    {
+     "why": "a newline in the text",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_netflix",
+      "from": "start",
+      "text": "two\nlines"
+     }
+    },
+    {
+     "why": "41 UTF-16 units: 20 emoji and a letter",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_netflix",
+      "from": "start",
+      "text": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬a"
+     }
+    },
+    {
+     "why": "no text",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_netflix",
+      "from": "start",
+      "text": ""
+     }
+    },
+    {
+     "why": "a starting point that does not exist",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_netflix",
+      "from": "anywhere",
+      "text": "lanterns adrift"
+     }
+    },
+    {
+     "why": "a key sequence from the tablet",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "app": "app_netflix",
+      "from": "start",
+      "text": "lanterns adrift",
+      "keys": [
+       "up",
+       "ok"
+      ]
+     }
+    }
+   ]
+  },
+  "tv_grid_cancel": {
+   "description": "Stop the run with this action id: no further key is handed to the TV lane. A run that is not in progress changes nothing.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [],
+   "x-context": "grid",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "action_id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_grid_cancel"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.grid"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-grid-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-grid-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_grid_cancel",
+     "tv": "room_tv",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_cancel",
+      "tv": "other_tv",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2"
+     }
+    }
+   ]
+  },
+  "tv_grid_state": {
+   "description": "The apps this gateway can spell into (their characters, and whether a lost place can be found again without reopening the search), and whether the gateway holds this session's place on an app's grid.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "grid",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "apps",
+    "place"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_grid_state"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "apps": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": {
+      "$const": "tv_grid_apps_most"
+     },
+     "x-unique-by": "app",
+     "items": {
+      "type": "object",
+      "required": [
+       "app",
+       "chars",
+       "home"
+      ],
+      "properties": {
+       "app": {
+        "enum": {
+         "$const": "tv_app_keys"
+        }
+       },
+       "chars": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": {
+         "$const": "tv_grid_chars_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "no-c0"
+       },
+       "home": {
+        "type": "boolean"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "place": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "type": "object",
+       "required": [
+        "app",
+        "typed"
+       ],
+       "properties": {
+        "app": {
+         "enum": {
+          "$const": "tv_app_keys"
+         }
+        },
+        "typed": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": {
+          "$const": "tv_grid_text_units_most"
+         }
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_grid_state",
+     "tv": "room_tv",
+     "apps": [
+      {
+       "app": "app_netflix",
+       "chars": "abcdefghijklmnopqrstuvwxyz0123456789 ",
+       "home": true
+      }
+     ],
+     "place": null
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_state",
+     "tv": "room_tv",
+     "apps": [
+      {
+       "app": "app_netflix",
+       "chars": "abcdefghijklmnopqrstuvwxyz0123456789 ",
+       "home": true
+      },
+      {
+       "app": "app_youtube",
+       "chars": "abcdefghijklmnopqrstuvwxyz -'",
+       "home": false
+      }
+     ],
+     "place": {
+      "app": "app_netflix",
+      "typed": 8
+     }
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "the typed line itself",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_state",
+      "tv": "room_tv",
+      "apps": [
+       {
+        "app": "app_netflix",
+        "chars": "abc",
+        "home": true
+       }
+      ],
+      "place": {
+       "app": "app_netflix",
+       "typed": 3,
+       "line": "abc"
+      }
+     }
+    },
+    {
+     "why": "no app at all",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_state",
+      "tv": "room_tv",
+      "apps": [],
+      "place": null
+     }
+    }
+   ]
+  },
+  "tv_grid_progress": {
+   "description": "A run under way: keys accepted so far of the run's keys, and how many characters of the line are in place.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "grid",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "action_id",
+    "keys",
+    "of",
+    "typed"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_grid_progress"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "keys": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "tv_grid_keys_most"
+     }
+    },
+    "of": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": {
+      "$const": "tv_grid_keys_most"
+     }
+    },
+    "typed": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "tv_grid_text_units_most"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "x-rules": [
+    "tv-grid-progress"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_grid_progress",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "keys": 0,
+     "of": 62,
+     "typed": 0
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_progress",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "keys": 31,
+     "of": 62,
+     "typed": 7
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "more keys than the run has",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_progress",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "keys": 63,
+      "of": 62,
+      "typed": 15
+     }
+    }
+   ]
+  },
+  "tv_grid_result": {
+   "description": "What became of one tv_grid, exactly once, to the session that sent it. `typed` is how many characters of the line the accepted keys put in place.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "grid",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "action_id",
+    "outcome",
+    "typed"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_grid_result"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "outcome": {
+     "enum": {
+      "$const": "tv_grid_outcomes"
+     }
+    },
+    "typed": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": {
+      "$const": "tv_grid_text_units_most"
+     }
+    },
+    "reason": {
+     "type": "string"
+    },
+    "unsupported": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": {
+      "$const": "tv_grid_text_units_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "no-c0"
+    }
+   },
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "refused"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_grid_refusals"
+        }
+       },
+       "typed": {
+        "const": 0
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "cancelled"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_grid_cancels"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "not-sent"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_grid_stops"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "enum": [
+         "sent",
+         "unknown"
+        ]
+       }
+      }
+     },
+     "then": {
+      "not": {
+       "required": [
+        "reason"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "const": "unsupported"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "unsupported"
+      ]
+     },
+     "else": {
+      "not": {
+       "required": [
+        "unsupported"
+       ]
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "sent",
+     "typed": 15
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "cancelled",
+     "typed": 7,
+     "reason": "tablet"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "not-sent",
+     "typed": 3,
+     "reason": "unavailable"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "unknown",
+     "typed": 9
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "refused",
+     "typed": 0,
+     "reason": "busy"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "refused",
+     "typed": 0,
+     "reason": "unsupported",
+     "unsupported": "&'"
+    },
+    {
+     "v": 1,
+     "type": "tv_grid_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "outcome": "refused",
+     "typed": 0,
+     "reason": "not-in-front"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "a refusal without its reason",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "refused",
+      "typed": 0
+     }
+    },
+    {
+     "why": "a refusal that typed something",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "refused",
+      "typed": 2,
+      "reason": "busy"
+     }
+    },
+    {
+     "why": "sent with a reason",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "sent",
+      "typed": 15,
+      "reason": "busy"
+     }
+    },
+    {
+     "why": "unsupported characters without the reason",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "refused",
+      "typed": 0,
+      "reason": "busy",
+      "unsupported": "&"
+     }
+    },
+    {
+     "why": "a key outcome that a run does not have",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "confirmed",
+      "typed": 15
+     }
+    },
+    {
+     "why": "a cancel with a refusal's reason",
+     "frame": {
+      "v": 1,
+      "type": "tv_grid_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "outcome": "cancelled",
+      "typed": 2,
+      "reason": "busy"
+     }
+    }
+   ]
+  }
+ }
+}

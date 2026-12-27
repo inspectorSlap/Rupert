@@ -1,0 +1,41 @@
+{
+  "agentId": "life",
+  "surfaces": [
+    {
+      "id": "life.insight-miner-v1",
+      "dimensions": [
+        {
+          "id": "quality",
+          "scoring": "llm-judge",
+          "passThreshold": 7
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "grounding.theme",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "grounding.lead",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "grounding.prior_finding_date",
+          "control": "operator",
+          "visibility": "transparent",
+          "emissionExpectation": "conditional"
+        }
+      ]
+    }
+  ],
+  "routings": [
+    {
+      "surfaceId": "life.insight-miner-v1",
+      "lightSourceId": "anthropic/claude-haiku/4-5"
+    }
+  ]
+}

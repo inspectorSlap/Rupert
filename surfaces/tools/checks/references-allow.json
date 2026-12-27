@@ -1,0 +1,16 @@
+{
+  "_comment": "Paths that tools/checks/references.py finds in a text and that are right although no such file is in Git. A path ending in / covers what is under it. Each with its reason.",
+  "paths": {
+    "tools/provision.py": "a name in a test's made-up bundle (provisioning/fixtures.py)",
+    "hardware/x/build.cfg": "a test's made-up path",
+    "docs/new.md": "a test's made-up path",
+    "docs/release/second-tablet-t380.md": "a test that runs only where that record is",
+    "runtime/surfaces/ROOM/render.sh": "ROOM stands for a layout's name",
+    "gateway/examples/NAME/": "NAME stands for a room of the invented house",
+    "tools/ops/probes/NAME.sh": "NAME stands for a probe",
+    "tools/mockups/": "affected.py names it for the copies that have it",
+    "tools/ops/refresh-pi-comms.sh": "update-all.py uses it only where it is",
+    "tv/helper/config.js": "build.py writes it, in a build copy only",
+    "gateway/catalogue_NAME.py": "NAME stands for your own source of titles"
+  }
+}

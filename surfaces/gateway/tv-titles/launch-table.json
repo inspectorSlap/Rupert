@@ -1,0 +1,289 @@
+{
+ "version": 1,
+ "reviewed": "2026-12-10",
+ "helper": "RupLink001.deeplinkhelper",
+ "families": {
+  "samsung-tizen-2024": "2024 Samsung Tizen TVs, DU7200 line. Every row was proven on one, with a person watching.",
+  "samsung-tizen-2022": "2022 Samsung Tizen TVs, S95B line (Tizen 6.5). Every row tapped with a person watching opened its title on one; the hbo row (a show or film page) was not tapped and stays on, a failure opening the app."
+ },
+ "rows": [
+  {
+   "row": "prime",
+   "app": "app_prime",
+   "target": "org.tizen.primevideo",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"%ID%\"}"
+    }
+   ],
+   "id": {
+    "pattern": "amzn1\\.dv\\.gti\\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "source": "The title's GTI: the catalogue's Samsung entry for Prime Video, or gti= in its web address."
+   },
+   "stop_first": null,
+   "then": "opens-title",
+   "from": "not-running",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "Opened Prime Video at the series (a real US title id)."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "An id the app does not have (a sample id from another region) left the TV needing a power restart."
+  },
+  {
+   "row": "youtube",
+   "app": "app_youtube",
+   "target": "9Ur5IzDKqV.TizenYouTube",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"#?v=%ID%\"}"
+    }
+   ],
+   "id": {
+    "pattern": "[A-Za-z0-9_-]{11}",
+    "source": "The video id: v= in the title's youtube.com/watch address (free with ads offers)."
+   },
+   "stop_first": null,
+   "then": "plays",
+   "from": "not-running",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "The video played."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ]
+  },
+  {
+   "row": "hulu",
+   "app": "app_hulu",
+   "target": "LBUAQX1exg.Hulu",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"{ \\\"contentId\\\":\\\"%ID%\\\", \\\"autoplay\\\":\\\"true\\\",\\\"source\\\":\\\"search\\\"}\"}"
+    }
+   ],
+   "id": {
+    "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "source": "The uuid of the title's hulu.com/watch address (the catalogue's web address and Samsung entry)."
+   },
+   "stop_first": null,
+   "then": "asks-profile",
+   "from": "not-running",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "The profile picker, then the series."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "The id that opened the series was the uuid at the end of its hulu.com/series address; a catalogue may give the /watch uuid. Hulu's client reads any uuid as an entity id."
+  },
+  {
+   "row": "hbo",
+   "app": "app_hbo",
+   "target": "5b8c3eb16b.BeamCTVDev",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"id=%ID%,type=show\"}"
+    }
+   ],
+   "id": {
+    "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "source": "The uuid of the title's play.hbomax.com/show/<uuid> or /movie/<uuid> address. A /video/watch/ address is another id kind (type=video, never tested here): such an offer opens the app only."
+   },
+   "stop_first": {
+    "how": "dial-delete",
+    "name": "HBO Max",
+    "settle_ms": 3000
+   },
+   "then": "asks-profile",
+   "from": "stopped",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "After the profile picker, the show, at the episode last watched."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "A bare uuid only opens the app. The DIAL name is the one the TV listed."
+  },
+  {
+   "row": "hbo-video",
+   "app": "app_hbo",
+   "target": "5b8c3eb16b.BeamCTVDev",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"id=%ID%,type=video\"}"
+    }
+   ],
+   "id": {
+    "pattern": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "source": "The uuid of the title's play.hbomax.com/video/watch/<uuid> address, what the catalogue gives for most series (an episode). The show-page uuid is the hbo row's."
+   },
+   "stop_first": {
+    "how": "dial-delete",
+    "name": "HBO Max",
+    "settle_ms": 3000
+   },
+   "then": "asks-profile",
+   "from": "stopped",
+   "proven": {
+    "date": "2026-12-12",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "HBO Max came to the front in 12 seconds, at the title."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "type=video as the HBO Max web address names it; the same app, operation and stop as the hbo row."
+  },
+  {
+   "row": "netflix",
+   "app": "app_netflix",
+   "target": "org.tizen.netflix-app",
+   "operation": "http://tizen.org/appcontrol/operation/default",
+   "data": [
+    {
+     "key": "action_play_url",
+     "value": "m=%ID%&trackId=15539201&showMovieInfoOnly=false"
+    },
+    {
+     "key": "NETFLIX_SOURCE_TYPE",
+     "value": "4"
+    }
+   ],
+   "id": {
+    "pattern": "[0-9]{4,12}",
+    "source": "The title number of the title's netflix.com/title/<number> or /watch/<number> address."
+   },
+   "stop_first": {
+    "how": "dial-delete",
+    "name": "Netflix",
+    "settle_ms": 3000
+   },
+   "then": "plays",
+   "from": "stopped",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "Jumped to the film and played it; asked for no profile and no sign-in."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "Netflix reads no PAYLOAD: a guessed PAYLOAD left the TV needing a restart."
+  },
+  {
+   "row": "plex",
+   "app": "app_plex",
+   "target": "kIciSQlYEM.plex",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"{\\\"assetId\\\":\\\"%ID%\\\"}\"}"
+    }
+   ],
+   "id": {
+    "pattern": "https://watch\\.plex\\.tv/(?:movie|show)/[a-z0-9/-]{1,160}\\?(?:[a-z_]{1,24}=[A-Za-z0-9-]{1,64}&){0,6}autoplay=1",
+    "source": "The title's watch.plex.tv address with autoplay=1, as the catalogue's Samsung entry for Plex carries it (Plex's own catalogue)."
+   },
+   "stop_first": null,
+   "then": "plays",
+   "from": "not-running",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "Started playing at once (a film in Plex's own catalogue)."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ]
+  },
+  {
+   "row": "disney",
+   "app": "app_disney",
+   "target": "MCmYXNxgcu.DisneyPlus",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"{\\\"page\\\":\\\"browse\\\",\\\"id\\\":\\\"%ID%\\\"}\"}"
+    }
+   ],
+   "id": {
+    "pattern": "entity-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+    "source": "entity-<uuid> from the title's disneyplus.com/browse/entity-<uuid> address."
+   },
+   "stop_first": null,
+   "then": "may-sign-in",
+   "from": "not-running",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "Asked to sign in again, then went on to the film."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ]
+  },
+  {
+   "row": "plex-library",
+   "app": "app_plex",
+   "target": "kIciSQlYEM.plex",
+   "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+   "data": [
+    {
+     "key": "PAYLOAD",
+     "value": "{\"values\":\"{\\\"metadataSourceUri\\\":\\\"server://%1%/com.plexapp.plugins.library/library/metadata/%2%\\\",\\\"context\\\":\\\"deeplink\\\"}\"}"
+    }
+   ],
+   "id": {
+    "pattern": "([0-9a-f]{40})/([0-9]{1,12})",
+    "source": "<machineIdentifier>/<ratingKey>: the Plex server's 40-hex machine identifier and the item's numeric rating key, read from that server by the household's Plex account. Never from another source."
+   },
+   "stop_first": {
+    "how": "dial-delete",
+    "name": "Plex",
+    "settle_ms": 3000
+   },
+   "then": "opens-title",
+   "from": "stopped",
+   "proven": {
+    "date": "2026-12-10",
+    "record": "docs/tv-titles-proven.md",
+    "observed": "Opened a film on a server shared with the household's Plex account; the stop answered 200."
+   },
+   "enabled_for": [
+    "samsung-tizen-2024",
+    "samsung-tizen-2022"
+   ],
+   "notes": "Start-up only: this form is not sent to a running Plex."
+  }
+ ]
+}

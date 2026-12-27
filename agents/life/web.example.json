@@ -1,0 +1,13 @@
+{
+  "web": {
+    "apiKey": "demo-key",
+    "authDomain": "demo-rupert-life.firebaseapp.com",
+    "projectId": "demo-rupert-life",
+    "storageBucket": "demo-rupert-life.appspot.com",
+    "messagingSenderId": "100000000000",
+    "appId": "1:100000000000:web:demo"
+  },
+  "pmUrl": "https://pm.example.org",
+  "stateUrl": "https://example.org/getSwarmState",
+  "syncUrl": "https://example.org/requestDeviceSync"
+}

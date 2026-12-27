@@ -1,0 +1,35 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "Hub": [
+   {
+    "title": "Movies",
+    "type": "movie",
+    "hubIdentifier": "movie",
+    "size": 1,
+    "more": false,
+    "Metadata": [
+     {
+      "ratingKey": "77",
+      "key": "/library/metadata/77",
+      "guid": "plex://movie/5d7768000000000000000077",
+      "type": "movie",
+      "title": "Night of the paper moon",
+      "year": 1968,
+      "summary": "An invented summary for a test.",
+      "librarySectionTitle": "Old films",
+      "thumb": "/library/metadata/77/thumb/1765400000",
+      "art": "/library/metadata/77/art/1765400000",
+      "score": "0.9"
+     },
+     {
+      "ratingKey": "not-a-number",
+      "type": "movie",
+      "title": "An item with a key we do not take",
+      "year": 2001
+     }
+    ]
+   }
+  ]
+ }
+}

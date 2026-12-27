@@ -1,0 +1,47 @@
+name: whole swarm
+
+# Every agent together on invented data, with a stand-in for the model (docs/testing.md, "Every week"). Needs no secrets and
+# calls no live service. By hand, it runs anywhere. By the week, it runs only in a repository whose variable
+# WHOLE_SWARM_WEEKLY is `on`, so of a base and its copies only one pays for it.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 14 * * 1' # Monday. After 7:00 in New York, where the invented household wakes up
+
+concurrency:
+  group: whole-swarm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  swarm:
+    if: github.event_name == 'workflow_dispatch' || vars.WHOLE_SWARM_WEEKLY == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agents/**/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and build
+        run: |
+          for p in agents/life agents/pm/functions agents/home/functions agents/otto/functions agents/otto/kiosk agents/exchange; do npm --prefix "$PWD/$p" ci; done
+          npm run build
+      - name: The database, the client data and the Python worker
+        run: |
+          npm install -g firebase-tools@15.15.0
+          firebase setup:emulators:firestore
+          docker pull -q "$(node -p "require('./scripts/local/run.cjs').BIGQUERY")"
+          docker build -q -t rupert-life-compute:local agents/life/sandbox
+      - name: Run the whole swarm
+        run: RUPERT_LOCAL_REPORT="$GITHUB_STEP_SUMMARY" npm run test:local

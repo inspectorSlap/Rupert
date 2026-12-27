@@ -1,0 +1,20 @@
+{
+ "MediaContainer": {
+  "size": 1,
+  "Metadata": [
+   {
+    "ratingKey": "48213",
+    "key": "/library/metadata/48213",
+    "guid": "plex://movie/5d7768000000000000048213",
+    "type": "movie",
+    "title": "Night of the Paper Moon",
+    "year": 1968,
+    "summary": "An invented summary for a test.",
+    "librarySectionTitle": "Films",
+    "thumb": "/library/metadata/48213/thumb/1765400000",
+    "art": "/library/metadata/48213/art/1765400000",
+    "score": "0.9"
+   }
+  ]
+ }
+}

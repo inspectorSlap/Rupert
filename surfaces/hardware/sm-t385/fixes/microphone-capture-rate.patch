@@ -1,0 +1,10 @@
+--- a/ucm-HiFi.conf
++++ b/ucm-HiFi.conf
+@@ -173,6 +173,7 @@
+ 
+ 	Value {
+ 		CapturePCM "hw:${CardId},1"
++		CaptureRate 48000
+ 		CaptureChannels 1
+ 		CapturePriority 300
+ 	}

@@ -1,0 +1,70 @@
+{
+  "topic": "weather",
+  "version": 1,
+  "publisher": "rupert-home",
+  "revision": 20,
+  "fetchedAt": "2026-12-06 22:40",
+  "ttlSeconds": 3600,
+  "status": "ok",
+  "data": {
+    "location": "Home",
+    "units": "F",
+    "current": {
+      "temp": 41,
+      "condition": "clear",
+      "high": 47,
+      "low": 33
+    },
+    "hourly": [
+      {
+        "at": "2026-12-06T18:00:00-05:00",
+        "temp": 40,
+        "condition": "clear"
+      },
+      {
+        "at": "2026-12-06T19:00:00-05:00",
+        "temp": 38,
+        "condition": "clear"
+      },
+      {
+        "at": "2026-12-06T20:00:00-05:00",
+        "temp": 37,
+        "condition": "partly-cloudy"
+      },
+      {
+        "at": "2026-12-06T21:00:00-05:00",
+        "temp": 35,
+        "condition": "partly-cloudy"
+      },
+      {
+        "at": "2026-12-06T22:00:00-05:00",
+        "temp": 34,
+        "condition": "cloudy"
+      },
+      {
+        "at": "2026-12-06T23:00:00-05:00",
+        "temp": 34,
+        "condition": "cloudy"
+      },
+      {
+        "at": "2026-12-07T00:00:00-05:00",
+        "temp": 33,
+        "condition": "cloudy"
+      }
+    ],
+    "daily": [
+      {
+        "date": "2026-12-07",
+        "high": 45,
+        "low": 30,
+        "condition": "rain"
+      },
+      {
+        "date": "2026-12-08",
+        "high": 39,
+        "low": 27,
+        "condition": "snow"
+      }
+    ]
+  }
+}

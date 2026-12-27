@@ -1,0 +1,24 @@
+{
+  "format": "rupert-fleet/1",
+  "comment": "Placeholders only. The real file is artifacts/private/fleet.json (git-ignored). Relative paths are relative to that file's directory.",
+  "identity_file": "~/.ssh/id_ed25519",
+  "gateway": {"ssh": "gateway-user@gateway.local"},
+  "units": {
+    "unit-a": {
+      "model": "SM-T380", "room": "room-one", "user": "user",
+      "known_hosts": "unit-a/known_hosts", "host_key_alias": "usb-alias",
+      "address": {"method": "file", "path": "unit-a/wifi-address.txt"}
+    },
+    "unit-a-usb": {
+      "model": "SM-T380", "room": "room-one", "user": "user",
+      "known_hosts": "unit-a/known_hosts", "host_key_alias": null,
+      "address": {"method": "fixed", "value": "usb-address"}
+    },
+    "unit-k": {
+      "model": "SM-T385", "room": "room-two", "user": "user", "identity_file": null,
+      "known_hosts": "unit-k/known_hosts", "host_key_alias": "usb-alias",
+      "address": {"method": "gateway-peer", "ports": [9443, 9445],
+                  "fallback": [{"gateway_subnet_host": 200}]}
+    }
+  }
+}

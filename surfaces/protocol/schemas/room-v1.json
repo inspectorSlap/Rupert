@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "room-v1.json",
+  "title": "A gateway room instance's description (room-v1): its capabilities and their non-secret settings",
+  "x-contract": "room-v1",
+  "x-doc": "protocol/room-v1.md",
+  "x-contexts": {
+    "file": {
+      "description": "The --room file on its own.",
+      "context": {},
+      "gateway": {"file": "room"},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "file_name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,40}\\.json$",
+      "description": "A file beside room.json, by its name only: never a path, never a link out of the instance's directory."
+    },
+    "state_directory": {
+      "type": "string",
+      "pattern": "^/(?:[A-Za-z0-9_][A-Za-z0-9._-]*/)*[A-Za-z0-9_][A-Za-z0-9._-]*$",
+      "description": "The instance's own state directory, absolute: its ledger (light-actions.sqlite3), display cache (display.json) and TV recents (tv-recents.json)."
+    },
+    "lights": {
+      "type": "object",
+      "description": "One to three lamps one by one (light-actions-v1): --home-assistant-config, --light-ledger, --light-min-interval, --light-second-attempt.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"},
+        "pacing": {"type": "number", "minimum": 0, "maximum": 5, "description": "Least seconds between two lamp requests reaching Home Assistant; 0 (the default) is off."},
+        "second_attempt": {"type": "boolean", "description": "A request accepted and not followed is sent once more (default true)."}
+      },
+      "additionalProperties": false
+    },
+    "light_groups": {
+      "type": "object",
+      "description": "Room level, tone, scenes and power for the lamps (light-groups-v1, room-scenes-v1): --light-group and its options.",
+      "required": ["id"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/control_id"},
+        "room_entity": {"type": "boolean", "description": "true: the private lights configuration names the one Home Assistant light that is the lamps as a group (group_entity). Its id is never here."},
+        "members": {
+          "type": "array", "minItems": 1, "maxItems": 2,
+          "items": {"$ref": "constants.json#/$defs/control_id"},
+          "uniqueItems": true,
+          "description": "The lamps of the group, by control id; absent: every light."
+        },
+        "scenes": {
+          "type": "object", "minProperties": 1, "maxProperties": 8,
+          "propertyNames": {"$ref": "constants.json#/$defs/name_id"},
+          "additionalProperties": {"$ref": "constants.json#/$defs/scene_level"},
+          "description": "The room's own lamp-only scenes, name to level (0 is off), in the order shown."
+        },
+        "room_scenes": {"$ref": "#/$defs/file_name", "description": "The whole-room scenes file (room-scenes-v1)."},
+        "ceiling": {"$ref": "constants.json#/$defs/control_id", "description": "The second group row, for the one light outside the lamp group."},
+        "saved_scenes": {"const": true, "description": "The scenes may be saved from a tablet (scene-save-v1): saved-scenes.json in the state directory, --saved-scenes."},
+        "answer_early": {"const": true, "description": "A lamp of the room misses commands: the tablet is answered once another did what was asked, and that lamp is sent it again on its own. Only in a room file."}
+      },
+      "additionalProperties": false,
+      "dependentRequired": {"ceiling": ["room_scenes"], "room_scenes": ["room_entity"], "saved_scenes": ["room_scenes"]},
+      "allOf": [
+        {"not": {"required": ["scenes", "room_scenes"]}},
+        {"if": {"required": ["room_scenes"]}, "then": {"properties": {"room_entity": {"const": true}}}}
+      ]
+    },
+    "room_lights": {
+      "type": "object",
+      "description": "Every light of the room and its scenes (room-lights-v1): --room-lights and --home-assistant-config.",
+      "required": ["config", "file"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"},
+        "file": {"$ref": "#/$defs/file_name"},
+        "saved_scenes": {"const": true, "description": "The scenes may be saved from a tablet (scene-save-v1): saved-scenes.json in the state directory, --saved-scenes."}
+      },
+      "additionalProperties": false
+    },
+    "tv": {
+      "type": "object",
+      "description": "One TV's keys (tv-keys-v1): --tv-config, --tv-extra-keys, --tv-recents, --tv-follow-front; typing into it (tv-text-v1): --tv-text; and titles on it (tv-titles-v1): --tv-titles, --tv-titles-state.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"},
+        "extra_keys": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "string", "anyOf": [{"enum": {"$const": "tv_extra_keys"}}, {"enum": {"$const": "tv_app_keys"}}]},
+          "uniqueItems": true
+        },
+        "recents": {"type": "boolean", "description": "Keep the apps seen in front and hand-written pins in the state directory (needs an app key)."},
+        "follow_front": {"type": "boolean", "description": "Ask the TV every few seconds which app is in front. Off by default: it made the TVs' apps fail."},
+        "direct_power": {"type": "boolean", "description": "Send the power key over the gateway's own paired connection to the TV (the keyboard's: needs tv_text) instead of through Home Assistant, and confirm it with the TV's own answer."},
+        "tv_text": {"type": "boolean", "description": "The keyboard path to the TV (tv-text-v1): the private tvtext.json beside the room file (--tv-text). Without that file, or with one the gateway does not take, the instance runs as without this."},
+        "name": {"$ref": "constants.json#/$defs/shown_name", "description": "What the TV is called on tablets that ask for the room's names (--tv-name). Absent: the room's name and TV."},
+        "titles": {"type": "boolean", "description": "Finding and opening titles on the TV (tv-titles-v1): the private tvtitles.json beside the room file (--tv-titles) and this TV's recents, tv-titles.json, in the state directory (--tv-titles-state). Without that file, or with one the gateway does not take, the instance runs as without this."}
+      },
+      "additionalProperties": false
+    },
+    "comms": {
+      "type": "object",
+      "description": "The family's messages (comms-v1): this instance is the named client of the messages service on the Pi (--comms).",
+      "required": ["client"],
+      "properties": {
+        "client": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"}
+      },
+      "additionalProperties": false
+    },
+    "doorbell": {
+      "type": "object",
+      "description": "The doorbell and its call (doorbell-v1, doorbell-call-v1): --doorbell, --doorbell-call-window.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"},
+        "call_window": {"type": "integer", "minimum": 0, "maximum": 3600, "description": "Seconds after a ring or a person in which a call may start; 180 by default, 0 for never."}
+      },
+      "additionalProperties": false
+    },
+    "home_data": {
+      "type": "object",
+      "description": "Display data from RupertHome, the weather (home-data-v1): --home-data, --home-data-state. The private file (homedata.json: RupertHome's address and this instance's credential) is beside the room file; the last good copy is home-data.json in the state directory. Without that file, or with one the gateway does not take, the instance runs without weather.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"}
+      },
+      "additionalProperties": false
+    },
+    "groceries": {
+      "type": "object",
+      "description": "The house's groceries from RupertHome (groceries-v1): --groceries, --groceries-state. The private file is groceries.json; the last good copy and the changes still to be sent on are groceries-state.json in the state directory. Without a file it takes, the instance runs without.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"}
+      },
+      "additionalProperties": false
+    },
+    "house": {
+      "type": "object",
+      "description": "Every room's lights, and each TV off (house-v1): --house. The private file is house.json. Without a file it takes, the instance runs without. Needs the instance's light ledger, so its lights.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"}
+      },
+      "additionalProperties": false
+    },
+    "recipes": {
+      "type": "object",
+      "description": "The recipes a person sent to the kitchen (recipes-v1): --recipes, the recipe service's socket on the Pi (recipes/README.md).",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "rupertlife": {
+      "type": "object",
+      "description": "The read-only RupertLife feed (rupert-surface-integration-v1): --rupertlife-config, --rupertlife-cache.",
+      "required": ["config"],
+      "properties": {
+        "config": {"$ref": "#/$defs/file_name"},
+        "cache": {"type": "boolean", "description": "Keep the last display in the state directory (display.json)."}
+      },
+      "additionalProperties": false
+    },
+    "room": {
+      "description": "The --room file: room.load_room. The instance's capabilities, in place of its option list.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "file",
+      "type": "object",
+      "required": ["version", "room", "state", "capabilities"],
+      "properties": {
+        "version": {"$ref": "constants.json#/$defs/version"},
+        "room": {"type": "string", "pattern": "^[a-z]{1,24}$", "description": "The room word of the instance (install_room_instance.sh ROOM)."},
+        "name": {"$ref": "constants.json#/$defs/shown_name", "description": "What the room is called on its tablets (--room-name). Absent: the title of the interface file. Not with rupertlife, which names what it shows."},
+        "state": {"$ref": "#/$defs/state_directory"},
+        "capabilities": {
+          "type": "object",
+          "properties": {
+            "lights": {"$ref": "#/$defs/lights"},
+            "light-groups": {"$ref": "#/$defs/light_groups"},
+            "room-lights": {"$ref": "#/$defs/room_lights"},
+            "tv": {"$ref": "#/$defs/tv"},
+            "doorbell": {"$ref": "#/$defs/doorbell"},
+            "comms": {"$ref": "#/$defs/comms"},
+            "home-data": {"$ref": "#/$defs/home_data"},
+            "groceries": {"$ref": "#/$defs/groceries"},
+            "house": {"$ref": "#/$defs/house"},
+            "recipes": {"$ref": "#/$defs/recipes"},
+            "rupertlife": {"$ref": "#/$defs/rupertlife"}
+          },
+          "additionalProperties": false,
+          "dependentRequired": {"light-groups": ["lights"]},
+          "not": {"required": ["lights", "room-lights"]}
+        }
+      },
+      "additionalProperties": false,
+      "not": {"required": ["name"], "properties": {"capabilities": {"required": ["rupertlife"]}}},
+      "examples": [
+        {
+          "version": 1, "room": "bedroom", "state": "/var/lib/rupert-gateway-cache",
+          "capabilities": {
+            "lights": {"config": "lights.json"},
+            "light-groups": {"id": "bedroom", "room_entity": true},
+            "tv": {"config": "tv.json"},
+            "rupertlife": {"config": "adapter.json", "cache": true}
+          }
+        },
+        {
+          "version": 1, "room": "familyroom", "state": "/var/lib/rupert-gateway-familyroom-cache",
+          "capabilities": {
+            "lights": {"config": "lights.json", "pacing": 0, "second_attempt": true},
+            "light-groups": {"id": "familyroom", "room_entity": true, "members": ["familyroom_left", "familyroom_right"],
+                             "room_scenes": "room-scenes.json", "ceiling": "familyroom_ceiling"},
+            "tv": {"config": "tv.json", "extra_keys": ["rewind", "fast_forward", "play_pause", "app_youtube"], "recents": true, "follow_front": false}
+          }
+        },
+        {
+          "version": 1, "room": "kitchen", "state": "/var/lib/rupert-gateway-kitchen-cache",
+          "capabilities": {
+            "room-lights": {"config": "lights.json", "file": "room-lights.json"},
+            "tv": {"config": "tv.json"},
+            "doorbell": {"config": "doorbell.json", "call_window": 180},
+            "home-data": {"config": "homedata.json"},
+            "groceries": {"config": "groceries.json"},
+            "house": {"config": "house.json"},
+            "recipes": {}
+          }
+        },
+        {
+          "version": 1, "room": "bedroom", "state": "/var/lib/rupert-gateway-cache",
+          "capabilities": {
+            "lights": {"config": "lights.json"},
+            "light-groups": {"id": "bedroom", "room_entity": true},
+            "tv": {"config": "tv.json", "tv_text": true},
+            "rupertlife": {"config": "adapter.json", "cache": true}
+          }
+        },
+        {
+          "version": 1, "room": "den", "state": "/var/lib/rupert-gateway-den-cache",
+          "capabilities": {
+            "lights": {"config": "lights.json", "second_attempt": false},
+            "light-groups": {"id": "den", "room_entity": true, "scenes": {"movie": 25, "bright": 100, "all_off": 0}}
+          }
+        },
+        {
+          "version": 1, "room": "studio", "name": "Studio", "state": "/var/lib/rupert-gateway-studio-cache",
+          "capabilities": {
+            "lights": {"config": "lights.json"},
+            "light-groups": {"id": "studio", "room_entity": true, "room_scenes": "room-scenes.json"},
+            "tv": {"config": "tv.json", "name": "Projector"}
+          }
+        },
+        {"version": 1, "room": "spare", "state": "/var/lib/rupert-gateway-spare-cache", "capabilities": {}}
+      ],
+      "x-invalid-examples": [
+        {"why": "lamps one by one and room lights together", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "room-lights": {"config": "lights.json", "file": "room-lights.json"}}}},
+        {"why": "a lamp group without lamps", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"light-groups": {"id": "den", "room_entity": true}}}},
+        {"why": "a ceiling without whole-room scenes", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "room_entity": true, "ceiling": "top"}}}},
+        {"why": "whole-room scenes without the room entity", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "room_scenes": "room-scenes.json"}}}},
+        {"why": "own scenes and whole-room scenes together", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "room_entity": true, "scenes": {"a": 1}, "room_scenes": "room-scenes.json"}}}},
+        {"why": "a file outside the instance's directory", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"tv": {"config": "../tv.json"}}}},
+        {"why": "a relative state directory", "frame": {"version": 1, "room": "den", "state": "var/lib/x", "capabilities": {}}},
+        {"why": "a state directory that climbs out", "frame": {"version": 1, "room": "den", "state": "/var/lib/../../etc", "capabilities": {}}},
+        {"why": "an entity id where only a flag is taken", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "room_entity": "light.example_room"}}}},
+        {"why": "whole-room scenes with the room entity false", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "room_entity": false, "room_scenes": "room-scenes.json"}}}},
+        {"why": "a lamp named twice in the group", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json"}, "light-groups": {"id": "den", "members": ["a", "a"]}}}},
+        {"why": "a TV key that is not opt-in", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"tv": {"config": "tv.json", "extra_keys": ["volume_up"]}}}},
+        {"why": "a call window over an hour", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"doorbell": {"config": "doorbell.json", "call_window": 3601}}}},
+        {"why": "a capability nobody knows", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"garage": {"config": "garage.json"}}}},
+        {"why": "pacing over five seconds", "frame": {"version": 1, "room": "den", "state": "/var/lib/x", "capabilities": {"lights": {"config": "lights.json", "pacing": 6}}}},
+        {"why": "a name for a room whose feed names it", "frame": {"version": 1, "room": "den", "name": "Den", "state": "/var/lib/x", "capabilities": {"rupertlife": {"config": "adapter.json"}}}},
+        {"why": "a room name over 24 characters", "frame": {"version": 1, "room": "den", "name": "The room above the garage", "state": "/var/lib/x", "capabilities": {}}},
+        {"why": "a room word with a digit", "frame": {"version": 1, "room": "den2", "state": "/var/lib/x", "capabilities": {}}}
+      ]
+    }
+  }
+}

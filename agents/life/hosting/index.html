@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <base href="/" />
+  <title>Rupert</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Josefin+Slab:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=34b09e0860" />
+</head>
+<body>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-functions-compat.js"></script>
+
+<div id="signin-screen">
+  <div class="signin-card">
+    <div class="signin-wordmark">Rupert</div>
+    <p class="signin-sub">Personal intelligence</p>
+    <button id="signin-btn" class="btn btn-primary">Sign in with Google</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+
+  <div class="topbar">
+    <button class="icon" id="btn-menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+    <span class="word" id="btn-home" title="Feed"><b>R</b>upert.</span>
+    <div class="bar-right">
+
+      <button class="pillbtn chip hp-pill" id="health-pill" aria-expanded="false" aria-controls="health-pull" title="Swarm health"><span class="hp-dot" id="health-dot"></span><span class="hp-lbl">Health</span></button>
+      <button class="pillbtn chip chip-grey" id="place-pill" aria-expanded="false" aria-controls="place-pull" title="Where you are" hidden><span class="hp-dot" id="place-dot"></span><span class="hp-lbl" id="place-lbl">Where</span></button>
+      <button class="icon" id="btn-theme" title="Light / dark" aria-label="Toggle theme"></button>
+    </div>
+    <div class="hp-pull" id="health-pull" hidden></div>
+    <div class="hp-pull pc-pull" id="place-pull" hidden></div>
+  </div>
+
+  <div class="pull-ind" id="pull-ind" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+
+  <div class="scrim" id="scrim"></div>
+  <nav class="drawer" id="drawer">
+    <div class="drawer-head"><span class="word" id="drawer-home" style="cursor:pointer"><b>R</b>upert.</span><button class="icon x" id="drawer-x" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="dgroup">
+      <button class="ditem" data-surface="home"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v10H3z"/></svg></span><span class="dl">Feed</span></button>
+      <button class="ditem" data-surface="data"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/></svg></span><span class="dl">Data</span></button>
+      <button class="ditem" data-surface="signals"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="dl">Signals</span></button>
+      <button class="ditem" data-surface="research"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></span><span class="dl">Research</span></button>
+      <button class="ditem" data-surface="voice"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/></svg></span><span class="dl">Voice</span></button>
+      <button class="ditem" data-surface="swarm"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></svg></span><span class="dl">Swarm health</span></button>
+      <button class="ditem" data-surface="otto"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13h.01M15 13h.01"/><path d="M9 17h6"/></svg></span><span class="dl">Otto</span></button>
+    </div>
+    <div class="ddiv"></div>
+    <div class="dgroup">
+      <a class="ditem dext" id="link-director" href="#"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></span><span>Phone/Auto Bridge<span class="sub">the Android app</span></span><span class="ext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
+      <a class="ditem dext" id="link-rupertpm" href="__PM_URL__" target="_blank" rel="noopener"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span>RupertPM PWA<span class="sub">the work swarm</span></span><span class="ext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></span></a>
+    </div>
+    <div class="ddiv"></div>
+    <div class="dgroup">
+      <button class="ditem ditem-theme" id="drawer-theme"><span class="g" id="drawer-theme-icon"></span><span class="dl" id="drawer-theme-label">Light mode</span></button>
+      <button class="ditem" id="btn-tick"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span><span class="dl">Run brain tick</span></button>
+      <button class="ditem" id="btn-signout"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="dl">Sign out</span></button>
+    </div>
+    <button class="ditem dcollapse" id="nav-collapse" title="Collapse the menu" aria-label="Collapse the menu" aria-expanded="true"><span class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></span><span class="dl">Collapse</span></button>
+    <div class="dfoot">Rupert · personal intelligence</div>
+  </nav>
+
+  <main class="surface on" id="s-home">
+    <div class="home" id="home">
+      <div class="home-main" id="home-main">
+
+        <div class="home-body" id="home-body">
+        <div class="pinned" id="pinned">
+          <div id="pin-brief"></div>
+        </div>
+        <div class="home-scroll" id="home-scroll">
+          <div class="home-col">
+            <div id="booking-asks"></div>
+            <div id="place-questions"></div>
+
+            <div class="feedhead"><span>Feed</span><div class="feed-filters" id="feed-filters"></div><span class="live" id="feed-live"><i></i>Live</span></div>
+            <div class="feed" id="feed"><p class="empty-state">Loading…</p></div>
+          </div>
+        </div>
+        </div>
+        <button class="askbar" id="askbar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Ask Rupert<span class="n" id="askbar-n"></span></button>
+      </div>
+
+      <div class="cp-split" id="cp-split" role="separator" aria-orientation="vertical" aria-label="Resize the chat panel" tabindex="0"></div>
+
+      <aside class="chatpanel" id="chatpanel" aria-label="Chat">
+        <div class="cp-tabs" id="cp-tabs" role="tablist"></div>
+        <div class="cp-head" id="cp-head"></div>
+        <div class="cp-confirm" id="cp-confirm" hidden></div>
+        <div class="cp-msgs" id="chat-messages"></div>
+        <div class="composer-wrap">
+          <div class="composer" id="composer">
+            <div class="cbar">
+              <button class="plus" id="chat-plus" title="Attach">+</button>
+              <textarea id="chat-input" rows="1" placeholder="Ask Rupert" autocomplete="off"></textarea>
+              <button class="mic" id="btn-mic" title="Voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button>
+              <button class="send" id="chat-send" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <main class="surface" id="s-data">
+    <div class="page" id="data-page"><p class="empty-state">Loading…</p></div>
+  </main>
+
+  <main class="surface" id="s-signals">
+    <div class="page">
+      <div class="pagehead"><h2>Signals</h2><span class="meta" id="signals-meta"></span></div>
+      <div id="signals-sgl"><p class="empty-state">Loading…</p></div>
+      <h3 class="sg-group">Location</h3>
+      <div class="dgrid sg-grid" id="sg-location"><p class="empty-state">Loading…</p></div>
+      <h3 class="sg-group">Analysis library</h3>
+      <div id="settings-analysis"><p class="empty-state">Loading…</p></div>
+      <h3 class="sg-group">Skills</h3>
+      <div id="settings-skills"><p class="empty-state">Loading…</p></div>
+      <h3 class="sg-group">Feeds and Rupert</h3>
+      <div class="dgrid sg-grid" id="sg-system"><p class="empty-state">Loading…</p></div>
+    </div>
+  </main>
+
+  <main class="surface" id="s-research">
+    <div class="page"><div class="pagehead"><h2>Research</h2></div><div id="research-list"><p class="empty-state">Loading…</p></div></div>
+  </main>
+
+  <main class="surface" id="s-voice">
+    <div class="page"><div class="pagehead"><h2>Voice</h2></div><div id="voice-tab-content"><p class="empty-state">Loading…</p></div></div>
+  </main>
+
+  <main class="surface" id="s-swarm">
+    <div class="page"><div class="pagehead"><h2>Swarm health</h2><span class="meta" id="swarm-meta"></span></div><div id="swarm-tab-content"><p class="empty-state">Loading…</p></div></div>
+  </main>
+
+  <main class="surface" id="s-otto">
+    <div class="page"><div class="pagehead"><h2>Otto</h2><span class="meta" id="otto-meta"></span></div><div id="otto-tab-content"><p class="empty-state">Loading…</p></div></div>
+  </main>
+
+</div>
+
+<div id="save-toast" class="toast" hidden>Saved</div>
+
+<script type="module" src="modules/chat.js"></script>
+<script type="module" src="app.js?v=0e303f1b2d"></script>
+</body>
+</html>

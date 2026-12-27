@@ -1,0 +1,43 @@
+{
+  "format": "rupert-surface-bundle/1",
+  "bundle": "second-tablet-t380",
+  "version": "0.1.0-draft",
+  "status": "draft",
+  "source_revision": null,
+  "target": {
+    "product_model": "SM-T380",
+    "codename": "gta2swifi",
+    "arch": "aarch64",
+    "soc_ids": [307],
+    "board_id": [8, null],
+    "dt_model": null,
+    "dt_compatible": "samsung,gta2swifi"
+  },
+  "components": {
+    "bootloader": {
+      "state": "missing",
+      "board_specific": true,
+      "reason": "No SM-T380 bootloader has been obtained or inspected. The SM-T385 image is not a candidate: it embeds device trees for SoC ids 303, 308 and 309 only."
+    },
+    "base": {
+      "state": "missing",
+      "board_specific": true,
+      "reason": "No SM-T380 system image has been built. It needs a device tree for this board revision and a build with no login, access key, host keys or machine id inside."
+    },
+    "runtime": {
+      "state": "missing",
+      "board_specific": false,
+      "reason": "The runtime binary is portable, but power.py and watchdog.py name the SM-T385 model and a fixed backlight path, and the component installer is SM-T385 only."
+    },
+    "guard": {
+      "state": "missing",
+      "board_specific": true,
+      "reason": "The charge guard is locked to the SM-T385 revision 05 board. Nothing is established about this board's charge-enable line, thermistor channel or thermistor table."
+    },
+    "tools": {
+      "state": "missing",
+      "board_specific": false,
+      "reason": "provision.py and manifest.py are written and tested; they are listed with checksums when a bundle is cut."
+    }
+  }
+}

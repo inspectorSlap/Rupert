@@ -1,0 +1,2176 @@
+{
+ "configuration": "bedroomtitles",
+ "script": {
+  "tablet-a": [
+   [
+    0.5,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroomtitles",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 40,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause",
+        "app_netflix",
+        "app_hulu",
+        "app_hbo"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [],
+     "pins": []
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": null,
+     "recent": []
+    }
+   ],
+   [
+    1.5,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000001",
+     "state": "found",
+     "titles": [
+      {
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "uQq1CAvBzfD6fdDe",
+       "offers": [
+        {
+         "ref": "ref-000000000001",
+         "service": "app_hulu",
+         "link": true
+        },
+        {
+         "ref": "ref-000000000002",
+         "service": "app_disney",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "The Ropemaker",
+       "year": 2025,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "Go2J2uzaKbaj_IPQ",
+       "offers": [
+        {
+         "ref": "ref-000000000003",
+         "service": "app_hbo",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Posy and the Kite",
+       "year": 2009,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "1xrdhSny40rwcYJW",
+       "offers": [
+        {
+         "ref": "ref-000000000004",
+         "service": "app_netflix",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "The Kite",
+       "year": 1988,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "c3dLkFTFG-ol8XFY",
+       "offers": []
+      }
+     ]
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    3.2,
+    {
+     "v": 1,
+     "type": "tv_title_thumb",
+     "tv": "room_tv",
+     "thumb": "uQq1CAvBzfD6fdDe",
+     "data": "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"
+    }
+   ],
+   [
+    6.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    6.2,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hulu",
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    6.2,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000013",
+     "outcome": "opened"
+    }
+   ],
+   [
+    6.2,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": {
+      "ref": "ref-000000000005",
+      "title": "The Kite",
+      "service": "app_hulu",
+      "at": "<utc>",
+      "by": "here"
+     },
+     "recent": [
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      }
+     ]
+    }
+   ],
+   [
+    9.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    10.2,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    12.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    15.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    18.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000002",
+     "outcome": "sent"
+    }
+   ],
+   [
+    20.2,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": null,
+     "recent": [
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      }
+     ]
+    }
+   ],
+   [
+    21.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    22.2,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000003",
+     "state": "found",
+     "titles": [
+      {
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "xnBgobAwsa6cnwoR",
+       "offers": [
+        {
+         "ref": "ref-000000000006",
+         "service": "app_netflix",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Lanterns Adrift: Stories from '85",
+       "year": 2026,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "S-HhNApeZEZNamnH",
+       "offers": [
+        {
+         "ref": "ref-000000000007",
+         "service": "app_netflix",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Behind the Curtain: Lanterns Adrift: The First Harbor",
+       "year": 2025,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "aSHXj0H6mmfowyD9",
+       "offers": [
+        {
+         "ref": "ref-000000000008",
+         "service": "app_netflix",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Lanterns Adrift",
+       "year": 2013,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "zde8NN1lXDchw2-f",
+       "offers": []
+      }
+     ]
+    }
+   ],
+   [
+    23.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000015",
+     "outcome": "refused",
+     "reason": "busy"
+    }
+   ],
+   [
+    24.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    27.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    28.2,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_netflix",
+     "recent": [
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    28.2,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000014",
+     "outcome": "opened"
+    }
+   ],
+   [
+    28.2,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": {
+      "ref": "ref-000000000009",
+      "title": "Lanterns Adrift",
+      "service": "app_netflix",
+      "at": "<utc>",
+      "by": "here"
+     },
+     "recent": [
+      {
+       "ref": "ref-000000000009",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "xnBgobAwsa6cnwoR"
+      },
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      }
+     ]
+    }
+   ],
+   [
+    30.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    32.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    33.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    33.7,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": {
+      "ref": "ref-000000000009",
+      "title": "Lanterns Adrift",
+      "service": "app_netflix",
+      "at": "<utc>",
+      "by": "here"
+     },
+     "recent": [
+      {
+       "ref": "ref-000000000009",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "xnBgobAwsa6cnwoR"
+      },
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": true,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      }
+     ]
+    }
+   ],
+   [
+    36.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    36.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hulu",
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    36.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000004",
+     "outcome": "opened"
+    }
+   ],
+   [
+    36.7,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": {
+      "ref": "ref-000000000005",
+      "title": "The Kite",
+      "service": "app_hulu",
+      "at": "<utc>",
+      "by": "here"
+     },
+     "recent": [
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": true,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      },
+      {
+       "ref": "ref-000000000009",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "xnBgobAwsa6cnwoR"
+      }
+     ]
+    }
+   ],
+   [
+    39.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    40.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    42.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    42.7,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000005",
+     "state": "found",
+     "titles": [
+      {
+       "title": "Tide: Part Two",
+       "year": 2024,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "VgSjLjRBPAo01IHG",
+       "offers": [
+        {
+         "ref": "ref-000000000011",
+         "service": "app_hbo",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Tide",
+       "year": 2021,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "zflc5PQNwceOUi4C",
+       "offers": [
+        {
+         "ref": "ref-000000000012",
+         "service": "app_hbo",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Tide: Soundings",
+       "year": 2024,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "YTwYagLqRikazbmy",
+       "offers": [
+        {
+         "ref": "ref-000000000013",
+         "service": "app_hbo",
+         "link": false
+        }
+       ]
+      },
+      {
+       "title": "Tide: Part Three",
+       "year": 2026,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "EnJ_wY0O3Q1XCBJM",
+       "offers": []
+      }
+     ]
+    }
+   ],
+   [
+    43.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hbo",
+     "recent": [
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    43.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000016",
+     "outcome": "opened-app-only"
+    }
+   ],
+   [
+    43.7,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": null,
+     "recent": [
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": true,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      },
+      {
+       "ref": "ref-000000000009",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "<utc>",
+       "keep": false,
+       "thumb": "xnBgobAwsa6cnwoR"
+      }
+     ]
+    }
+   ],
+   [
+    45.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    46.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    47.7,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000006",
+     "state": "none",
+     "titles": []
+    }
+   ],
+   [
+    48.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    48.7,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000007",
+     "state": "unavailable",
+     "titles": []
+    }
+   ],
+   [
+    49.7,
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "10000000-0000-4000-8000-000000000008",
+     "state": "found",
+     "titles": [
+      {
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "uQq1CAvBzfD6fdDe",
+       "offers": [
+        {
+         "ref": "ref-000000000001",
+         "service": "app_hulu",
+         "link": true
+        },
+        {
+         "ref": "ref-000000000002",
+         "service": "app_disney",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "The Ropemaker",
+       "year": 2025,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "Go2J2uzaKbaj_IPQ",
+       "offers": [
+        {
+         "ref": "ref-000000000003",
+         "service": "app_hbo",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "Posy and the Kite",
+       "year": 2009,
+       "kind": "series",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "1xrdhSny40rwcYJW",
+       "offers": [
+        {
+         "ref": "ref-000000000004",
+         "service": "app_netflix",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "The Kite",
+       "year": 1988,
+       "kind": "movie",
+       "description": "A description from the catalogue stood here (replaced in this fixture).",
+       "thumb": "c3dLkFTFG-ol8XFY",
+       "offers": []
+      }
+     ]
+    }
+   ],
+   [
+    50.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000009",
+     "outcome": "refused",
+     "reason": "ref"
+    }
+   ],
+   [
+    51.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    51.7,
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_hbo",
+      "app_disney"
+     ],
+     "opened": null,
+     "recent": [
+      {
+       "ref": "ref-000000000005",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "<utc>",
+       "keep": true,
+       "thumb": "uQq1CAvBzfD6fdDe"
+      }
+     ]
+    }
+   ],
+   [
+    52.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    52.7,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "sent"
+    }
+   ],
+   [
+    53.7,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": false,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause",
+        "app_netflix",
+        "app_hulu",
+        "app_hbo"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    53.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    53.7,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "confirmed"
+    }
+   ],
+   [
+    54.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    57.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    60.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000017",
+     "outcome": "refused",
+     "reason": "tv-off"
+    }
+   ],
+   [
+    62.7,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "sent"
+    }
+   ],
+   [
+    63.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    63.7,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause",
+        "app_netflix",
+        "app_hulu",
+        "app_hbo"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    63.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": null,
+     "recent": [
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    63.7,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "confirmed"
+    }
+   ],
+   [
+    66.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    69.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    70.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    72.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    75.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    78.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    81.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    81.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hulu",
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    81.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000018",
+     "outcome": "opened-app-only"
+    }
+   ],
+   [
+    81.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    84.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    87.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    90.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    93.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    93.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    96.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    96.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hulu",
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    96.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000019",
+     "outcome": "opened-app-only"
+    }
+   ],
+   [
+    99.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    101.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000012",
+     "outcome": "refused",
+     "reason": "busy"
+    }
+   ],
+   [
+    102.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    102.7,
+    {
+     "v": 1,
+     "type": "tv_apps",
+     "tv": "room_tv",
+     "front": "app_hulu",
+     "recent": [
+      {
+       "app": "app_hulu",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_hbo",
+       "at": "<utc>"
+      },
+      {
+       "app": "app_netflix",
+       "at": "<utc>"
+      }
+     ],
+     "pins": []
+    }
+   ],
+   [
+    102.7,
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "10000000-0000-4000-8000-000000000020",
+     "outcome": "opened-app-only"
+    }
+   ],
+   [
+    103.7,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    105.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    108.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ]
+  ],
+  "tv-requests": [
+   [
+    4.2,
+    "DELETE :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    4.2,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    4.2,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    23.2,
+    "DELETE :8080/ws/apps/Netflix/run"
+   ],
+   [
+    26.2,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    26.2,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    34.7,
+    "DELETE :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    34.7,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    34.7,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    43.7,
+    "POST :8001/api/v2/applications/3202301029760"
+   ],
+   [
+    71.7,
+    "DELETE :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    71.7,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    71.7,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    81.7,
+    "POST :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    94.7,
+    "DELETE :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    94.7,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    94.7,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    96.7,
+    "POST :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    100.7,
+    "DELETE :8001/api/v2/applications/3201601007625"
+   ],
+   [
+    100.7,
+    "DELETE :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    100.7,
+    "POST :8001/api/v2/applications/RupLink001.deeplinkhelper"
+   ],
+   [
+    102.7,
+    "POST :8001/api/v2/applications/3201601007625"
+   ]
+  ],
+  "helper-jobs": [
+   [
+    5.7,
+    {
+     "signed": true,
+     "row": "hulu",
+     "target": "LBUAQX1exg.Hulu",
+     "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+     "data": [
+      [
+       "PAYLOAD",
+       "{\"values\":\"{ \\\"contentId\\\":\\\"97988816-8b76-4380-9ef9-43640ddb9686\\\", \\\"autoplay\\\":\\\"true\\\",\\\"source\\\":\\\"search\\\"}\"}"
+      ]
+     ],
+     "reports": "launched"
+    }
+   ],
+   [
+    27.7,
+    {
+     "signed": true,
+     "row": "netflix",
+     "target": "org.tizen.netflix-app",
+     "operation": "http://tizen.org/appcontrol/operation/default",
+     "data": [
+      [
+       "action_play_url",
+       "m=94216190&trackId=15539201&showMovieInfoOnly=false"
+      ],
+      [
+       "NETFLIX_SOURCE_TYPE",
+       "4"
+      ]
+     ],
+     "reports": "launched"
+    }
+   ],
+   [
+    36.2,
+    {
+     "signed": true,
+     "row": "hulu",
+     "target": "LBUAQX1exg.Hulu",
+     "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+     "data": [
+      [
+       "PAYLOAD",
+       "{\"values\":\"{ \\\"contentId\\\":\\\"97988816-8b76-4380-9ef9-43640ddb9686\\\", \\\"autoplay\\\":\\\"true\\\",\\\"source\\\":\\\"search\\\"}\"}"
+      ]
+     ],
+     "reports": "launched"
+    }
+   ],
+   [
+    96.2,
+    {
+     "signed": true,
+     "row": "hulu",
+     "target": "LBUAQX1exg.Hulu",
+     "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+     "data": [
+      [
+       "PAYLOAD",
+       "{\"values\":\"{ \\\"contentId\\\":\\\"97988816-8b76-4380-9ef9-43640ddb9686\\\", \\\"autoplay\\\":\\\"true\\\",\\\"source\\\":\\\"search\\\"}\"}"
+      ]
+     ],
+     "reports": "error"
+    }
+   ],
+   [
+    102.2,
+    {
+     "signed": true,
+     "row": "hulu",
+     "target": "LBUAQX1exg.Hulu",
+     "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+     "data": [
+      [
+       "PAYLOAD",
+       "{\"values\":\"{ \\\"contentId\\\":\\\"97988816-8b76-4380-9ef9-43640ddb9686\\\", \\\"autoplay\\\":\\\"true\\\",\\\"source\\\":\\\"search\\\"}\"}"
+      ]
+     ],
+     "reports": "error"
+    }
+   ]
+  ]
+ },
+ "sweep": {
+  "frames": 5112,
+  "taken": 82,
+  "sha256": "4c5de2cb3f98e508f72c5b787b1bae6191ceb7681468b922297f8cef251ad39a"
+ }
+}

@@ -1,0 +1,88 @@
+{
+  "functions": {
+    "source": ".",
+    "codebase": "rupertlife",
+    "ignore": [
+      "node_modules",
+      ".git",
+      "**/*.test.*",
+      "test",
+      "sandbox",
+      "**/*.private.json",
+      ".env*",
+      "**/*.log",
+      "*.local",
+      "firestore.rules.template",
+      "render-rules.cjs",
+      "hosting",
+      "hosting.local"
+    ],
+    "predeploy": [
+      "npm --prefix \"$RESOURCE_DIR\" run build",
+      "node \"$RESOURCE_DIR/scripts/package-addon.cjs\"",
+      "node \"$RESOURCE_DIR/scripts/package-profile.cjs\""
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules.local",
+    "indexes": "firestore.indexes.json",
+    "predeploy": [
+      "node \"$PROJECT_DIR/render-rules.cjs\""
+    ]
+  },
+  "hosting": {
+    "public": "hosting.local",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "predeploy": [
+      "node scripts/render-hosting.cjs"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/manifest.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/app.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/styles.css",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "doorbell-v1.json",
+  "title": "The doorbell: rings, people seen and their clips (doorbell-v1)",
+  "x-contract": "doorbell-v1",
+  "x-doc": "protocol/doorbell-v1.md",
+  "x-capabilities": ["doorbell-v1"],
+  "x-contexts": {
+    "doorbell": {
+      "description": "A gateway started with --doorbell, a session that advertised doorbell-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "doorbell-v1"],
+        "doorbell": true,
+        "calls": true
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "doorbell": {"base_url": "https://homeassistant.example", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"],
+                     "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef",
+                                  "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}}
+      },
+      "runtime": {"features": ["doorbell"]}
+    },
+    "config": {
+      "description": "The private --doorbell file on its own (its shape; no real value).",
+      "context": {},
+      "gateway": {"file": "doorbell-config"},
+      "runtime": {"features": []}
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "doorbell",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text", "button", "toggle", "slider"], "actions": ["light-state-v1", "doorbell-v1"]},
+        {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "room-lights-v1", "doorbell-v1", "doorbell-call-v1"]}
+      ],
+      "x-invalid-examples": [
+        {"why": "the doorbell before room lights", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "doorbell-v1", "room-lights-v1"]}},
+        {"why": "the call before the doorbell", "frame": {"v": 1, "type": "capabilities", "runtime": "rupert-surface/0.1-dev", "schema_versions": [1], "controls": ["text"], "actions": ["light-state-v1", "doorbell-call-v1", "doorbell-v1"]}}
+      ]
+    },
+    "doorbell": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "doorbell",
+      "type": "object",
+      "required": ["v", "type", "doorbell"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell"},
+        "doorbell": {
+          "type": "object",
+          "required": ["id", "label", "available"],
+          "properties": {
+            "id": {"$ref": "constants.json#/$defs/name_id"},
+            "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "doorbell_label_most"}, "x-length-unit": "utf16", "x-text": "printable"},
+            "available": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "doorbell", "doorbell": {"id": "front_door", "label": "Front door", "available": true}},
+        {"v": 1, "type": "doorbell", "doorbell": {"id": "front_door", "label": "Front door", "available": false}}
+      ]
+    },
+    "doorbell_event": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "doorbell",
+      "type": "object",
+      "required": ["v", "type", "event"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_event"},
+        "event": {
+          "type": "object",
+          "required": ["id", "kind", "at", "clip"],
+          "properties": {
+            "id": {"$ref": "constants.json#/$defs/doorbell_event_id"},
+            "kind": {"enum": {"$const": "doorbell_kinds"}},
+            "at": {"$ref": "constants.json#/$defs/utc_time"},
+            "clip": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "doorbell_event", "event": {"id": "q1w2e3r4t5y6u7i8o9p0a1s2", "kind": "ring", "at": "2026-12-09T18:04:11Z", "clip": false}},
+        {"v": 1, "type": "doorbell_event", "event": {"id": "Zx-_09azAZ09azAZ09azAZ09", "kind": "person", "at": "2026-12-09T18:04:12Z", "clip": true}}
+      ],
+      "x-invalid-examples": [
+        {"why": "a time that is not a date", "frame": {"v": 1, "type": "doorbell_event", "event": {"id": "q1w2e3r4t5y6u7i8o9p0a1s2", "kind": "ring", "at": "2026-13-09T18:04:11Z", "clip": false}}},
+        {"why": "a motion event", "frame": {"v": 1, "type": "doorbell_event", "event": {"id": "q1w2e3r4t5y6u7i8o9p0a1s2", "kind": "motion", "at": "2026-12-09T18:04:11Z", "clip": false}}},
+        {"why": "a time with fractions of a second", "frame": {"v": 1, "type": "doorbell_event", "event": {"id": "q1w2e3r4t5y6u7i8o9p0a1s2", "kind": "ring", "at": "2026-12-09T18:04:11.25Z", "clip": false}}},
+        {"why": "a time with an offset", "frame": {"v": 1, "type": "doorbell_event", "event": {"id": "q1w2e3r4t5y6u7i8o9p0a1s2", "kind": "ring", "at": "2026-12-09T18:04:11+00:00", "clip": false}}}
+      ]
+    },
+    "doorbell_clip": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "doorbell",
+      "type": "object",
+      "required": ["v", "type", "id", "part", "parts", "data"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_clip"},
+        "id": {"$ref": "constants.json#/$defs/doorbell_event_id"},
+        "part": {"type": "integer", "minimum": 0, "maximum": {"$const": "doorbell_clip_parts_most"}},
+        "parts": {"type": "integer", "minimum": 0, "maximum": {"$const": "doorbell_clip_parts_most"}},
+        "data": {"type": "string"}
+      },
+      "additionalProperties": false,
+      "x-rules": ["clip-part"],
+      "if": {"properties": {"parts": {"const": 0}}},
+      "then": {"properties": {"part": {"const": 0}, "data": {"const": ""}}},
+      "else": {"properties": {"data": {"type": "string", "x-base64": {"minBytes": 1, "maxBytes": {"$const": "doorbell_clip_part_bytes"}}}}},
+      "examples": [
+        {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 0, "data": ""},
+        {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 2, "data": "R0lGODlhAQABAAAAACw="},
+        {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 1, "data": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}
+      ],
+      "x-invalid-examples": [
+        {"why": "a part past the last", "frame": {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 2, "parts": 2, "data": "R0lGODlh"}},
+        {"why": "no clip, with data", "frame": {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 0, "data": "R0lGODlh"}},
+        {"why": "a part with nothing in it", "frame": {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 1, "data": ""}},
+        {"why": "data that is not base64", "frame": {"v": 1, "type": "doorbell_clip", "id": "q1w2e3r4t5y6u7i8o9p0a1s2", "part": 0, "parts": 1, "data": "R0lGODlh!!!!"}}
+      ]
+    },
+    "doorbell_clip_get": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "doorbell",
+      "type": "object",
+      "required": ["v", "type", "id"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "doorbell_clip_get"},
+        "id": {"$ref": "constants.json#/$defs/doorbell_event_id"}
+      },
+      "additionalProperties": false,
+      "x-needs": {"context": ["doorbell"], "capabilities": ["doorbell-v1"]},
+      "examples": [
+        {"v": 1, "type": "doorbell_clip_get", "id": "q1w2e3r4t5y6u7i8o9p0a1s2"},
+        {"v": 1, "type": "doorbell_clip_get", "id": "a"},
+        {"v": 1, "type": "doorbell_clip_get", "id": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"}
+      ],
+      "x-invalid-examples": [
+        {"why": "65 characters", "frame": {"v": 1, "type": "doorbell_clip_get", "id": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_a"}},
+        {"why": "a dot", "frame": {"v": 1, "type": "doorbell_clip_get", "id": "abc.def"}}
+      ]
+    },
+    "doorbell_config": {
+      "description": "The private --doorbell file: doorbell_call.take_camera, then doorbell.parse_doorbell.",
+      "x-direction": "document",
+      "x-validated-by": ["gateway"],
+      "x-context": "config",
+      "type": "object",
+      "required": ["base_url", "token", "allow_local_http", "allowed_devices", "doorbell"],
+      "properties": {
+        "base_url": {"type": "string"},
+        "token": {"type": "string", "minLength": 1, "maxLength": 4096, "x-text": "ascii-printable"},
+        "allow_local_http": {"type": "boolean"},
+        "allowed_devices": {"type": "array", "minItems": 1, "maxItems": {"$const": "doorbell_devices_most"}, "items": {"$ref": "constants.json#/$defs/device_id"}, "uniqueItems": true},
+        "doorbell": {
+          "type": "object",
+          "required": ["id", "label", "device_id", "events"],
+          "properties": {
+            "id": {"$ref": "constants.json#/$defs/name_id"},
+            "label": {"type": "string", "minLength": 1, "maxLength": {"$const": "doorbell_label_most"}, "x-length-unit": "utf16", "x-text": "printable"},
+            "device_id": {"$ref": "constants.json#/$defs/ha_device_id"},
+            "events": {
+              "type": "object",
+              "required": ["chime", "motion"],
+              "properties": {"chime": {"$ref": "constants.json#/$defs/event_entity"}, "motion": {"$ref": "constants.json#/$defs/event_entity"}},
+              "additionalProperties": false,
+              "x-rules": ["distinct-values"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "camera": {"$ref": "constants.json#/$defs/camera_entity"}
+      },
+      "additionalProperties": false,
+      "x-rules": ["ha-base-url"],
+      "examples": [
+        {"base_url": "https://homeassistant.example", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"],
+         "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}},
+        {"base_url": "http://homeassistant.local:8123/", "token": "placeholder-not-a-token", "allow_local_http": true, "allowed_devices": ["tablet-one", "tablet-two"],
+         "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}},
+         "camera": "camera.example_door"}
+      ],
+      "x-invalid-examples": [
+        {"why": "http without allow_local_http", "frame": {"base_url": "http://homeassistant.local:8123", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"], "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}}},
+        {"why": "a path in base_url", "frame": {"base_url": "https://homeassistant.example/api", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"], "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}}},
+        {"why": "one event entity for both", "frame": {"base_url": "https://homeassistant.example", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"], "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example", "motion": "event.example"}}}},
+        {"why": "a port that is not a number", "frame": {"base_url": "https://homeassistant.example:http", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"], "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}}},
+        {"why": "a camera that is not a camera entity", "frame": {"base_url": "https://homeassistant.example", "token": "placeholder-not-a-token", "allow_local_http": false, "allowed_devices": ["tablet-one"], "doorbell": {"id": "front_door", "label": "Front door", "device_id": "0123456789abcdef0123456789abcdef", "events": {"chime": "event.example_chime", "motion": "event.example_motion"}}, "camera": "event.example_door"}}
+      ]
+    }
+  }
+}

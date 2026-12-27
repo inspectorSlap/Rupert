@@ -1,0 +1,1790 @@
+{
+ "configuration": "bedroomtext",
+ "script": {
+  "tablet-a": [
+   [
+    0.5,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroomtext",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 40,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    1.0,
+    {
+     "v": 1,
+     "type": "tv",
+     "tvs": [
+      {
+       "id": "room_tv",
+       "available": true,
+       "power": true,
+       "muted": false,
+       "keys": [
+        "power_on",
+        "power_off",
+        "volume_up",
+        "volume_down",
+        "mute_on",
+        "mute_off",
+        "mute_toggle",
+        "up",
+        "down",
+        "left",
+        "right",
+        "ok",
+        "back",
+        "home",
+        "play",
+        "pause"
+       ]
+      }
+     ]
+    }
+   ],
+   [
+    1.5,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "ack",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "outcome": "received",
+     "execution": "pending"
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "light_set_result",
+     "event_id": "00000000-0000-4000-8000-000000000001",
+     "execution": "state-confirmed",
+     "attempts": 1
+    }
+   ],
+   [
+    2.2,
+    {
+     "v": 1,
+     "type": "light_groups",
+     "groups": [
+      {
+       "id": "bedroomtext",
+       "available": true,
+       "dimmable": true,
+       "any_on": true,
+       "level": 70,
+       "mixed": false,
+       "tone": "warm",
+       "tones": [
+        "candle",
+        "warm",
+        "neutral",
+        "daylight",
+        "red",
+        "green",
+        "blue",
+        "purple"
+       ],
+       "switchable": true,
+       "all_on": true
+      }
+     ],
+     "scenes": [
+      {
+       "id": "morning",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "evening",
+       "available": true,
+       "active": true
+      },
+      {
+       "id": "night",
+       "available": true,
+       "active": false
+      },
+      {
+       "id": "all_off",
+       "available": true,
+       "active": false
+      }
+     ]
+    }
+   ],
+   [
+    3.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    6.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    8.2,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000002",
+     "outcome": "sent"
+    }
+   ],
+   [
+    9.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    9.2,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "closed",
+     "field": null
+    }
+   ],
+   [
+    9.2,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "connecting",
+     "field": null
+    }
+   ],
+   [
+    9.2,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": null
+    }
+   ],
+   [
+    10.2,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000003",
+     "outcome": "sent"
+    }
+   ],
+   [
+    10.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000004",
+     "outcome": "sent"
+    }
+   ],
+   [
+    11.1,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": true
+    }
+   ],
+   [
+    11.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000005",
+     "outcome": "sent"
+    }
+   ],
+   [
+    12.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    12.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000006",
+     "outcome": "sent"
+    }
+   ],
+   [
+    13.1,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": false
+    }
+   ],
+   [
+    13.6,
+    {
+     "v": 1,
+     "type": "tv_result",
+     "action_id": "10000000-0000-4000-8000-000000000007",
+     "outcome": "sent"
+    }
+   ],
+   [
+    14.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000008",
+     "outcome": "sent"
+    }
+   ],
+   [
+    14.85,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000009",
+     "outcome": "sent"
+    }
+   ],
+   [
+    15.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    16.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    16.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000010",
+     "outcome": "sent"
+    }
+   ],
+   [
+    16.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000013",
+     "outcome": "refused"
+    }
+   ],
+   [
+    16.85,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000011",
+     "outcome": "sent"
+    }
+   ],
+   [
+    17.1,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000012",
+     "outcome": "sent"
+    }
+   ],
+   [
+    18.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    18.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    19.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "closed",
+     "field": null
+    }
+   ],
+   [
+    20.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000014",
+     "outcome": "refused"
+    }
+   ],
+   [
+    21.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    21.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "closed",
+     "field": null
+    }
+   ],
+   [
+    21.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "connecting",
+     "field": null
+    }
+   ],
+   [
+    21.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": null
+    }
+   ],
+   [
+    22.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": null
+    }
+   ],
+   [
+    24.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    27.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    30.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    32.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    33.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    36.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    39.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    42.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    42.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    45.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    48.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    51.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    52.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    54.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    57.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    60.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    62.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    63.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    66.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    69.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    72.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    72.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    75.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    78.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    81.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    82.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    84.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    87.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    90.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    92.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    93.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    96.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    99.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    102.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    102.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    105.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    108.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    111.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    112.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    114.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    117.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    120.0,
+    {
+     "v": 1,
+     "type": "snapshot",
+     "interface": {
+      "version": 1,
+      "title": "RupertLife · status",
+      "controls": [
+       {
+        "id": "offline",
+        "type": "text",
+        "label": "RupertLife unavailable · no successful fetch yet"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    120.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    122.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    123.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    126.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    129.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    132.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    132.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    135.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    138.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    141.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    142.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "closed",
+     "field": null
+    }
+   ],
+   [
+    142.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    144.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    147.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    150.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    152.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    153.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    153.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "connecting",
+     "field": null
+    }
+   ],
+   [
+    153.6,
+    {
+     "v": 1,
+     "type": "tv_text_state",
+     "tv": "room_tv",
+     "link": "open",
+     "field": null
+    }
+   ],
+   [
+    153.6,
+    {
+     "v": 1,
+     "type": "tv_text_result",
+     "action_id": "10000000-0000-4000-8000-000000000015",
+     "outcome": "sent"
+    }
+   ],
+   [
+    155.6,
+    {
+     "v": 1,
+     "type": "pong"
+    }
+   ],
+   [
+    156.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ],
+   [
+    159.0,
+    {
+     "v": 1,
+     "type": "lighting",
+     "lights": [
+      {
+       "id": "left",
+       "label": "Left",
+       "available": true,
+       "on": true
+      },
+      {
+       "id": "right",
+       "label": "Right",
+       "available": true,
+       "on": true
+      }
+     ]
+    }
+   ]
+  ],
+  "tv-keyboard-channel": [
+   [
+    10.2,
+    "custom.remote.textReceived"
+   ],
+   [
+    10.2,
+    "SendInputString str"
+   ],
+   [
+    10.6,
+    "SendInputString lanterns"
+   ],
+   [
+    11.6,
+    "custom.remote.textReceived"
+   ],
+   [
+    11.6,
+    "SendInputString lanterns adrift"
+   ],
+   [
+    12.6,
+    "SendInputEnd"
+   ],
+   [
+    14.6,
+    "custom.remote.textReceived"
+   ],
+   [
+    14.6,
+    "SendInputString Amélie 🎬 2001"
+   ],
+   [
+    14.85,
+    "SendInputString Amélie 🎬 2001 x"
+   ],
+   [
+    16.6,
+    "SendInputString a"
+   ],
+   [
+    16.85,
+    "SendInputString ab"
+   ],
+   [
+    17.1,
+    "SendInputString abc"
+   ],
+   [
+    153.6,
+    "custom.remote.textReceived"
+   ],
+   [
+    153.6,
+    "SendInputString again"
+   ]
+  ]
+ },
+ "sweep": {
+  "frames": 5112,
+  "taken": 72,
+  "sha256": "3c6919c08c355ea87c801b66bff8df13654c0a55ce1befc6eef498f6d2280a2a"
+ }
+}

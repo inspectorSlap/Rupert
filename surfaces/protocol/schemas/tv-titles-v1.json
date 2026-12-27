@@ -1,0 +1,2523 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "tv-titles-v1.json",
+ "title": "Finding a title and opening it on the room's TV, its recents and what was opened from here (tv-titles-v1)",
+ "x-contract": "tv-titles-v1",
+ "x-doc": "protocol/tv-titles-v1.md",
+ "x-capabilities": [
+  "tv-titles-v1"
+ ],
+ "description": "Designed and wired into the gateway 2026-12-10: a gateway whose room has titles (room.json titles, the private tvtitles.json; or --tv-titles) takes tv-titles-v1, any other refuses it. The frames the gateway sends have no validator on the tablet yet (the runtime side is not built): their x-validated-by is empty.",
+ "x-contexts": {
+  "titles": {
+   "description": "One TV with keys, two apps and the titles feature, a session that advertised tv-key-v1, tv-app-v1 and tv-titles-v1.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1",
+     "tv-key-v1",
+     "tv-app-v1",
+     "tv-titles-v1"
+    ],
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_hulu"
+     ],
+     "apps": [
+      "app_netflix",
+      "app_hulu"
+     ],
+     "titles": true
+    }
+   },
+   "gateway": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_hulu"
+     ],
+     "extra": [
+      "app_netflix",
+      "app_hulu"
+     ],
+     "titles": true
+    }
+   },
+   "runtime": {
+    "features": [
+     "tv",
+     "tv-titles"
+    ]
+   }
+  },
+  "no-titles": {
+   "description": "The same TV in a room without titles (no tvtitles.json): tv-titles-v1 is refused.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1",
+     "tv-key-v1",
+     "tv-app-v1"
+    ],
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_hulu"
+     ],
+     "apps": [
+      "app_netflix",
+      "app_hulu"
+     ]
+    }
+   },
+   "gateway": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "tv": {
+     "id": "room_tv",
+     "keys": [
+      "power_on",
+      "power_off",
+      "volume_up",
+      "volume_down",
+      "up",
+      "down",
+      "left",
+      "right",
+      "ok",
+      "back",
+      "home",
+      "app_netflix",
+      "app_hulu"
+     ],
+     "extra": [
+      "app_netflix",
+      "app_hulu"
+     ]
+    }
+   },
+   "runtime": {
+    "features": [
+     "tv"
+    ]
+   }
+  },
+  "table": {
+   "description": "The launch table file, read on its own.",
+   "context": {},
+   "gateway": {
+    "file": "tv-launch-table"
+   },
+   "runtime": {
+    "features": []
+   }
+  }
+ },
+ "$defs": {
+  "capabilities": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "$ref": "transport-v1.json#/$defs/capabilities",
+   "examples": [
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1",
+      "tv-key-v1",
+      "tv-app-v1",
+      "tv-titles-v1"
+     ]
+    },
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1",
+      "light-group-v1",
+      "light-room-v1",
+      "tv-key-v1",
+      "light-attempts-v1",
+      "tv-app-v1",
+      "tv-titles-v1"
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "titles without the TV's apps",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "tv-key-v1",
+       "tv-titles-v1"
+      ]
+     }
+    },
+    {
+     "why": "titles before the TV's apps",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "tv-key-v1",
+       "tv-titles-v1",
+       "tv-app-v1"
+      ]
+     }
+    },
+    {
+     "why": "the keyboard to a gateway with titles and no keyboard path",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "tv-key-v1",
+       "tv-app-v1",
+       "tv-text-v1",
+       "tv-titles-v1"
+      ]
+     }
+    }
+   ]
+  },
+  "capabilities_without_titles": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "no-titles",
+   "$ref": "transport-v1.json#/$defs/capabilities",
+   "examples": [
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1",
+      "tv-key-v1",
+      "tv-app-v1"
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "titles to a gateway whose room has none",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "tv-key-v1",
+       "tv-app-v1",
+       "tv-titles-v1"
+      ]
+     }
+    }
+   ]
+  },
+  "tv_title_search": {
+   "description": "One search of the catalogue, when FIND is tapped: never one per letter. Nothing typed here goes to the TV.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "search_id",
+    "text"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_search"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "search_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "text": {
+     "type": "string",
+     "minLength": {
+      "$const": "tv_title_search_units_least"
+     },
+     "maxLength": {
+      "$const": "tv_title_search_units_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "no-c0"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_search",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "tv": "room_tv",
+     "text": "the kite"
+    },
+    {
+     "v": 1,
+     "type": "tv_title_search",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4",
+     "tv": "room_tv",
+     "text": "Amélie 🎬"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "one character",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_search",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "text": "a"
+     }
+    },
+    {
+     "why": "a newline in the words",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_search",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "text": "two\nlines"
+     }
+    },
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_search",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "other_tv",
+      "text": "the kite"
+     }
+    },
+    {
+     "why": "81 UTF-16 units: 40 emoji and a letter",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_search",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "tv": "room_tv",
+      "text": "🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬🎬a"
+     }
+    }
+   ]
+  },
+  "tv_title_open": {
+   "description": "Open one offer or one recent on the TV, once. Only a ref the gateway issued: a tablet cannot name an app id, a content id, an operation or a payload.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "action_id",
+    "ref"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_open"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "ref": {
+     "$ref": "constants.json#/$defs/title_ref"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_open",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+     "tv": "room_tv",
+     "ref": "Zk3vQ0b8Jw1sT5aa"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an app id where the ref goes",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "room_tv",
+      "ref": "org.tizen.netflix-app"
+     }
+    },
+    {
+     "why": "a content id beside the ref",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "room_tv",
+      "ref": "Zk3vQ0b8Jw1sT5aa",
+      "id": "90072593"
+     }
+    },
+    {
+     "why": "an app beside the ref",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "room_tv",
+      "ref": "Zk3vQ0b8Jw1sT5aa",
+      "app": "app_netflix"
+     }
+    },
+    {
+     "why": "a payload beside the ref",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "room_tv",
+      "ref": "Zk3vQ0b8Jw1sT5aa",
+      "payload": "{\"values\":\"x\"}"
+     }
+    },
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "other_tv",
+      "ref": "Zk3vQ0b8Jw1sT5aa"
+     }
+    },
+    {
+     "why": "a ref of 25 characters",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_open",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "tv": "room_tv",
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaa"
+     }
+    }
+   ]
+  },
+  "tv_title_remove": {
+   "description": "Take one title out of this TV's recents.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "ref"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_remove"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "ref": {
+     "$ref": "constants.json#/$defs/title_ref"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_remove",
+     "tv": "room_tv",
+     "ref": "b7Qm2LxN9dPe4RtY"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_remove",
+      "tv": "other_tv",
+      "ref": "b7Qm2LxN9dPe4RtY"
+     }
+    },
+    {
+     "why": "an app key where the ref goes",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_remove",
+      "tv": "room_tv",
+      "ref": "app_netflix"
+     }
+    }
+   ]
+  },
+  "tv_title_keep": {
+   "description": "Keep one recent (it no longer falls off the end) or let it go again.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "ref",
+    "keep"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_keep"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "ref": {
+     "$ref": "constants.json#/$defs/title_ref"
+    },
+    "keep": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_keep",
+     "tv": "room_tv",
+     "ref": "b7Qm2LxN9dPe4RtY",
+     "keep": true
+    },
+    {
+     "v": 1,
+     "type": "tv_title_keep",
+     "tv": "room_tv",
+     "ref": "b7Qm2LxN9dPe4RtY",
+     "keep": false
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "keep as a word",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_keep",
+      "tv": "room_tv",
+      "ref": "b7Qm2LxN9dPe4RtY",
+      "keep": "yes"
+     }
+    }
+   ]
+  },
+  "tv_title_resume": {
+   "description": "The person at this TV says it works: lift the hold an uncertain open left, so titles open again. Sent only from the held notice's button; without a hold it changes nothing.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_resume"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_resume",
+     "tv": "room_tv"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "another TV",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_resume",
+      "tv": "other_tv"
+     }
+    },
+    {
+     "why": "a ref, which this message does not carry",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_resume",
+      "tv": "room_tv",
+      "ref": "b7Qm2LxN9dPe4RtY"
+     }
+    }
+   ]
+  },
+  "tv_title_thumb_get": {
+   "description": "Ask for one thumbnail by the handle a result or a recent carried.",
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "thumb"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_thumb_get"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "thumb": {
+     "$ref": "constants.json#/$defs/title_ref"
+    }
+   },
+   "additionalProperties": false,
+   "x-needs": {
+    "context": [
+     "tv.titles"
+    ],
+    "capabilities": [
+     "tv-key-v1",
+     "tv-titles-v1"
+    ]
+   },
+   "x-rules": [
+    "tv-titles-request"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_thumb_get",
+     "tv": "room_tv",
+     "thumb": "Tq8sW2eR5tY7uI9o"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an address where the handle goes",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_thumb_get",
+      "tv": "room_tv",
+      "thumb": "https://images.example/p.jpg"
+     }
+    }
+   ]
+  },
+  "tv_titles": {
+   "description": "This TV's titles, shared by its tablets and by no other room: the services searched, what a tablet opened last (or null) and the titles opened from tablets, newest first.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "services",
+    "opened",
+    "recent"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_titles"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "services": {
+     "type": "array",
+     "maxItems": {
+      "$const": "tv_title_services_most"
+     },
+     "items": {
+      "$ref": "constants.json#/$defs/app_key"
+     },
+     "uniqueItems": true
+    },
+    "opened": {
+     "anyOf": [
+      {
+       "type": "object",
+       "required": [
+        "ref",
+        "title",
+        "service",
+        "at",
+        "by"
+       ],
+       "properties": {
+        "ref": {
+         "$ref": "constants.json#/$defs/title_ref"
+        },
+        "title": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": {
+          "$const": "tv_title_units_most"
+         },
+         "x-length-unit": "utf16",
+         "x-text": "no-c0"
+        },
+        "service": {
+         "$ref": "constants.json#/$defs/app_key"
+        },
+        "label": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": {
+          "$const": "tv_title_label_units_most"
+         },
+         "x-length-unit": "utf16",
+         "x-text": "no-c0"
+        },
+        "at": {
+         "$ref": "constants.json#/$defs/utc_second"
+        },
+        "by": {
+         "enum": {
+          "$const": "tv_title_openers"
+         }
+        }
+       },
+       "additionalProperties": false
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "held": {
+     "description": "Present, and true, only while an open that ended uncertain holds every later open: the tablet shows the notice whose button sends tv_title_resume.",
+     "const": true
+    },
+    "recent": {
+     "type": "array",
+     "maxItems": {
+      "$const": "tv_title_recent_most"
+     },
+     "items": {
+      "type": "object",
+      "required": [
+       "ref",
+       "title",
+       "year",
+       "kind",
+       "service",
+       "at",
+       "keep",
+       "thumb"
+      ],
+      "properties": {
+       "ref": {
+        "$ref": "constants.json#/$defs/title_ref"
+       },
+       "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": {
+         "$const": "tv_title_units_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "no-c0"
+       },
+       "year": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": {
+         "$const": "tv_title_year_least"
+        },
+        "maximum": {
+         "$const": "tv_title_year_most"
+        }
+       },
+       "kind": {
+        "enum": {
+         "$const": "tv_title_kinds"
+        }
+       },
+       "service": {
+        "$ref": "constants.json#/$defs/app_key"
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": {
+         "$const": "tv_title_label_units_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "no-c0"
+       },
+       "at": {
+        "$ref": "constants.json#/$defs/utc_second"
+       },
+       "keep": {
+        "type": "boolean"
+       },
+       "thumb": {
+        "anyOf": [
+         {
+          "$ref": "constants.json#/$defs/title_ref"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "x-unique-by": "ref"
+    }
+   },
+   "additionalProperties": false,
+   "x-rules": [
+    "tv-titles-frame"
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu"
+     ],
+     "opened": {
+      "ref": "Zk3vQ0b8Jw1sT5aa",
+      "title": "The Kite",
+      "service": "app_hulu",
+      "at": "2026-12-10T20:41:00Z",
+      "by": "here"
+     },
+     "recent": [
+      {
+       "ref": "Zk3vQ0b8Jw1sT5aa",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "2026-12-10T20:41:00Z",
+       "keep": false,
+       "thumb": "Tq8sW2eR5tY7uI9o"
+      },
+      {
+       "ref": "b7Qm2LxN9dPe4RtY",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "2026-12-09T21:05:00Z",
+       "keep": true,
+       "thumb": null
+      }
+     ]
+    },
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix"
+     ],
+     "opened": null,
+     "recent": []
+    },
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix"
+     ],
+     "opened": null,
+     "held": true,
+     "recent": []
+    },
+    {
+     "v": 1,
+     "type": "tv_titles",
+     "tv": "room_tv",
+     "services": [
+      "app_netflix",
+      "app_hulu",
+      "app_plex"
+     ],
+     "opened": {
+      "ref": "Hn5cV8wK1zUo3GiS",
+      "title": "Night of the Paper Moon",
+      "service": "app_plex",
+      "label": "Attic server",
+      "at": "2026-12-10T21:15:00Z",
+      "by": "other"
+     },
+     "recent": [
+      {
+       "ref": "Zk3vQ0b8Jw1sT5aa",
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "service": "app_hulu",
+       "at": "2026-12-10T20:41:00Z",
+       "keep": false,
+       "thumb": "Tq8sW2eR5tY7uI9o"
+      },
+      {
+       "ref": "b7Qm2LxN9dPe4RtY",
+       "title": "Lanterns Adrift",
+       "year": 2016,
+       "kind": "series",
+       "service": "app_netflix",
+       "at": "2026-12-09T21:05:00Z",
+       "keep": true,
+       "thumb": null
+      }
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "held is only ever present as true",
+     "frame": {
+      "v": 1,
+      "type": "tv_titles",
+      "tv": "room_tv",
+      "services": [
+       "app_netflix"
+      ],
+      "opened": null,
+      "held": false,
+      "recent": []
+     }
+    },
+    {
+     "why": "a recent on a service that is not searched",
+     "frame": {
+      "v": 1,
+      "type": "tv_titles",
+      "tv": "room_tv",
+      "services": [
+       "app_netflix"
+      ],
+      "opened": null,
+      "recent": [
+       {
+        "ref": "Zk3vQ0b8Jw1sT5aa",
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "service": "app_hulu",
+        "at": "2026-12-10T20:41:00Z",
+        "keep": false,
+        "thumb": "Tq8sW2eR5tY7uI9o"
+       },
+       {
+        "ref": "b7Qm2LxN9dPe4RtY",
+        "title": "Lanterns Adrift",
+        "year": 2016,
+        "kind": "series",
+        "service": "app_netflix",
+        "at": "2026-12-09T21:05:00Z",
+        "keep": true,
+        "thumb": null
+       }
+      ]
+     }
+    },
+    {
+     "why": "a title twice",
+     "frame": {
+      "v": 1,
+      "type": "tv_titles",
+      "tv": "room_tv",
+      "services": [
+       "app_netflix",
+       "app_hulu"
+      ],
+      "opened": {
+       "ref": "Zk3vQ0b8Jw1sT5aa",
+       "title": "The Kite",
+       "service": "app_hulu",
+       "at": "2026-12-10T20:41:00Z",
+       "by": "here"
+      },
+      "recent": [
+       {
+        "ref": "Zk3vQ0b8Jw1sT5aa",
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "service": "app_hulu",
+        "at": "2026-12-10T20:41:00Z",
+        "keep": false,
+        "thumb": "Tq8sW2eR5tY7uI9o"
+       },
+       {
+        "ref": "Zk3vQ0b8Jw1sT5aa",
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "service": "app_hulu",
+        "at": "2026-12-10T20:41:00Z",
+        "keep": false,
+        "thumb": "Tq8sW2eR5tY7uI9o"
+       }
+      ]
+     }
+    },
+    {
+     "why": "a playback state",
+     "frame": {
+      "v": 1,
+      "type": "tv_titles",
+      "tv": "room_tv",
+      "services": [
+       "app_netflix",
+       "app_hulu"
+      ],
+      "opened": {
+       "ref": "Zk3vQ0b8Jw1sT5aa",
+       "title": "The Kite",
+       "service": "app_hulu",
+       "at": "2026-12-10T20:41:00Z",
+       "by": "here",
+       "state": "playing"
+      },
+      "recent": [
+       {
+        "ref": "Zk3vQ0b8Jw1sT5aa",
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "service": "app_hulu",
+        "at": "2026-12-10T20:41:00Z",
+        "keep": false,
+        "thumb": "Tq8sW2eR5tY7uI9o"
+       },
+       {
+        "ref": "b7Qm2LxN9dPe4RtY",
+        "title": "Lanterns Adrift",
+        "year": 2016,
+        "kind": "series",
+        "service": "app_netflix",
+        "at": "2026-12-09T21:05:00Z",
+        "keep": true,
+        "thumb": null
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "tv_title_results": {
+   "description": "The one answer to one search, to the session that asked: at most thirty titles, those on the household's services first, each with the household's services that have it. No offer: not on your services.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "search_id",
+    "state",
+    "titles"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_results"
+    },
+    "search_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "state": {
+     "enum": {
+      "$const": "tv_title_search_states"
+     }
+    },
+    "titles": {
+     "type": "array",
+     "maxItems": {
+      "$const": "tv_title_results_most"
+     },
+     "items": {
+      "type": "object",
+      "required": [
+       "title",
+       "year",
+       "kind",
+       "description",
+       "thumb",
+       "offers"
+      ],
+      "properties": {
+       "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": {
+         "$const": "tv_title_units_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "no-c0"
+       },
+       "year": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": {
+         "$const": "tv_title_year_least"
+        },
+        "maximum": {
+         "$const": "tv_title_year_most"
+        }
+       },
+       "kind": {
+        "enum": {
+         "$const": "tv_title_kinds"
+        }
+       },
+       "description": {
+        "type": "string",
+        "maxLength": {
+         "$const": "tv_title_description_units_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "no-c0"
+       },
+       "thumb": {
+        "anyOf": [
+         {
+          "$ref": "constants.json#/$defs/title_ref"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "offers": {
+        "type": "array",
+        "maxItems": {
+         "$const": "tv_title_offers_most"
+        },
+        "items": {
+         "type": "object",
+         "required": [
+          "ref",
+          "service",
+          "link"
+         ],
+         "properties": {
+          "ref": {
+           "$ref": "constants.json#/$defs/title_ref"
+          },
+          "service": {
+           "$ref": "constants.json#/$defs/app_key"
+          },
+          "link": {
+           "type": "boolean"
+          },
+          "label": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": {
+            "$const": "tv_title_label_units_most"
+           },
+           "x-length-unit": "utf16",
+           "x-text": "no-c0"
+          },
+          "tags": {
+           "description": "What tells two copies of a title apart, for a title in a library server: its best file's resolution, source and bit rate, or a series' seasons and episodes (\"4K · HDR · BLU-RAY · 58 MBPS\"). Absent where there is nothing to say.",
+           "type": "string",
+           "minLength": 1,
+           "maxLength": {
+            "$const": "tv_title_label_units_most"
+           },
+           "x-length-unit": "utf16",
+           "x-text": "no-c0"
+          }
+         },
+         "additionalProperties": false
+        },
+        "x-unique-by": "ref"
+       }
+      },
+      "additionalProperties": false
+     }
+    }
+   },
+   "additionalProperties": false,
+   "if": {
+    "properties": {
+     "state": {
+      "const": "found"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "titles": {
+      "minItems": 1
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "titles": {
+      "maxItems": 0
+     }
+    }
+   },
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+     "state": "found",
+     "titles": [
+      {
+       "title": "The Kite",
+       "year": 2022,
+       "kind": "series",
+       "description": "A chef returns home to run the family sandwich shop.",
+       "thumb": "Tq8sW2eR5tY7uI9o",
+       "offers": [
+        {
+         "ref": "Zk3vQ0b8Jw1sT5aa",
+         "service": "app_hulu",
+         "link": true
+        }
+       ]
+      },
+      {
+       "title": "The Kite",
+       "year": 1988,
+       "kind": "movie",
+       "description": "",
+       "thumb": null,
+       "offers": []
+      }
+     ]
+    },
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4",
+     "state": "none",
+     "titles": []
+    },
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad5",
+     "state": "unavailable",
+     "titles": []
+    },
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad6",
+     "state": "refused",
+     "titles": []
+    },
+    {
+     "v": 1,
+     "type": "tv_title_results",
+     "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad7",
+     "state": "found",
+     "titles": [
+      {
+       "title": "Night of the Paper Moon",
+       "year": 1968,
+       "kind": "movie",
+       "description": "",
+       "thumb": "Mb4nV6cX8zL0kJ2h",
+       "offers": [
+        {
+         "ref": "b7Qm2LxN9dPe4RtY",
+         "service": "app_plex",
+         "link": true
+        },
+        {
+         "ref": "Hn5cV8wK1zUo3GiS",
+         "service": "app_plex",
+         "link": true,
+         "label": "Attic server"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "found with no title",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_results",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "state": "found",
+      "titles": []
+     }
+    },
+    {
+     "why": "titles on an answer that found none",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_results",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "state": "none",
+      "titles": [
+       {
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "description": "A chef returns home to run the family sandwich shop.",
+        "thumb": "Tq8sW2eR5tY7uI9o",
+        "offers": [
+         {
+          "ref": "Zk3vQ0b8Jw1sT5aa",
+          "service": "app_hulu",
+          "link": true
+         }
+        ]
+       },
+       {
+        "title": "The Kite",
+        "year": 1988,
+        "kind": "movie",
+        "description": "",
+        "thumb": null,
+        "offers": []
+       }
+      ]
+     }
+    },
+    {
+     "why": "an offer that names a content id",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_results",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "state": "found",
+      "titles": [
+       {
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "description": "A chef returns home to run the family sandwich shop.",
+        "thumb": "Tq8sW2eR5tY7uI9o",
+        "offers": [
+         {
+          "ref": "Zk3vQ0b8Jw1sT5aa",
+          "service": "app_hulu",
+          "link": true,
+          "id": "60da223c"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a poster address",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_results",
+      "search_id": "7d444840-9dc0-11d1-b245-5ffdce74fad2",
+      "state": "found",
+      "titles": [
+       {
+        "title": "The Kite",
+        "year": 2022,
+        "kind": "series",
+        "description": "A chef returns home to run the family sandwich shop.",
+        "thumb": "https://images.example/p.jpg",
+        "offers": [
+         {
+          "ref": "Zk3vQ0b8Jw1sT5aa",
+          "service": "app_hulu",
+          "link": true
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "tv_title_result": {
+   "description": "What became of one tv_title_open, exactly once, to the session that sent it.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "action_id",
+    "outcome"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_result"
+    },
+    "action_id": {
+     "$ref": "constants.json#/$defs/uuid"
+    },
+    "outcome": {
+     "enum": {
+      "$const": "tv_title_outcomes"
+     }
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "enum": [
+         "opened",
+         "opened-app-only"
+        ]
+       }
+      }
+     },
+     "then": {
+      "not": {
+       "required": [
+        "reason"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "refused"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_title_refusals"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "not-sent"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_title_stops"
+        }
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "outcome": {
+        "const": "unknown"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "reason"
+      ],
+      "properties": {
+       "reason": {
+        "enum": {
+         "$const": "tv_title_unknowns"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+     "outcome": "opened"
+    },
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad4",
+     "outcome": "opened-app-only"
+    },
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad5",
+     "outcome": "refused",
+     "reason": "busy"
+    },
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad6",
+     "outcome": "not-sent",
+     "reason": "gone"
+    },
+    {
+     "v": 1,
+     "type": "tv_title_result",
+     "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad7",
+     "outcome": "unknown",
+     "reason": "no-report"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "refused without saying why",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "outcome": "refused"
+     }
+    },
+    {
+     "why": "a reason on opened",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "outcome": "opened",
+      "reason": "busy"
+     }
+    },
+    {
+     "why": "another outcome's reason",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "outcome": "not-sent",
+      "reason": "busy"
+     }
+    },
+    {
+     "why": "a playback outcome",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_result",
+      "action_id": "7d444840-9dc0-11d1-b245-5ffdce74fad3",
+      "outcome": "playing"
+     }
+    }
+   ]
+  },
+  "tv_title_thumb": {
+   "description": "One thumbnail, in its own frame: a small JPEG the gateway fetched, checked and rewrote without metadata, as base64. Empty data: there is none. Never an address.",
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [],
+   "x-context": "titles",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "tv",
+    "thumb",
+    "data"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "tv_title_thumb"
+    },
+    "tv": {
+     "$ref": "constants.json#/$defs/control_id"
+    },
+    "thumb": {
+     "$ref": "constants.json#/$defs/title_ref"
+    },
+    "data": {
+     "type": "string",
+     "anyOf": [
+      {
+       "const": ""
+      },
+      {
+       "x-base64": {
+        "minBytes": 4,
+        "maxBytes": {
+         "$const": "tv_title_thumb_bytes_most"
+        },
+        "prefixHex": "ffd8ff"
+       }
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "tv_title_thumb",
+     "tv": "room_tv",
+     "thumb": "Tq8sW2eR5tY7uI9o",
+     "data": "/9j/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/2Q=="
+    },
+    {
+     "v": 1,
+     "type": "tv_title_thumb",
+     "tv": "room_tv",
+     "thumb": "Mb4nV6cX8zL0kJ2h",
+     "data": ""
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "not a JPEG",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_thumb",
+      "tv": "room_tv",
+      "thumb": "Tq8sW2eR5tY7uI9o",
+      "data": "R0lGODlhAQABAAAAACw="
+     }
+    },
+    {
+     "why": "an address in place of the picture",
+     "frame": {
+      "v": 1,
+      "type": "tv_title_thumb",
+      "tv": "room_tv",
+      "thumb": "Tq8sW2eR5tY7uI9o",
+      "data": "https://images.example/p.jpg"
+     }
+    }
+   ]
+  },
+  "launch_table": {
+   "description": "gateway/tv-titles/launch-table.json: the reviewed forms the helper on a TV may launch, one row per form proven attended. The gateway and the helper use rows of this table and nothing else (gateway/tv_launch.py).",
+   "x-direction": "document",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "table",
+   "type": "object",
+   "required": [
+    "version",
+    "reviewed",
+    "helper",
+    "families",
+    "rows"
+   ],
+   "properties": {
+    "version": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "reviewed": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "helper": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9]{1,24}\\.[A-Za-z0-9_-]{1,40}$",
+     "description": "The helper's own Tizen app id, opened by the TV's app launch."
+    },
+    "families": {
+     "type": "object",
+     "minProperties": 1,
+     "maxProperties": 8,
+     "propertyNames": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+     },
+     "additionalProperties": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "x-text": "no-c0"
+     }
+    },
+    "rows": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": {
+      "$const": "tv_launch_rows_most"
+     },
+     "items": {
+      "type": "object",
+      "required": [
+       "row",
+       "app",
+       "target",
+       "operation",
+       "data",
+       "id",
+       "stop_first",
+       "then",
+       "from",
+       "proven",
+       "enabled_for"
+      ],
+      "properties": {
+       "row": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+        "description": "The row's key: what a job names. Never an app id."
+       },
+       "app": {
+        "enum": {
+         "$const": "tv_app_keys"
+        },
+        "description": "The service's app key (tv-keys-v1): what a tablet is shown."
+       },
+       "target": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9]{1,24}(?:\\.[A-Za-z0-9_-]{1,40}){1,3}$",
+        "description": "The Tizen app id the helper launches."
+       },
+       "operation": {
+        "enum": {
+         "$const": "tv_launch_operations"
+        }
+       },
+       "data": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": {
+         "$const": "tv_launch_data_most"
+        },
+        "x-unique-by": "key",
+        "items": {
+         "type": "object",
+         "required": [
+          "key",
+          "value"
+         ],
+         "properties": {
+          "key": {
+           "type": "string",
+           "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+          },
+          "value": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": {
+            "$const": "tv_launch_value_most"
+           },
+           "x-text": "no-c0"
+          }
+         },
+         "additionalProperties": false
+        }
+       },
+       "id": {
+        "type": "object",
+        "required": [
+         "pattern",
+         "source"
+        ],
+        "properties": {
+         "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "x-text": "ascii-printable"
+         },
+         "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "x-text": "no-c0"
+         }
+        },
+        "additionalProperties": false
+       },
+       "stop_first": {
+        "anyOf": [
+         {
+          "type": "null"
+         },
+         {
+          "type": "object",
+          "required": [
+           "how",
+           "name",
+           "settle_ms"
+          ],
+          "properties": {
+           "how": {
+            "enum": {
+             "$const": "tv_launch_stops"
+            }
+           },
+           "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 ]{0,39}$"
+           },
+           "settle_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": {
+             "$const": "tv_launch_settle_ms_most"
+            }
+           }
+          },
+          "additionalProperties": false
+         }
+        ]
+       },
+       "then": {
+        "enum": {
+         "$const": "tv_launch_thens"
+        }
+       },
+       "from": {
+        "enum": {
+         "$const": "tv_launch_states"
+        }
+       },
+       "proven": {
+        "type": "object",
+        "required": [
+         "date",
+         "record",
+         "observed"
+        ],
+        "properties": {
+         "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+         },
+         "record": {
+          "type": "string",
+          "pattern": "^docs/[A-Za-z0-9._/-]{1,120}\\.md$"
+         },
+         "observed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "x-text": "no-c0"
+         }
+        },
+        "additionalProperties": false
+       },
+       "enabled_for": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]{0,39}$"
+        },
+        "uniqueItems": true
+       },
+       "notes": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600,
+        "x-text": "no-c0"
+       }
+      },
+      "additionalProperties": false
+     },
+     "x-unique-by": "row"
+    }
+   },
+   "additionalProperties": false,
+   "x-rules": [
+    "tv-launch-table"
+   ],
+   "examples": [
+    {
+     "version": 1,
+     "reviewed": "2026-12-10",
+     "helper": "RupLink001.deeplinkhelper",
+     "families": {
+      "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+     },
+     "rows": [
+      {
+       "row": "youtube",
+       "app": "app_youtube",
+       "target": "9Ur5IzDKqV.TizenYouTube",
+       "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+       "data": [
+        {
+         "key": "PAYLOAD",
+         "value": "{\"values\":\"#?v=%ID%\"}"
+        }
+       ],
+       "id": {
+        "pattern": "[A-Za-z0-9_-]{11}",
+        "source": "The video id."
+       },
+       "stop_first": null,
+       "then": "plays",
+       "from": "not-running",
+       "proven": {
+        "date": "2026-12-10",
+        "record": "docs/tv-titles-proven.md",
+        "observed": "The video played."
+       },
+       "enabled_for": [
+        "samsung-tizen-2024"
+       ]
+      }
+     ]
+    }
+   ],
+   "x-example-files": [
+    "gateway/tv-titles/launch-table.json"
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an operation that is not one of the two proven",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://tizen.org/appcontrol/operation/view",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a slot for a group the pattern does not have",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "%1%"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "no slot for the id",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "fixed"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a percent sign that is not a slot",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "%ID% 100%"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "an id pattern that is not a pattern",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[a-z",
+         "source": "x"
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a named group",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "(?P<v>[a-z]{11})",
+         "source": "x"
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "enabled for a family the table does not name",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2022"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a row without the record of its attended test",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": null,
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "a stop by a means that was never used",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "app_youtube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": {
+         "how": "rest-delete",
+         "name": "YouTube",
+         "settle_ms": 0
+        },
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "why": "an app id where the app key goes",
+     "frame": {
+      "version": 1,
+      "reviewed": "2026-12-10",
+      "helper": "RupLink001.deeplinkhelper",
+      "families": {
+       "samsung-tizen-2024": "2024 Samsung Tizen TVs."
+      },
+      "rows": [
+       {
+        "row": "youtube",
+        "app": "9Ur5IzDKqV.TizenYouTube",
+        "target": "9Ur5IzDKqV.TizenYouTube",
+        "operation": "http://samsung.com/appcontrol/operation/eden_resume",
+        "data": [
+         {
+          "key": "PAYLOAD",
+          "value": "{\"values\":\"#?v=%ID%\"}"
+         }
+        ],
+        "id": {
+         "pattern": "[A-Za-z0-9_-]{11}",
+         "source": "The video id."
+        },
+        "stop_first": null,
+        "then": "plays",
+        "from": "not-running",
+        "proven": {
+         "date": "2026-12-10",
+         "record": "docs/tv-titles-proven.md",
+         "observed": "The video played."
+        },
+        "enabled_for": [
+         "samsung-tizen-2024"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

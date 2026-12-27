@@ -1,0 +1,13 @@
+{
+  "base_url": "http://127.0.0.1:8123",
+  "allow_local_http": true,
+  "token": "REPLACE-WITH-THE-PRIVATE-HOME-ASSISTANT-TOKEN",
+  "allowed_devices": ["example-tablet"],
+  "tv": {
+    "id": "bedroom_tv",
+    "media_player": "media_player.example_tv",
+    "remote": "remote.example_tv",
+    "keys": ["power_on", "power_off", "volume_up", "volume_down", "mute_toggle",
+             "up", "down", "left", "right", "ok", "back", "home"]
+  }
+}

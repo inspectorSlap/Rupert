@@ -1,0 +1,678 @@
+{
+ "state": {
+  "version": 1,
+  "revision": 41,
+  "at": "2037-12-13T23:10:00Z",
+  "plan": {
+   "day": "2037-12-19",
+   "state": "ready",
+   "headline": "Prepare for the sample picnic before the next shop.",
+   "listed": false,
+   "items": [
+    {
+     "id": "icrackers",
+     "product": "pcrackers",
+     "name": "Sample oat crisps",
+     "section": "check",
+     "in": true,
+     "quantity": 1,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "ippizza",
+     "product": "ppizza",
+     "name": "Garden flatbread",
+     "section": "check",
+     "in": false,
+     "quantity": 1,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "iplantain",
+     "product": "pplantain",
+     "name": "Apples",
+     "section": "fresh",
+     "in": true,
+     "quantity": 3,
+     "unit": "each",
+     "why": null,
+     "keepsDays": 5,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "iberries",
+     "product": "pberries",
+     "name": "Pears",
+     "section": "fresh",
+     "in": true,
+     "quantity": 1,
+     "unit": "each",
+     "why": null,
+     "keepsDays": 4,
+     "swap": "pfrozen",
+     "weeks": null,
+     "new": false,
+     "by": "2037-12-17",
+     "wait": false,
+     "whenWhy": "The last ones were bought on the 9th."
+    },
+    {
+     "id": "ipasta",
+     "product": "ppasta",
+     "name": "Rice noodles",
+     "section": "ahead",
+     "in": true,
+     "quantity": 6,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": 6,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "ibars",
+     "product": "pbars",
+     "name": "Sample fruit bites",
+     "section": "usual",
+     "in": true,
+     "quantity": 1,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "ipopcorn",
+     "product": "ppopcorn",
+     "name": "Corn puffs",
+     "section": "usual",
+     "in": true,
+     "quantity": 2,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "ipotato",
+     "product": "ppotato",
+     "name": "Squash",
+     "section": "adds",
+     "in": true,
+     "quantity": 2.5,
+     "unit": "lb",
+     "why": "A vegetable that keeps until the next shop.",
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": true,
+     "by": null,
+     "wait": false,
+     "whenWhy": null
+    },
+    {
+     "id": "ibars2",
+     "product": "pbars2",
+     "name": "Sample fruit bites with oats",
+     "section": "maybe",
+     "in": false,
+     "quantity": 1,
+     "unit": "each",
+     "why": null,
+     "keepsDays": null,
+     "swap": null,
+     "weeks": null,
+     "new": false,
+     "by": null,
+     "wait": true,
+     "whenWhy": "You have enough for two weeks."
+    }
+   ],
+   "suggest": {
+    "day": "2037-12-17",
+    "why": "You will be out of pears before Saturday."
+   }
+  },
+  "list": [
+   {
+    "id": "lcrackers",
+    "product": "pcrackers",
+    "name": "Sample oat crisps",
+    "quantity": 1,
+    "unit": "each",
+    "addedAt": "2037-12-13T20:01:00Z",
+    "by": null,
+    "wait": false,
+    "whenWhy": null
+   },
+   {
+    "id": "lcandles",
+    "product": null,
+    "name": "Party flags",
+    "quantity": 1,
+    "unit": "each",
+    "addedAt": "2037-12-13T20:05:00Z",
+    "by": "2037-12-18",
+    "wait": false,
+    "whenWhy": "The picnic is on Friday."
+   }
+  ],
+  "products": [
+   {
+    "id": "pcrackers",
+    "name": "Sample oat crisps",
+    "size": "12 oz",
+    "usualCents": 489,
+    "bestCents": 489,
+    "nowCents": 389,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": 489,
+    "saleEnds": "2037-12-26",
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000000.jpg",
+    "weeksBought": 9,
+    "weeks": 14,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "ppizza",
+    "name": "Garden flatbread",
+    "size": "22 oz",
+    "usualCents": 749,
+    "bestCents": 679,
+    "nowCents": 749,
+    "nowAt": "2037-12-09T17:00:00Z",
+    "dated": true,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000001.jpg",
+    "weeksBought": 5,
+    "weeks": 12,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "pplantain",
+    "name": "Apples",
+    "size": "1 each",
+    "usualCents": 79,
+    "bestCents": 79,
+    "nowCents": 79,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000002.jpg",
+    "weeksBought": 6,
+    "weeks": 13,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "pberries",
+    "name": "Pears",
+    "size": "1 pt",
+    "usualCents": 579,
+    "bestCents": 499,
+    "nowCents": 579,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000003.jpg",
+    "weeksBought": 8,
+    "weeks": 14,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "pfrozen",
+    "name": "Frozen pears",
+    "size": "15 oz",
+    "usualCents": 499,
+    "bestCents": 499,
+    "nowCents": 499,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000004.jpg",
+    "weeksBought": 3,
+    "weeks": 14,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "pbars",
+    "name": "Sample fruit bites",
+    "size": "8 oz",
+    "usualCents": 899,
+    "bestCents": 899,
+    "nowCents": 899,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000005.jpg",
+    "weeksBought": 9,
+    "weeks": 11,
+    "lastBought": "2037-12-09",
+    "kin": [
+     "pbars2"
+    ]
+   },
+   {
+    "id": "pbars2",
+    "name": "Sample fruit bites with oats",
+    "size": "8 oz",
+    "usualCents": 899,
+    "bestCents": 899,
+    "nowCents": 899,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000006.jpg",
+    "weeksBought": 4,
+    "weeks": 11,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "ppopcorn",
+    "name": "Corn puffs",
+    "size": "6 oz",
+    "usualCents": 459,
+    "bestCents": 459,
+    "nowCents": 459,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000007.jpg",
+    "weeksBought": 7,
+    "weeks": 14,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "ppasta",
+    "name": "Rice noodles",
+    "size": null,
+    "usualCents": 229,
+    "bestCents": 229,
+    "nowCents": null,
+    "nowAt": null,
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": null,
+    "weeksBought": 13,
+    "weeks": 14,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "ppotato",
+    "name": "Squash",
+    "size": "per lb",
+    "usualCents": 149,
+    "bestCents": 149,
+    "nowCents": 149,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000008.jpg",
+    "weeksBought": 4,
+    "weeks": 12,
+    "lastBought": "2037-12-09",
+    "kin": []
+   },
+   {
+    "id": "pfamily",
+    "name": "Sample oat crisps, family pack",
+    "size": "16 oz",
+    "usualCents": 669,
+    "bestCents": 669,
+    "nowCents": 669,
+    "nowAt": "2037-12-13T22:00:00Z",
+    "dated": false,
+    "regularCents": null,
+    "saleEnds": null,
+    "picture": "https://pictures.greengrocer.test/shelf/9000000000000000009.jpg",
+    "weeksBought": 0,
+    "weeks": 0,
+    "lastBought": null,
+    "kin": []
+   }
+  ],
+  "looks": [
+   {
+    "id": "6b1d1a4e-2f0f-4c1a-9d55-0a1b2c3d4e5f",
+    "text": "oat",
+    "state": "done",
+    "products": [
+     "pcrackers",
+     "pfamily"
+    ]
+   }
+  ],
+  "later": [
+   {
+    "day": "2037-12-26",
+    "due": [
+     "pplantain",
+     "pberries",
+     "ppopcorn"
+    ]
+   },
+   {
+    "day": "2038-01-02",
+    "due": [
+     "pcrackers"
+    ]
+   }
+  ],
+  "orders": 7,
+  "cart": {
+   "readAt": "2037-12-13T22:58:00Z",
+   "state": "read",
+   "rows": [
+    {
+     "id": "cpopcorn",
+     "product": "ppopcorn",
+     "name": "Corn puffs",
+     "size": "6 oz",
+     "quantity": 2,
+     "unit": "each"
+    },
+    {
+     "id": "cberries",
+     "product": "pberries",
+     "name": "Pears",
+     "size": "1 pt",
+     "quantity": 1,
+     "unit": "each"
+    },
+    {
+     "id": "ctaco",
+     "product": null,
+     "name": "Dried herbs",
+     "size": "1 oz",
+     "quantity": 1,
+     "unit": "each"
+    }
+   ],
+   "pending": [
+    {
+     "change": "00000000-0000-4000-8000-000000000101",
+     "do": "set",
+     "row": null,
+     "product": "pfamily",
+     "name": "Sample oat crisps, family pack",
+     "quantity": 1,
+     "unit": "each",
+     "state": "sending",
+     "why": null
+    },
+    {
+     "change": "00000000-0000-4000-8000-000000000102",
+     "do": "set",
+     "row": "cpopcorn",
+     "product": "ppopcorn",
+     "name": "Corn puffs",
+     "quantity": 1,
+     "unit": "each",
+     "state": "waiting",
+     "why": null
+    },
+    {
+     "change": "00000000-0000-4000-8000-000000000103",
+     "do": "set",
+     "row": null,
+     "product": "ppotato",
+     "name": "Squash",
+     "quantity": 2,
+     "unit": "lb",
+     "state": "failed",
+     "why": "Instacart did not find it at this store."
+    },
+    {
+     "change": "00000000-0000-4000-8000-000000000104",
+     "do": "set",
+     "row": "cberries",
+     "product": "pberries",
+     "name": "Pears",
+     "quantity": 2,
+     "unit": "each",
+     "state": "done",
+     "why": null
+    }
+   ]
+  }
+ },
+ "changes": {
+  "version": 1,
+  "changes": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "at": "2037-12-13T23:11:00Z",
+    "do": "set",
+    "item": "icrackers",
+    "in": false,
+    "quantity": 1
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "at": "2037-12-13T23:11:01Z",
+    "do": "swap",
+    "item": "iberries",
+    "product": "pfrozen"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "at": "2037-12-13T23:11:02Z",
+    "do": "to_list",
+    "day": "2037-12-19"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "at": "2037-12-13T23:11:03Z",
+    "do": "want",
+    "product": null,
+    "name": "Batteries",
+    "quantity": 2
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "at": "2037-12-13T23:11:04Z",
+    "do": "line",
+    "line": "lcandles",
+    "quantity": 0
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "at": "2037-12-13T23:11:05Z",
+    "do": "look",
+    "text": "oat"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "at": "2037-12-13T23:11:06Z",
+    "do": "day",
+    "day": "2037-12-17"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "at": "2037-12-13T23:11:07Z",
+    "do": "cart_set",
+    "row": "ctaco",
+    "product": null,
+    "name": "Dried herbs",
+    "quantity": 0,
+    "unit": "each"
+   }
+  ]
+ },
+ "results": {
+  "version": 1,
+  "results": [
+   {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000004",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000005",
+    "state": "refused",
+    "reason": "gone"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000006",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "state": "done"
+   },
+   {
+    "id": "00000000-0000-4000-8000-000000000008",
+    "state": "done"
+   }
+  ]
+ },
+ "orders": {
+  "version": 1,
+  "revision": 7,
+  "orders": [
+   {
+    "id": "o1219",
+    "day": "2037-12-19",
+    "store": "Example Market",
+    "fromCart": true,
+    "items": [
+     {
+      "product": "ppopcorn",
+      "name": "Corn puffs",
+      "quantity": 2,
+      "unit": "each",
+      "paidCents": 918
+     },
+     {
+      "product": null,
+      "name": "Dried herbs",
+      "quantity": 1,
+      "unit": "each",
+      "paidCents": null
+     }
+    ]
+   },
+   {
+    "id": "o1209",
+    "day": "2037-12-09",
+    "store": "Example Market",
+    "fromCart": false,
+    "items": [
+     {
+      "product": "pplantain",
+      "name": "Apples",
+      "quantity": 3,
+      "unit": "each",
+      "paidCents": 237
+     },
+     {
+      "product": "pberries",
+      "name": "Pears",
+      "quantity": 1,
+      "unit": "each",
+      "paidCents": 579
+     },
+     {
+      "product": "ppotato",
+      "name": "Squash",
+      "quantity": 2.4,
+      "unit": "lb",
+      "paidCents": 310
+     },
+     {
+      "product": null,
+      "name": "Gift wrap",
+      "quantity": 1,
+      "unit": "each",
+      "paidCents": 99
+     }
+    ]
+   },
+   {
+    "id": "o1205",
+    "day": "2037-12-05",
+    "store": "Example Market",
+    "fromCart": false,
+    "items": [
+     {
+      "product": "pcrackers",
+      "name": "Sample oat crisps",
+      "quantity": 2,
+      "unit": "each",
+      "paidCents": 978
+     },
+     {
+      "product": null,
+      "name": "Napkins",
+      "quantity": 1,
+      "unit": "each",
+      "paidCents": null
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,14 @@
+Rupert
+Copyright 2026 Brian Kerrigan
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes parts written by others, under their own licences.
+THIRD_PARTY_NOTICES.md lists them:
+
+- Alarm music by Shane Ivers, Of Far Different Nature (one track mixed by
+  MedicineStorm) and Kevin MacLeod, under Creative Commons Attribution 4.0
+- A sunset calculation adapted from SunCalc, Copyright (c) 2014, Vladimir Agafonkin
+- Parts of the wall tablets' system, listed in surfaces/THIRD_PARTY.md. Some are
+  under the GNU GPL and LGPL
+- The Gradle wrapper, Copyright 2015-2021 the original authors

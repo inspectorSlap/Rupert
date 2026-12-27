@@ -1,0 +1,5 @@
+The numbers in stock-calibration.json are copied from Samsung's published kernel
+source for this tablet, which is GPL-2.0; the file names the source file and commit.
+
+The full text is in LICENSES/GPL-2.0.txt at the top of the repository. The other files
+here are Apache 2.0 like the rest of the repository.

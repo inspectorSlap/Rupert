@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Otto Circuit Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1220;--panel:#141c2d;--panel2:#1a2438;--line:#26324b;--text:#eef1f7;--dim:#8794ac;--on:#ffb627;--onSoft:#ffd27a;--off:#3a4762;--good:#3ddc97;--bad:#ff5d73;--accent:#5ec8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Fredoka,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font-family:inherit;touch-action:none}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:linear-gradient(#111a2b,#0c1220)}
+.brand{font-weight:700;font-size:21px;white-space:nowrap}
+.brand span{color:var(--on)}
+.pills{display:flex;gap:6px}
+.pill{display:flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--dim);white-space:nowrap}
+.pill i{width:11px;height:11px;border-radius:50%;background:#26304a;display:inline-block;transition:.2s}
+.levels{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.lvl{flex:0 0 auto;min-width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font-weight:600;font-size:14px;cursor:pointer;padding:0 6px}
+.lvl.lesson{border-style:dashed}
+.lvl.cur{border-color:var(--accent);color:var(--text);box-shadow:0 0 0 2px rgba(94,200,255,.2)}
+.lvl.done{background:#14382b;color:var(--good);border-color:#2a6b52}
+.lvl.locked{opacity:.3;cursor:not-allowed}
+.preview{font-size:11px;color:var(--dim);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 7px;cursor:pointer;white-space:nowrap}
+.preview.on{color:var(--on);border-color:var(--on)}
+main{display:grid;grid-template-columns:1fr 330px;min-height:0}
+.bench{position:relative;min-height:0;background:radial-gradient(circle at 1px 1px,#1c2740 1px,transparent 1.5px) 0 0/28px 28px}
+svg#board{width:100%;height:100%;display:block}
+aside{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:11px;overflow:auto;background:var(--panel)}
+.tag{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);font-weight:600}
+.tag.lesson{color:#b48cff}
+.mission h2{margin:2px 0 6px;font-size:21px;line-height:1.15}
+.mission p{margin:0;color:#c9d1df;line-height:1.4;font-size:15.5px}
+.goal{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.38}
+.goal b{color:var(--on)}
+table.tt{width:100%;border-collapse:separate;border-spacing:0 3px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.tt th{color:var(--dim);font-weight:500;text-align:center;padding:1px 2px;font-size:10.5px;font-family:Fredoka;line-height:1.1}
+.tt td{text-align:center;padding:5px 2px;background:var(--panel2)}
+.tt td:first-child{border-radius:8px 0 0 8px}.tt td:last-child{border-radius:0 8px 8px 0}
+.tt tr.now td{background:#203352;outline:1px solid var(--accent)}
+.tt .one{color:var(--on);font-weight:700}.tt .zero{color:#5d6b86}
+.tt .ok{color:var(--good)}.tt .no{color:var(--bad)}
+.tt td.sep{border-left:2px solid var(--line)}
+.chip{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;border:2px solid transparent}
+.chip.off{border-color:#46526c;background:transparent}
+.chip.q{border:2px dashed #46526c;background:transparent}
+.msg{border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4;display:none}
+.msg.show{display:block}
+.msg.bad{background:rgba(255,93,115,.1);border:1px solid rgba(255,93,115,.4)}
+.msg.good{background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.45)}
+.msg.info{background:rgba(180,140,255,.1);border:1px solid rgba(180,140,255,.4)}
+.hints{display:flex;flex-direction:column;gap:6px}
+.hint{font-size:14px;color:#d9dfeb;background:var(--panel2);border-left:3px solid var(--on);padding:7px 10px;border-radius:6px}
+.quiz{display:none;flex-direction:column;gap:8px;background:rgba(180,140,255,.08);border:1px solid rgba(180,140,255,.4);border-radius:12px;padding:12px}
+.quiz.show{display:flex}
+.quiz .q{font-size:16px;line-height:1.35}
+.quiz .n{font-size:12px;color:#b48cff;letter-spacing:1px;text-transform:uppercase}
+.win{display:none;flex-direction:column;gap:10px}
+.win.show{display:flex}
+.stars{font-size:26px;letter-spacing:4px;color:var(--on)}
+.stars .e{color:#334}
+.rulecard{background:linear-gradient(135deg,#2a1f45,#1a2438);border:1px solid #6e56b0;border-radius:12px;padding:12px;font-size:15.5px;line-height:1.4}
+.rulecard .t{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#b48cff;margin-bottom:4px}
+textarea{width:100%;min-height:64px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px;font:15px Fredoka;resize:vertical;user-select:text;-webkit-user-select:text;touch-action:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.primary{background:var(--on);color:#2a1a00;border-color:var(--on)}
+.btn.go{background:var(--good);color:#04261a;border-color:var(--good)}
+.btn.ghost{background:transparent}
+.btn.opt{flex:1;min-width:70px}
+footer{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#0f1626;min-height:62px}
+.trayLabel{color:var(--dim);font-size:14px}
+.gbtn{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:14px;padding:5px 12px 5px 5px;cursor:grab;font-size:15px;font-weight:600}
+.gbtn svg{width:54px;height:36px}
+.gbtn small{color:var(--dim);font-weight:500;font-family:'JetBrains Mono';font-size:12px}
+.gbtn:disabled{opacity:.3;cursor:not-allowed}
+.spacer{flex:1}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);background:#1f2b44;border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:560px;text-align:center;z-index:5}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* Inside the kiosk (a touchscreen, no mouse): never show the parked OS pointer. */
+html.embedded,html.embedded *{cursor:none!important}
+@media (max-width:1150px){.pills{display:none}}
+@media (max-width:900px){main{grid-template-columns:1fr 270px}.brand{font-size:17px}}
+</style>
+</head>
+<body>
+<script>/* inside the kiosk (and not its local dev build): hide the pointer */
+try{ if(window.parent!==window && !window.parent.document.documentElement.classList.contains('dev')) document.documentElement.classList.add('embedded'); }catch(e){}</script>
+<div class="app">
+  <header>
+    <div class="brand">Otto <span>Circuit Lab</span></div>
+    <div class="pills" id="pills"></div>
+    <div class="levels" id="levels"></div>
+  </header>
+  <main>
+    <div class="bench">
+      <svg id="board" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="bigglow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="24"/></filter>
+        </defs>
+        <g id="layer"></g>
+      </svg>
+    </div>
+    <aside>
+      <div class="mission">
+        <div class="tag" id="lvTag"></div>
+        <h2 id="lvTitle"></h2>
+        <p id="lvStory"></p>
+      </div>
+      <div class="goal" id="lvGoal"></div>
+      <table class="tt" id="tt"></table>
+      <div class="msg" id="msg"></div>
+      <div class="quiz" id="quiz"></div>
+      <div class="hints" id="hints"></div>
+      <div class="win" id="win">
+        <div class="stars" id="stars"></div>
+        <div class="rulecard" id="insight"></div>
+        <!-- Later unlock (after the IF/THEN chapter): "explain why" box + "Ship it to my room" -->
+        <div class="row">
+          <button class="btn primary" id="next">Next →</button>
+        </div>
+      </div>
+      <div class="row" id="laterRow" style="display:none">
+        <button class="btn ghost" id="later">Think about it later</button>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <span class="trayLabel" id="trayLabel">Drag a gate →</span>
+    <div id="tray" class="row"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="hintBtn">Hint</button>
+    <button class="btn ghost" id="clearBtn">Clear</button>
+    <button class="btn primary" id="testBtn">Test my circuit</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   OTTO CIRCUIT LAB — prototype v2
+   Two ceiling lights, each individually on/off + colour.
+   Integration points for the real build are marked  >>> OTTO
+   ============================================================ */
+
+/* ---------- colours: a light's R, G, B inputs add together ---------- */
+const COLORS = ['off','red','green','yellow','blue','purple','cyan','white'];   // index = R + 2G + 4B
+const HEX = {off:'#1b2438', red:'#ff4d4d', green:'#3ddc6a', yellow:'#ffd23f', blue:'#4d8bff', purple:'#c45cff', cyan:'#3fe0e0', white:'#fff1c9'};
+const CH = ['red','green','blue'];
+
+/* >>> OTTO: room bridge. The lab runs inside the kiosk (an iframe on the Learn tab) and holds no
+   credentials: it posts to the kiosk shell, which drives the real bulbs through the setRoomLights
+   callable (kiosk/src/lib/labBridge.ts). L1 = left ceiling light, L2 = right. colour is one of COLORS. */
+function toOtto(msg){ try{ if(window.parent!==window) window.parent.postMessage({source:'otto-lab', ...msg}, location.origin); }catch(e){} }
+const ROOM = {
+  last: '',
+  setLights(state){              // state = {L1:'red', L2:'off'}
+    if (!('L2' in state)) state = {L1: state.L1, L2: state.L1};   // one-light level: both bulbs together
+    const key = JSON.stringify(state); if (key === this.last) return; this.last = key;
+    renderPills(state);
+    toOtto({type:'lights', state});
+  },
+  shipCircuit(level, circuit, explanation){ /* UNUSED until the IF/THEN chapter */ },
+  scheduleThinkLater(level){
+    const v = LEVELS[level];
+    toOtto({type:'later', level, title:v.title, story:v.story});
+  }
+};
+
+const GATES = {
+  AND:{label:'BOTH',   ins:2, fn:a=>a[0]&a[1]},
+  OR: {label:'EITHER', ins:2, fn:a=>a[0]|a[1]},
+  NOT:{label:'FLIP',   ins:1, fn:a=>a[0]?0:1},
+};
+
+/* ---------- curriculum: lesson → puzzle, one idea at a time ---------- */
+// One-light levels drive BOTH real bulbs together and are just "the ceiling lights".
+const ONE  = [['L1','Ceiling lights','on']];
+const TWO  = [['L1','Ceiling light 1','on'],['L2','Ceiling light 2','on']];
+const LEVELS = [
+ {kind:'puzzle', title:"Wake the light", story:"Otto's ceiling lights are dead. Run a wire from the switch to the lights.",
+  inputs:[['A','Switch']], outputs:ONE, gates:{}, rule:v=>({L1:v.A}),
+  goal:"Ceiling lights <b>ON</b> when the switch is <b>ON</b>.",
+  hints:["Press on the dot on the right side of the switch, drag to the dot on the lights, let go. (Or tap one dot, then the other.)"],
+  insight:"A wire carries the signal. Switch on → signal flows → light on. Everything else is built on this."},
+
+ {kind:'puzzle', title:"One switch, two lights", story:"Now you have both ceiling lights. One switch should control both of them at the same time.",
+  inputs:[['A','Switch']], outputs:TWO, gates:{}, rule:v=>({L1:v.A, L2:v.A}),
+  goal:"Both lights <b>ON</b> when the switch is <b>ON</b>.",
+  hints:["Can one dot have more than one wire coming out of it? Try it."],
+  insight:"An output dot can feed as many wires as you like. Engineers call this <b>fan-out</b>. One signal, many listeners."},
+
+ {kind:'lesson', gate:'AND', title:"Meet the BOTH gate",
+  story:"This is a gate. Signals go in on the left and one answer comes out on the right. It's already wired up for you. Your job: figure out what it does.",
+  inputs:[['A','Switch A'],['B','Switch B']], outputs:ONE,
+  goal:"Flip the switches and try <b>every combination</b>. The table fills in as you discover each one.",
+  quiz:[{q:"Switch A ON, Switch B off. What does BOTH send out?", o:['ON','OFF'], a:1},
+        {q:"Out of the 4 combinations, how many turned the lights ON?", o:['1','2','3'], a:0}],
+  insight:"<div class='t'>Rule of thumb</div><b>BOTH</b> (engineers call it <b>AND</b>) only says ON when <b>every</b> input is ON. One OFF and the answer is OFF."},
+
+ {kind:'puzzle', title:"The three-key vault", story:"The vault has THREE keys now. The vault light should only come on when all three keys are turned. Problem: a BOTH gate only has two inputs…",
+  inputs:[['A','Key A'],['B','Key B'],['C','Key C']], outputs:ONE, gates:{AND:2}, rule:v=>({L1:v.A&&v.B&&v.C}),
+  goal:"Ceiling lights <b>ON</b> only when Key A, Key B <b>and</b> Key C are all on.",
+  hints:["You have two BOTH gates. What if one gate's answer went into the other gate?","First gate: \"are A and B both on?\" Second gate: \"is THAT answer on, and is C on?\""],
+  insight:"You <b>chained</b> gates: one gate's output became another gate's input. A computer chip is billions of these chains."},
+
+ {kind:'lesson', gate:'OR', title:"Meet the EITHER gate",
+  story:"A new gate. Same idea: two in, one out. Figure out its rule.",
+  inputs:[['A','Switch A'],['B','Switch B']], outputs:ONE,
+  goal:"Try <b>every combination</b> of the switches.",
+  quiz:[{q:"A off, B ON. What does EITHER send out?", o:['ON','OFF'], a:0},
+        {q:"BOTH switches ON. What does EITHER send out?", o:['ON','OFF'], a:0}],
+  insight:"<div class='t'>Rule of thumb</div><b>EITHER</b> (engineers call it <b>OR</b>) says ON if <b>at least one</b> input is ON, and that includes when both are."},
+
+ {kind:'puzzle', title:"Doorbell + party light", story:"Front door button and back door button. Light 1 is the doorbell light: either button turns it on. Light 2 is the party light: it only comes on when somebody presses BOTH at once.",
+  inputs:[['A','Front door'],['B','Back door']], outputs:TWO, gates:{OR:1,AND:1}, rule:v=>({L1:v.A||v.B, L2:v.A&&v.B}),
+  goal:"Light 1: <b>either</b> button. Light 2: <b>both</b> buttons.",
+  hints:["Each light needs its own gate.","Both gates can listen to the same two buttons. Remember fan-out?"],
+  insight:"Two gates, same inputs, different questions. That's how a real circuit answers lots of questions at once."},
+
+ {kind:'lesson', gate:'NOT', title:"Meet the FLIP gate",
+  story:"This one only has ONE input. Figure out what it does to the signal.",
+  inputs:[['A','Switch']], outputs:ONE,
+  goal:"Flip the switch both ways.",
+  quiz:[{q:"Switch is ON. What does FLIP send out?", o:['ON','OFF'], a:1},
+        {q:"Brain bender: what if you put TWO flip gates in a row?", o:['Same as the switch','Always OFF','Always ON'], a:0}],
+  insight:"<div class='t'>Rule of thumb</div><b>FLIP</b> (engineers call it <b>NOT</b>) turns ON into OFF and OFF into ON. Flip twice and you're back where you started."},
+
+ {kind:'puzzle', title:"Sneaky hallway lights", story:"Light 1 should come on when someone moves, but only at night. Light 2 is a reading light: it should be ON exactly when Light 1 is OFF.",
+  inputs:[['D','Daylight'],['M','Motion']], outputs:TWO, gates:{NOT:2,AND:1}, rule:v=>{const l1=!v.D&&v.M; return {L1:l1, L2:!l1};},
+  goal:"Light 1: <b>NOT</b> daylight <b>AND</b> motion. Light 2: the <b>opposite</b> of Light 1.",
+  hints:["Build Light 1 first. What has to happen to the daylight signal before it goes into BOTH?","For Light 2: you already have a wire carrying Light 1's answer. What gate makes the opposite?"],
+  insight:"You used a gate's answer twice: once for a light, once to feed another gate. Real chips do this constantly."},
+
+ {kind:'lesson', title:"Meet colour", rgb:true,
+  story:"Your ceiling lights can do colours! A colour light has three input dots: <b>R</b>ed, <b>G</b>reen and <b>B</b>lue. Turn on more than one and the colours mix.",
+  inputs:[['R','Red'],['G','Green'],['B','Blue']], outputs:[['L1','Ceiling lights','rgb']],
+  goal:"Try <b>all 8 combinations</b>. Some of the mixes are surprising.",
+  quiz:[{q:"Red + Green makes…", o:['Yellow','Purple','Brown'], a:0},
+        {q:"Red + Blue makes…", o:['Cyan','Purple','Pink'], a:1},
+        {q:"All three at once makes…", o:['Black','Brown','White'], a:2}],
+  insight:"<div class='t'>Rule of thumb</div>Light colours <b>add up</b>, and that's different from paint. Red + green light = yellow. All three = white. Your TV screen works exactly this way."},
+
+ {kind:'puzzle', title:"Door alarm", story:"Light 1 guards the door: RED when the door is open, GREEN when it's closed. Light 2 is a night light that glows PURPLE when it's night.",
+  inputs:[['O','Door open'],['N','Night']], outputs:[['L1','Ceiling light 1','rgb'],['L2','Ceiling light 2','rgb']], gates:{NOT:1},
+  rule:v=>({L1:v.O?'red':'green', L2:v.N?'purple':'off'}),
+  goal:"Light 1: <b style='color:#ff4d4d'>red</b> when open, <b style='color:#3ddc6a'>green</b> when closed. Light 2: <b style='color:#c45cff'>purple</b> at night.",
+  hints:["Purple is a mix. Which two colours make it?","Green should be on when the door is NOT open."],
+  insight:"Colour is information. Real alarm panels, traffic lights and phone notifications all use the same trick."},
+
+ {kind:'puzzle', boss:true, hideTable:true, title:"BOSS: The stairway switch",
+  story:"One switch at the top of the stairs, one at the bottom. Flipping EITHER switch must change the lights, no matter what the other one is doing. No single gate does this. You have to invent it.",
+  inputs:[['A','Top switch'],['B','Bottom switch']], outputs:ONE, gates:{AND:2,OR:1,NOT:2}, rule:v=>({L1:v.A!==v.B}),
+  goal:"Work out the rule yourself first. On paper or in your head, write all 4 combinations and what the light should do.",
+  hints:["Hint 1: The table now shows what the light should do. Study it before you build.","Hint 2: It's a lot like EITHER, except for one row.","Hint 3: \"Either one is on\" AND \"NOT both are on\"."],
+  insight:"You invented <b>XOR</b>, \"exclusive or\". Keep it in mind for the next boss…"},
+
+ {kind:'puzzle', boss:true, title:"BOSS 2: Build an adding machine",
+  story:"Switches are numbers: ON = 1, off = 0. Otto wants to add them. Light 1 shows the ones place and Light 2 shows the twos place. So 1 + 1 = 2 means Light 2 ON and Light 1 off.",
+  inputs:[['A','Number A'],['B','Number B']], outputs:TWO, gates:{AND:3,OR:1,NOT:2}, rule:v=>({L1:v.A!==v.B, L2:v.A&&v.B}),
+  goal:"Light 1 = <b>ones</b> place, Light 2 = <b>twos</b> place. Check the table: does it match the adding you already know?",
+  hints:["Look at the Light 1 column. Have you seen that pattern before? (Boss 1!)","Light 2 only turns on for 1 + 1. Which gate says ON only when everything is ON?"],
+  insight:"This is a real <b>half adder</b>, the circuit inside every computer chip that does math. Light 2 is the <b>carry</b>. In binary, 1 + 1 = <b>10</b>. You just built the start of a calculator out of ceiling lights."},
+
+ {kind:'free', title:"Inventor's bench", story:"No goal, unlimited gates, both colour lights. Build anything and flip the switches to see what it does. (Later, after you learn IF/THEN, you'll be able to send your inventions to your real room.)",
+  inputs:[['A','Switch A'],['B','Switch B'],['C','Switch C']], outputs:[['L1','Ceiling light 1','rgb'],['L2','Ceiling light 2','rgb']], gates:{AND:9,OR:9,NOT:9},
+  goal:"Challenge if you want one: Light 1 turns <b>yellow</b> only when <b>exactly 2</b> of the 3 switches are on.",
+  hints:["Start small: how would you say \"A and B, but NOT C\" with gates?"]}
+];
+
+/* ---------------- state ---------------- */
+let progress = {}, previewAll = false;
+try { progress = JSON.parse(localStorage.getItem('ottoLab2')||'{}'); } catch(e){}
+function saveProgress(){ try{ localStorage.setItem('ottoLab2', JSON.stringify(progress)); }catch(e){} }
+const unlocked = i => previewAll || i===0 || progress[i-1];
+
+let L = 0, state, testing = false, drag = null, uid = 1;
+const lv = () => LEVELS[L];
+function freshState(){
+  const v = lv(), n = v.inputs.length, gap = 100, top = 300 - (n*gap)/2 + 10;
+  const nodes = v.inputs.map(([k,label],i)=>({id:'in_'+k, type:'IN', key:k, label, x:30, y:top+i*gap, locked:true}));
+  const outs = v.outputs.length===1 ? [190] : [20,320];
+  v.outputs.forEach(([id,label,mode],i)=>nodes.push({id, type:'LIGHT', label, mode, x:790, y:outs[i], locked:true}));
+  const wires = [];
+  if (v.kind==='lesson'){
+    if (v.gate){
+      const gy = GATES[v.gate].ins===1 ? top+IH/2-GH/2 : top+50;
+      nodes.push({id:'g0', type:v.gate, x:420, y:gy, locked:true});
+      v.inputs.forEach(([k],i)=>wires.push({from:'in_'+k, to:'g0', port:i}));
+      wires.push({from:'g0', to:'L1', port:0});
+    } else {
+      v.inputs.forEach(([k],i)=>wires.push({from:'in_'+k, to:'L1', port:i}));
+    }
+  }
+  const sw = {}; v.inputs.forEach(([k])=>sw[k]=0);
+  return {nodes, wires, sw, pending:null, results:null, row:-1, hints:0, solved:false, seen:new Set(), quizI:-1};
+}
+
+/* ---------------- geometry ---------------- */
+const GW=120, GH=76, IW=170, IH=66;
+const byId = id => state.nodes.find(n=>n.id===id);
+function nIns(n){ return n.type==='LIGHT' ? (n.mode==='rgb'?3:1) : n.type==='IN' ? 0 : GATES[n.type].ins; }
+function portXY(n, kind, i){
+  if (n.type==='IN')    return [n.x+IW, n.y+IH/2];
+  if (n.type==='LIGHT') return n.mode==='rgb' ? [n.x, n.y+48+i*42] : [n.x, n.y+90];
+  if (kind==='out')     return [n.x+GW, n.y+GH/2];
+  return nIns(n)===1 ? [n.x, n.y+GH/2] : [n.x, n.y + (i===0?22:54)];
+}
+function pt(e){ const p=svgEl.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svgEl.getScreenCTM().inverse()); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------------- logic ---------------- */
+function evalIn(id, port, env, stack){ const w=state.wires.find(w=>w.to===id&&w.port===port); return w?evalNode(w.from,env,stack):0; }
+function evalNode(id, env, stack=new Set()){
+  const n = byId(id); if(!n) return 0;
+  if (n.type==='IN') return env[n.key]?1:0;
+  if (stack.has(id)) return 0;               // loop guard
+  stack.add(id);
+  const ins=[]; for(let i=0;i<nIns(n);i++) ins.push(evalIn(id,i,env,stack));
+  stack.delete(id);
+  return GATES[n.type].fn(ins);
+}
+function lightColor(n, env){
+  if (n.mode==='rgb') return COLORS[evalIn(n.id,0,env) + 2*evalIn(n.id,1,env) + 4*evalIn(n.id,2,env)];
+  return evalIn(n.id,0,env) ? 'white' : 'off';
+}
+const norm = c => c===true||c===1 ? 'white' : c===false||c===0 ? 'off' : c;
+function lightsNow(env){ const o={}; state.nodes.filter(n=>n.type==='LIGHT').forEach(n=>o[n.id]=lightColor(n,env)); return o; }
+
+function compatible(a,b){ return a.kind!==b.kind && a.node!==b.node; }
+function connect(a,b){
+  const out = a.kind==='out'?a:b, inp = a.kind==='out'?b:a;
+  state.wires = state.wires.filter(w=>!(w.to===inp.node && w.port===inp.port));
+  state.wires.push({from:out.node, to:inp.node, port:inp.port});
+  state.results=null; sfx('snap'); hideMsg();
+}
+function removeGate(id){ state.nodes=state.nodes.filter(n=>n.id!==id); state.wires=state.wires.filter(w=>w.from!==id&&w.to!==id); sfx('snip'); }
+function combos(){ const ks=lv().inputs.map(i=>i[0]); const out=[]; for(let m=0;m<(1<<ks.length);m++){ const v={}; ks.forEach((k,i)=>v[k]=(m>>(ks.length-1-i))&1); out.push(v);} return out; }
+const keyOf = v => lv().inputs.map(([k])=>v[k]?1:0).join('');
+function used(type){ return state.nodes.filter(n=>n.type===type).length; }
+
+/* ---------------- render ---------------- */
+const svgEl=document.getElementById('board'), layer=document.getElementById('layer');
+function wirePath(x1,y1,x2,y2){ const dx=Math.max(40,Math.abs(x2-x1)*.5); return `M${x1} ${y1} C${x1+dx} ${y1} ${x2-dx} ${y2} ${x2} ${y2}`; }
+function portSvg(n,kind,i,live,color){
+  const [x,y]=portXY(n,kind,i), locked = lv().kind==='lesson';
+  const connected = kind==='out' ? state.wires.some(w=>w.from===n.id) : state.wires.some(w=>w.to===n.id&&w.port===i);
+  const pend = state.pending && state.pending.node===n.id && state.pending.kind===kind && state.pending.port===i;
+  const c = color || 'var(--on)';
+  return `<g ${locked?'':`data-kind="${kind}" data-node="${n.id}" data-port="${i}" style="cursor:crosshair"`}>
+    <circle cx="${x}" cy="${y}" r="20" fill="transparent"/>
+    ${pend?`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="var(--accent)" stroke-width="3"><animate attributeName="r" values="12;18;12" dur="1s" repeatCount="indefinite"/></circle>`:''}
+    <circle cx="${x}" cy="${y}" r="9" fill="${live?c:connected?'#7f8ca6':'#0c1220'}" stroke="${live?c:connected?'#b9c3d6':'#7f8ca6'}" stroke-width="2.5"/></g>`;
+}
+function gateShape(t){
+  if(t==='AND') return `<path d="M10 4 H60 A34 34 0 0 1 60 72 H10 Z"/>`;
+  if(t==='OR')  return `<path d="M8 4 Q32 38 8 72 Q72 72 98 38 Q72 4 8 4 Z"/>`;
+  return `<path d="M14 8 L14 68 L84 38 Z"/><circle cx="92" cy="38" r="8"/>`;
+}
+function lightSvg(n, env){
+  const col = lightColor(n,env), on = col!=='off', hex = HEX[col], cx = n.x+105, cy = n.y+90, s=[];
+  if (on) s.push(`<circle cx="${cx}" cy="${cy}" r="86" fill="${hex}" opacity=".45" filter="url(#bigglow)"/>`);
+  for (let i=0;i<nIns(n);i++){ const [px,py]=portXY(n,'in',i), v=evalIn(n.id,i,env), c=n.mode==='rgb'?HEX[CH[i]]:'var(--on)';
+    s.push(`<path d="M${px} ${py} L${cx-62} ${cy}" stroke="${v?c:'var(--off)'}" stroke-width="4" fill="none"/>`);
+    if (n.mode==='rgb') s.push(`<text x="${px+14}" y="${py-10}" fill="${HEX[CH[i]]}" font-size="13" font-weight="700">${'RGB'[i]}</text>`); }
+  s.push(`<circle cx="${cx}" cy="${cy}" r="62" fill="#222b40" stroke="#4a5672" stroke-width="3"/>`);
+  s.push(`<circle cx="${cx}" cy="${cy}" r="50" fill="${on?hex:'#151d2e'}" stroke="${on?'#fff':'#323d57'}" stroke-opacity=".6" stroke-width="2"/>`);
+  if (on) s.push(`<circle cx="${cx-14}" cy="${cy-14}" r="18" fill="#fff" opacity=".35"/>`);
+  s.push(`<text x="${cx}" y="${cy+88}" text-anchor="middle" fill="${on?hex:'var(--dim)'}" font-size="15" font-weight="600">${n.label}${n.mode==='rgb'?' · '+col:''}</text>`);
+  return `<g>${s.join('')}</g>`;
+}
+function render(){
+  const env=state.sw, v=lv(); let s='';
+  if (v.kind==='lesson') state.seen.add(keyOf(env));
+  if(drag && drag.kind==='gate'){
+    s+=`<g opacity="${drag.overTrash?1:.6}"><circle cx="500" cy="585" r="${drag.overTrash?44:36}" fill="${drag.overTrash?'rgba(255,93,115,.25)':'rgba(255,255,255,.04)'}" stroke="var(--bad)" stroke-dasharray="6 6" stroke-width="2"/>
+      <text x="500" y="590" text-anchor="middle" fill="var(--bad)" font-size="13" font-weight="600">drop to remove</text></g>`;
+  }
+  state.wires.forEach((w,i)=>{
+    const a=byId(w.from), b=byId(w.to); if(!a||!b) return;
+    const [x1,y1]=portXY(a,'out',0), [x2,y2]=portXY(b,'in',w.port), on=evalNode(w.from,env);
+    const c = (b.type==='LIGHT' && b.mode==='rgb') ? HEX[CH[w.port]] : 'var(--on)';
+    const d=wirePath(x1,y1,x2,y2);
+    s+=`<g ${v.kind==='lesson'?'':`data-wire="${i}" style="cursor:pointer"`}><path d="${d}" stroke="transparent" stroke-width="22" fill="none"/>
+      ${on?`<path d="${d}" stroke="${c}" stroke-width="10" fill="none" opacity=".25" filter="url(#glow)"/>`:''}
+      <path d="${d}" stroke="${on?c:'var(--off)'}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${on?`<path d="${d}" stroke="#fff" stroke-opacity=".8" stroke-width="2" fill="none" stroke-dasharray="4 18"><animate attributeName="stroke-dashoffset" from="22" to="0" dur=".5s" repeatCount="indefinite"/></path>`:''}</g>`;
+  });
+  if(drag && drag.kind==='wire' && drag.moved){
+    const n=byId(drag.from.node), [x,y]=portXY(n,drag.from.kind,drag.from.port);
+    const d = drag.from.kind==='out' ? wirePath(x,y,drag.x,drag.y) : wirePath(drag.x,drag.y,x,y);
+    s+=`<path d="${d}" stroke="var(--accent)" stroke-width="4" fill="none" stroke-dasharray="8 6"/>`;
+  }
+  state.nodes.forEach(n=>{
+    if(n.type==='IN'){
+      const on=env[n.key];
+      s+=`<g data-switch="${n.key}" style="cursor:pointer">
+        <rect x="${n.x}" y="${n.y}" width="${IW}" height="${IH}" rx="16" fill="${on?'#3a2c0c':'#18213a'}" stroke="${on?'var(--on)':'#33415e'}" stroke-width="2"/>
+        <text x="${n.x+16}" y="${n.y+28}" fill="var(--text)" font-size="16" font-weight="600">${n.label}</text>
+        <text x="${n.x+16}" y="${n.y+50}" fill="${on?'var(--on)':'var(--dim)'}" font-size="13" font-family="JetBrains Mono" font-weight="700">${on?'ON  · 1':'OFF · 0'}</text>
+        <rect x="${n.x+110}" y="${n.y+20}" width="46" height="26" rx="13" fill="${on?'var(--on)':'#2a3550'}"/>
+        <circle cx="${n.x+(on?143:123)}" cy="${n.y+33}" r="10" fill="#fff"/></g>`;
+      s+=portSvg(n,'out',0,on);
+    } else if(n.type==='LIGHT'){
+      s+=lightSvg(n,env);
+      for(let i=0;i<nIns(n);i++) s+=portSvg(n,'in',i,evalIn(n.id,i,env), n.mode==='rgb'?HEX[CH[i]]:null);
+    } else {
+      const out=evalNode(n.id,env), g=GATES[n.type], lock=n.locked;
+      s+=`<g ${lock?'':`data-gate="${n.id}" style="cursor:grab"`} transform="translate(${n.x} ${n.y})">
+        <rect x="-4" y="-4" width="${GW+8}" height="${GH+8}" fill="transparent"/>
+        ${lock?`<rect x="-14" y="-14" width="${GW+28}" height="${GH+28}" rx="18" fill="rgba(180,140,255,.08)" stroke="#6e56b0" stroke-dasharray="5 5"/>`:''}
+        ${n.type==='NOT'?`<line x1="0" y1="38" x2="14" y2="38" stroke="#7f8ca6" stroke-width="4"/>`:`<line x1="0" y1="22" x2="12" y2="22" stroke="#7f8ca6" stroke-width="4"/><line x1="0" y1="54" x2="12" y2="54" stroke="#7f8ca6" stroke-width="4"/>`}
+        <line x1="${n.type==='NOT'?100:n.type==='OR'?98:94}" y1="38" x2="${GW}" y2="38" stroke="${out?'var(--on)':'#7f8ca6'}" stroke-width="4"/>
+        <g fill="${out?'#3a2c0c':'#1d2840'}" stroke="${out?'var(--on)':'#6c7a99'}" stroke-width="3">${gateShape(n.type)}</g>
+        <text x="${n.type==='NOT'?40:n.type==='OR'?46:44}" y="44" text-anchor="middle" fill="${out?'var(--on)':'var(--text)'}" font-size="${n.type==='NOT'?13:15}" font-weight="700">${g.label}</text>
+        ${lock?`<text x="${GW/2}" y="${GH+34}" text-anchor="middle" fill="#b48cff" font-size="13" font-weight="600">says: ${out?'ON':'OFF'}</text>`:''}
+      </g>`;
+      for(let i=0;i<g.ins;i++) s+=portSvg(n,'in',i, evalIn(n.id,i,env));
+      s+=portSvg(n,'out',0,out);
+    }
+  });
+  layer.innerHTML=s;
+  if (!state.blinking) ROOM.setLights(lightsNow(env));
+  renderTray(); renderTT();
+  if (v.kind==='lesson') lessonProgress();
+  saveBoard();
+}
+/* ---- the round in progress survives leaving the tab, a reload or a deploy (Otto) ---- */
+const BOARD_KEY = 'ottoLab2.board';
+/* The chapter is complete when every lesson and puzzle is solved (the free build has no end). */
+function reportProgress(){
+  const need = LEVELS.map((v,i)=>i).filter(i=>LEVELS[i].kind!=='free');
+  toOtto({type:'progress', solved: need.filter(i=>progress[i]).length, total: need.length, complete: need.every(i=>progress[i])});
+}
+function saveBoard(){
+  try{
+    if (state.solved) return localStorage.removeItem(BOARD_KEY);
+    localStorage.setItem(BOARD_KEY, JSON.stringify({L, uid, nodes:state.nodes, wires:state.wires, sw:state.sw,
+      hints:state.hints, seen:[...state.seen], quizI:state.quizI}));
+  }catch(e){}
+}
+function restoreBoard(){
+  let b; try{ b = JSON.parse(localStorage.getItem(BOARD_KEY)||'null'); }catch(e){}
+  if (!b || typeof b.L!=='number' || !LEVELS[b.L] || !unlocked(b.L) || progress[b.L]) return false;
+  loadLevel(b.L);
+  if (!Array.isArray(b.nodes) || !Array.isArray(b.wires)) return true;
+  state.nodes=b.nodes; state.wires=b.wires; state.sw={...state.sw, ...(b.sw||{})};
+  state.seen=new Set(b.seen||[]); state.quizI=typeof b.quizI==='number'?b.quizI:-1;
+  uid=Math.max(uid, b.uid||1);
+  const v=lv(); state.hints=Math.min(b.hints||0, (v.hints||[]).length);
+  if (state.hints){
+    document.getElementById('hints').innerHTML = v.hints.slice(0,state.hints).map(h=>`<div class="hint">${h}</div>`).join('');
+    if (state.hints>=v.hints.length) document.getElementById('hintBtn').disabled=true;
+  }
+  render();
+  if (v.kind==='lesson' && state.quizI>=0) renderQuiz();
+  return true;
+}
+function renderPills(st){
+  document.getElementById('pills').innerHTML = ['L1','L2'].map((id,i)=>{
+    const c = st[id] || 'off';
+    return `<div class="pill"><i style="background:${c==='off'?'#26304a':HEX[c]};${c!=='off'?`box-shadow:0 0 10px ${HEX[c]}`:''}"></i>Room light ${i+1}: ${c==='white'?'ON':c.toUpperCase()}</div>`;
+  }).join('');
+}
+function renderTray(){
+  const v=lv(), t=document.getElementById('tray'); let h='';
+  document.getElementById('trayLabel').textContent = v.kind==='lesson' ? 'Wired for you. Just flip the switches!' : Object.keys(v.gates).length ? 'Drag a gate →' : 'No gates needed: just wires.';
+  if (v.kind!=='lesson') Object.keys(GATES).forEach(k=>{
+    if(!(k in v.gates)) return;
+    const left=v.gates[k]-used(k);
+    h+=`<button class="gbtn" data-spawn="${k}" ${left<=0||testing?'disabled':''}>
+      <svg viewBox="-4 -4 128 84"><g fill="#1d2840" stroke="#8a98b6" stroke-width="5">${gateShape(k)}</g></svg>
+      ${GATES[k].label}<small>×${v.kind==='free'?'∞':left}</small></button>`;
+  });
+  t.innerHTML=h;
+}
+const chip = (c,cls='') => c==='?' ? `<span class="chip q"></span>` : `<span class="chip ${c==='off'?'off':''} ${cls}" style="${c==='off'?'':`background:${HEX[c]};box-shadow:0 0 6px ${HEX[c]}`}"></span>`;
+function renderTT(){
+  const v=lv(), el=document.getElementById('tt');
+  if(v.kind==='free'){ el.innerHTML=''; return; }
+  const ins=v.inputs, outs=v.outputs, many=outs.length>1;
+  const short = id => many ? (id==='L1'?'Light 1':'Light 2') : 'Lights';
+  if (v.kind==='lesson'){
+    let h='<tr>'+ins.map(([k,l])=>`<th>${l}</th>`).join('')+`<th class="sep">${v.gate?GATES[v.gate].label+' says':'Lights'}</th></tr>`;
+    combos().forEach(c=>{
+      const seen=state.seen.has(keyOf(c)), cur=keyOf(c)===keyOf(state.sw);
+      const sv={...state.sw}; Object.assign(sv,c);
+      const res = v.gate ? (evalNode('g0',c)?'<span class="one">ON</span>':'<span class="zero">OFF</span>') : chip(lightColor(byId('L1'),c))+` <span style="font-family:Fredoka;font-size:11px;color:var(--dim)">${lightColor(byId('L1'),c)}</span>`;
+      h+=`<tr class="${cur?'now':''}">`+ins.map(([k])=>`<td class="${c[k]?'one':'zero'}">${c[k]?'ON':'off'}</td>`).join('')
+        +`<td class="sep">${seen?res:'<span class="zero">?</span>'}</td></tr>`;
+    });
+    el.innerHTML=h; return;
+  }
+  const hideWant = v.hideTable && state.hints<1 && !state.solved;
+  let h='<tr>'+ins.map(([k,l])=>`<th>${l}</th>`).join('')+outs.map(([id])=>`<th class="sep">${short(id)}<br>should</th><th>yours</th>`).join('')+'<th></th></tr>';
+  combos().forEach((c,i)=>{
+    const want=v.rule(c), got=state.results?state.results[i]:undefined;
+    let allOk = got!==undefined;
+    let cells = outs.map(([id])=>{
+      const w=norm(want[id]), g=got?got[id]:undefined; if(g!==undefined && g!==w) allOk=false;
+      return `<td class="sep">${hideWant?chip('?'):chip(w)}</td><td>${g===undefined?'<span class="zero">–</span>':chip(g)}</td>`;
+    }).join('');
+    h+=`<tr class="${state.row===i?'now':''}">`+ins.map(([k])=>`<td class="${c[k]?'one':'zero'}">${c[k]?'ON':'off'}</td>`).join('')+cells
+      +`<td class="${got===undefined?'':allOk?'ok':'no'}">${got===undefined?'':allOk?'✓':'✗'}</td></tr>`;
+  });
+  el.innerHTML=h;
+}
+
+/* ---------------- lessons: discover, then prove it ---------------- */
+function lessonProgress(){
+  const v=lv(), total=1<<v.inputs.length, n=state.seen.size;
+  if (state.quizI<0){
+    if (n<total) showMsg('info', `<b>Discovered ${n} of ${total}.</b> ${n===1?'Flip a switch to find the next one.':'Keep going. Which combination haven\'t you tried yet?'}`);
+    else { state.quizI=0; sfx('win'); showMsg('good','<b>All combinations found!</b> Now prove you cracked the code.'); renderQuiz(); }
+  }
+}
+function renderQuiz(){
+  const v=lv(), q=v.quiz[state.quizI], el=document.getElementById('quiz');
+  if(!q){ el.className='quiz'; return lessonDone(); }
+  el.className='quiz show';
+  el.innerHTML=`<div class="n">Question ${state.quizI+1} of ${v.quiz.length}</div><div class="q">${q.q}</div>
+    <div class="row">${q.o.map((o,i)=>`<button class="btn opt" data-opt="${i}">${o}</button>`).join('')}</div>`;
+}
+document.getElementById('quiz').addEventListener('click',e=>{
+  const b=e.target.closest('[data-opt]'); if(!b) return;
+  const q=lv().quiz[state.quizI];
+  if(+b.dataset.opt===q.a){ sfx('tick'); state.quizI++; hideMsg(); renderQuiz(); }
+  else { sfx('buzz'); showMsg('bad','Not quite. Flip the switches on the board and watch what happens, then try again.'); }
+});
+function lessonDone(){
+  state.solved=true; progress[L]=3; saveProgress(); renderLevels();
+  saveBoard();
+  toOtto({type:'solved', level:L, stars:3, kind:'lesson'});
+  reportProgress();
+  document.getElementById('stars').innerHTML='';
+  document.getElementById('insight').innerHTML=lv().insight;
+  document.getElementById('win').classList.add('show');
+  showMsg('good','<b>Lesson complete!</b> You figured out the rule yourself.');
+}
+
+/* ---------------- level setup ---------------- */
+function loadLevel(i){
+  if(!unlocked(i)) return;
+  L=i; state=freshState(); testing=false;
+  const v=lv(), tag=document.getElementById('lvTag');
+  tag.textContent = v.kind==='free'?'Free build' : v.kind==='lesson'?'Lesson' : v.boss?'Boss level':'Puzzle';
+  tag.className = 'tag'+(v.kind==='lesson'?' lesson':'');
+  document.getElementById('lvTitle').textContent=v.title;
+  document.getElementById('lvStory').innerHTML=v.story;
+  document.getElementById('lvGoal').innerHTML=v.goal;
+  document.getElementById('hints').innerHTML='';
+  document.getElementById('quiz').className='quiz';
+  document.getElementById('win').classList.remove('show');
+  document.getElementById('laterRow').style.display = v.boss?'flex':'none';
+  const isLesson = v.kind==='lesson';
+  ['hintBtn','clearBtn'].forEach(id=>document.getElementById(id).style.display=isLesson?'none':'');
+  document.getElementById('testBtn').style.display = (isLesson||v.kind==='free')?'none':'';
+  document.getElementById('hintBtn').disabled=false;
+  hideMsg(); renderLevels(); render();
+}
+function renderLevels(){
+  let n=0;
+  document.getElementById('levels').innerHTML = LEVELS.map((v,i)=>{
+    const label = v.kind==='lesson' ? (v.gate?GATES[v.gate].label[0]:'🎨') : v.kind==='free' ? '🛠' : v.boss ? 'B'+(v.title.includes('2')?'2':'1') : ++n;
+    return `<button class="lvl ${v.kind==='lesson'?'lesson':''} ${i===L?'cur':''} ${progress[i]?'done':''} ${unlocked(i)?'':'locked'}" data-lv="${i}" title="${v.title.replace(/"/g,'')}">${label}</button>`;
+  }).join('');
+}
+
+/* ---------------- testing ---------------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runTest(){
+  const v=lv();
+  if(v.kind==='free') return;
+  if(testing) return; testing=true; hideMsg(); state.pending=null;
+  const saved={...state.sw}, cs=combos(); state.results=[];
+  document.getElementById('testBtn').disabled=true;
+  let wrong=[];
+  for(let i=0;i<cs.length;i++){
+    state.sw={...cs[i]}; state.row=i; render(); await sleep(150);
+    const got=lightsNow(state.sw), want=v.rule(cs[i]); state.results[i]=got; renderTT();
+    const bad=v.outputs.filter(([id])=>got[id]!==norm(want[id])).map(([id,label])=>({id,label,want:norm(want[id]),got:got[id]}));
+    if(bad.length) wrong.push({c:cs[i],bad});
+    sfx(bad.length?'buzz':'tick'); await sleep(cs.length>4?420:560);
+  }
+  state.row=-1; state.sw=saved; testing=false; document.getElementById('testBtn').disabled=false;
+  render();
+  if(!wrong.length) return win();
+  const right=cs.length-wrong.length;
+  if(v.hideTable && state.hints<1) return showMsg('bad', `<b>${right} of ${cs.length} rows right.</b> The "should" column is hidden on this boss. Can you work out which rows are wrong? (Hint 1 reveals it.)`);
+  const r=wrong[0], desc=v.inputs.map(([k,l])=>`${l} ${r.c[k]?'ON':'off'}`).join(', '), b=r.bad[0];
+  const say=c=>c==='white'?'ON':c==='off'?'OFF':c.toUpperCase();
+  showMsg('bad', `<b>${right} of ${cs.length} rows right.</b> Look at the row with <b>${desc}</b>: ${b.label} should be <b>${say(b.want)}</b>, but yours is <b>${say(b.got)}</b>. What would fix just that row without breaking the others?`);
+}
+function win(){
+  const v=lv(); state.solved=true;
+  const stars=Math.max(1,3-state.hints);
+  progress[L]=Math.max(progress[L]||0,stars); saveProgress(); renderLevels();
+  document.getElementById('stars').innerHTML='★'.repeat(stars)+`<span class="e">${'★'.repeat(3-stars)}</span>`;
+  document.getElementById('insight').innerHTML=v.insight;
+  document.getElementById('win').classList.add('show');
+  document.getElementById('next').style.display = L<LEVELS.length-1?'':'none';
+  showMsg('good','<b>It works!</b> Every row matches.');
+  renderTT(); sfx('win'); celebrate();
+  saveBoard();
+  toOtto({type:'solved', level:L, stars, kind:v.kind});
+  reportProgress();
+}
+async function celebrate(){ // reward: the real room lights do a little colour dance
+  state.blinking=true;
+  for(const c of ['red','green','blue','purple','yellow','white']){ ROOM.setLights({L1:c,L2:c}); await sleep(750); }
+  state.blinking=false; ROOM.last=''; ROOM.setLights(lightsNow(state.sw));
+}
+
+/* ---------------- ui helpers ---------------- */
+function showMsg(kind,html){ const m=document.getElementById('msg'); m.className='msg show '+kind; m.innerHTML=html; }
+function hideMsg(){ document.getElementById('msg').className='msg'; }
+let toastT; function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),3400); }
+let actx; function sfx(kind){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const seq = {snap:[[880,.05]], snip:[[300,.06]], click:[[600,.03]], tick:[[1046,.07]], buzz:[[160,.14]], win:[[523,.1],[659,.1],[784,.1],[1046,.22]]}[kind]||[];
+    let t=actx.currentTime;
+    seq.forEach(([f,d])=>{ const o=actx.createOscillator(), g=actx.createGain(); o.type=kind==='buzz'?'square':'triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+d); t+=d*.9; });
+  }catch(e){}
+}
+
+/* ---------------- pointer handling (mouse + touch) ---------------- */
+/* A touch is implicitly captured by the element it lands on, and render() replaces those elements
+   (the board on every move, the tray at once), so the rest of a finger drag would go to a detached
+   node and never reach window. Capture every drag on the <svg>, which is never replaced. */
+function grab(e){ try{ svgEl.setPointerCapture(e.pointerId); }catch(_){} }
+svgEl.addEventListener('pointerdown',e=>{
+  if(testing) return;
+  const t=e.target, p=pt(e);
+  const port=t.closest('[data-kind]');
+  if(port){
+    const P={node:port.dataset.node, port:+port.dataset.port, kind:port.dataset.kind};
+    if(state.pending && compatible(state.pending,P)){ connect(state.pending,P); state.pending=null; render(); return; }
+    grab(e); drag={kind:'wire', from:P, x:p.x, y:p.y, sx:e.clientX, sy:e.clientY, moved:false}; e.preventDefault(); render(); return;
+  }
+  const w=t.closest('[data-wire]');
+  if(w){ state.wires.splice(+w.dataset.wire,1); state.pending=null; state.results=null; sfx('snip'); render(); return; }
+  const g=t.closest('[data-gate]');
+  if(g){ grab(e); const n=byId(g.dataset.gate); drag={kind:'gate', id:n.id, ox:p.x-n.x, oy:p.y-n.y, sx:e.clientX, sy:e.clientY, moved:false}; render(); return; }
+  const s=t.closest('[data-switch]');
+  if(s){ grab(e); drag={kind:'toggle', key:s.dataset.switch, sx:e.clientX, sy:e.clientY}; return; }
+  if(state.pending){ state.pending=null; render(); }
+});
+document.getElementById('tray').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-spawn]'); if(!b||b.disabled||testing) return;
+  grab(e); const p=pt(e), id='g'+(uid++);
+  state.nodes.push({id, type:b.dataset.spawn, x:clamp(p.x-GW/2,215,650), y:clamp(p.y-GH/2,10,530)});
+  drag={kind:'gate', id, ox:GW/2, oy:GH/2, sx:e.clientX, sy:e.clientY, moved:true}; state.results=null; sfx('click'); render(); e.preventDefault();
+});
+window.addEventListener('pointermove',e=>{
+  if(!drag) return; const p=pt(e);
+  if(Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy)>6) drag.moved=true;
+  if(drag.kind==='gate'){ const n=byId(drag.id); n.x=clamp(p.x-drag.ox,215,650); n.y=clamp(p.y-drag.oy,10,530); drag.overTrash=Math.hypot(p.x-500,p.y-585)<55; render(); }
+  else if(drag.kind==='wire'){ drag.x=p.x; drag.y=p.y; if(drag.moved) render(); }
+});
+window.addEventListener('pointercancel',()=>{ if(drag){ drag=null; render(); } });
+window.addEventListener('pointerup',e=>{
+  if(!drag) return; const d=drag; drag=null;
+  if(d.kind==='toggle'){ state.sw[d.key]=state.sw[d.key]?0:1; state.results=null; sfx('click'); render(); return; }
+  if(d.kind==='gate'){ if(d.overTrash) removeGate(d.id); render(); return; }
+  if(d.kind==='wire'){
+    const el=document.elementFromPoint(e.clientX,e.clientY), port=el&&el.closest&&el.closest('[data-kind]');
+    if(port){ const P={node:port.dataset.node, port:+port.dataset.port, kind:port.dataset.kind}; if(compatible(d.from,P)){ connect(d.from,P); render(); return; } }
+    if(!d.moved) state.pending=d.from;   // tap-tap wiring for small fingers
+    render();
+  }
+});
+
+/* ---------------- buttons ---------------- */
+document.getElementById('levels').addEventListener('click',e=>{ const b=e.target.closest('[data-lv]'); if(b && !testing) loadLevel(+b.dataset.lv); });
+document.getElementById('testBtn').onclick=runTest;
+document.getElementById('clearBtn').onclick=()=>{ if(testing) return; const h=state.hints; state=freshState(); state.hints=h; hideMsg(); document.getElementById('win').classList.remove('show'); render(); };
+document.getElementById('hintBtn').onclick=()=>{
+  const v=lv(); if(state.hints>=v.hints.length) return;
+  state.hints++;
+  document.getElementById('hints').innerHTML = v.hints.slice(0,state.hints).map(h=>`<div class="hint">${h}</div>`).join('');
+  if(state.hints>=v.hints.length) document.getElementById('hintBtn').disabled=true;
+  renderTT();
+};
+document.getElementById('next').onclick=()=>{ const n=Math.min(L+1,LEVELS.length-1); loadLevel(n); };
+document.getElementById('later').onclick=()=>{ ROOM.scheduleThinkLater(L); toast("Check Otto for the save status."); };
+
+renderPills({L1:'off',L2:'off'});
+// Pick up again: the round left open, else the first level not solved.
+if (!restoreBoard()) { let start=0; while(start<LEVELS.length-1 && progress[start]) start++; loadLevel(start); }
+toOtto({type:'ready'});
+reportProgress();
+</script>
+</body>
+</html>

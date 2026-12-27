@@ -1,0 +1,165 @@
+--- a/HiFi.conf
++++ b/HiFi.conf
+@@ -32,11 +32,26 @@
+ 		# нужен, тракт простаивает, пока звонка нет.
+ 		cset "name='PRI_MI2S_RX Voice Mixer VoiceMMode1' 1"
+ 		cset "name='VoiceMMode1 Capture Mixer TERT_MI2S_TX' 1"
++
++		# SM-T380 (gta2swifi): each playback stream has ONE fixed back end,
++		# set here, before any stream is opened, and never switched after.
++		#   MultiMedia1 (hw:N,0) -> primary MI2S   -> codec (headphones)
++		#   MultiMedia3 (hw:N,2) -> quaternary MI2S -> TFA9890 -> loudspeaker
++		# This kernel binds a stream to a back end when the stream is opened
++		# and the sound service opens the stream BEFORE it runs a device's
++		# EnableSequence. Switching the back end in the Speaker sequence
++		# therefore took effect one open late: the first open after a boot
++		# or after headphones stalled with no sound.
++		cset "name='QUAT_MI2S_RX Audio Mixer MultiMedia1' 0"
++		cset "name='PRI_MI2S_RX Audio Mixer MultiMedia1' 1"
++		cset "name='PRI_MI2S_RX Audio Mixer MultiMedia3' 0"
++		cset "name='QUAT_MI2S_RX Audio Mixer MultiMedia3' 1"
+ 	]
+ 	DisableSequence [
+ 		cset "name='MultiMedia2 Mixer TERT_MI2S_TX' 0"
+ 		cset "name='PRI_MI2S_RX Voice Mixer VoiceMMode1' 0"
+ 		cset "name='VoiceMMode1 Capture Mixer TERT_MI2S_TX' 0"
++		cset "name='QUAT_MI2S_RX Audio Mixer MultiMedia3' 0"
+ 	]
+ 
+ 	Value {
+@@ -58,53 +73,21 @@
+ 	# Никаких внешних усилителей и GPIO у динамика нет — вопреки
+ 	# нескольким ложным следам в шаблонных ветках стокового дерева.
+ 	EnableSequence [
+-		# Пересброс маршрута лечит зависший поток MultiMedia1: циклы
+-		# закрытия/открытия PCM подвешивают его в ADSP (звук молча
+-		# пропадает при исправных регистрах). Проверено на живом
+-		# устройстве: выкл/вкл возвращает звук немедленно.
+-		cset "name='PRI_MI2S_RX Audio Mixer MultiMedia1' 0"
+-		cset "name='PRI_MI2S_RX Audio Mixer MultiMedia1' 1"
+-		cset "name='RX3 MIX1 INP1' RX1"
+-		# Второй вход микшера — правый канал: динамики моно, и без
+-		# этого правый канал стереопотока просто пропадал (в тестах
+-		# каналов «правый динамик не работает»).
+-		cset "name='RX3 MIX1 INP2' RX2"
+-		# 108 = +24 дБ: компенсация потери сгоревшего буста
+-		cset "name='RX3 Digital Volume' 108"
+-		# Нижний динамик (SPK, класс D с бустом) НЕ включаем: буст
+-		# сгорел (25.08.2026), и вскоре после него умер и сам каскад —
+-		# при идеальных регистрах и байпасе тишина. Аппаратная потеря.
++		# SM-T380 (gta2swifi). The loudspeaker is the NXP TFA9890 amplifier on
++		# the quaternary MI2S bus, as in Samsung's stock "speaker" paths. It
++		# has its own stream (MultiMedia3, wired in SectionVerb). The codec
++		# outputs this profile used on the SM-T385 author's tablet (earpiece,
++		# line out) are not the loudspeaker and are switched off.
++		cset "name='EAR_S' 0"
+ 		cset "name='SPK DAC Switch' 0"
+-		cset "name='LINEOUT DAC Switch' 1"
+-		# ЕДИНСТВЕННЫЙ ЖИВОЙ ИЗЛУЧАТЕЛЬ. Проверено 28.08.2026
+-		# ровным тоном по очереди: с выключенным EAR_S тишина
+-		# при включённом LINEOUT, и наоборот — звук есть. То есть
+-		# громкий выход молчит так же, как и нижний динамик, а всё
+-		# звучание планшета идёт через щель у экрана. Строки RX3
+-		# и LINEOUT ниже оставлены на случай починки железа.
+-		cset "name='RX1 MIX1 INP1' RX1"
+-		cset "name='RDAC2 MUX' RX1"
+-		cset "name='RX1 Digital Volume' 96"
+-		cset "name='EAR_S' 1"
+-
+-		# Настоящий громкоговоритель (усилитель TFA9890 на
+-		# четверичном MI2S) здесь НЕ подключается: 28.08.2026
+-		# проверено, что он молчит физически. Тракт до него
+-		# исправен целиком — идут такты и данные, усилитель
+-		# захватывает ФАПЧ и включает выходной каскад, — но
+-		# звука нет. Похоже, оборвана сама катушка динамика.
+-		# Чтобы попробовать: QUAT_MI2S_RX Audio Mixer
+-		# MultiMedia1 = 1 и Speaker Switch = 1.
++		cset "name='LINEOUT DAC Switch' 0"
++		cset "name='Speaker Amp Input' Left"
+ 	]
+ 	DisableSequence [
+-		cset "name='SPK DAC Switch' 0"
+-		cset "name='LINEOUT DAC Switch' 0"
+-		cset "name='RX3 MIX1 INP1' ZERO"
+-		cset "name='RX3 MIX1 INP2' ZERO"
+ 	]
+ 
+ 	Value {
+-		PlaybackPCM "hw:${CardId},0"
++		PlaybackPCM "hw:${CardId},2"
+ 		PlaybackPriority 200
+ 		# Моно: правый канал стереопотока до кодека не доезжает
+ 		# (подмешивание RX2 в RX3 MIX результата не дало), поэтому
+@@ -160,40 +143,42 @@
+ 	}
+ }
+ 
+-SectionDevice."Mic1" {
+-	Comment "Primary Microphone"
++# SM-T380 (gta2swifi): there is no "Mic1" device here. This model has one built-in
++# microphone and it is on the codec's third analogue input (AMIC3 through ADC2, INP3),
++# powered by the GPIO 99 bias, which this profile calls Mic2. Samsung's tree for this
++# model has no main-microphone bias pin, and the first input records only noise.
++# Measured on the unit: a 700 Hz beep from the loudspeaker shows in Mic2 and not in Mic1.
+ 
+-	ConflictingDevice [
+-		"Headset"
+-		"Mic2"
+-	]
+-
+-	Include.pmes.File "/codecs/msm8953-wcd/PrimaryMicEnableSeq.conf"
+-	Include.pmds.File "/codecs/msm8953-wcd/PrimaryMicDisableSeq.conf"
+-
+-	Value {
+-		CapturePCM "hw:${CardId},1"
+-		CaptureRate 48000
+-		CaptureChannels 1
+-		CapturePriority 300
+-	}
+-}
+-
+ SectionDevice."Mic2" {
+ 	Comment "Secondary Microphone"
+ 
+ 	ConflictingDevice [
+ 		"Headset"
+-		"Mic1"
+ 	]
+ 
+-	Include.smes.File "/codecs/msm8953-wcd/SecondaryMicEnableSeq.conf"
+-	Include.smds.File "/codecs/msm8953-wcd/SecondaryMicDisableSeq.conf"
++	EnableSequence [
++		cset "name='DEC1 MUX' ADC2"
++		cset "name='CIC1 MUX' AMIC"
++		cset "name='ADC2 MUX' INP3"
++		# Samsung's own analogue gain for this input (step 6), plus 18 dB of
++		# digital gain. With 0 dB a normal voice at arm's length peaked near
++		# 5 % of full scale and played back faint; with 12 dB it peaked near
++		# 10 % and played back clear, though it could be louder;
++		# 18 dB is one more step on that.
++		cset "name='ADC3 Volume' 6"
++		cset "name='TX1 Digital Volume' 102"
++	]
++	DisableSequence [
++		cset "name='DEC1 MUX' ZERO"
++		cset "name='ADC2 MUX' ZERO"
++		cset "name='TX1 Digital Volume' 84"
++	]
+ 
+ 	Value {
+ 		CapturePCM "hw:${CardId},1"
++		CaptureRate 48000
+ 		CaptureChannels 1
+-		CapturePriority 200
++		CapturePriority 300
+ 	}
+ }
+ 
+@@ -201,7 +186,6 @@
+ 	Comment "Headset Microphone"
+ 
+ 	ConflictingDevice [
+-		"Mic1"
+ 		"Mic2"
+ 	]
+ 

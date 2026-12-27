@@ -1,0 +1,134 @@
+name: surfaces
+
+# The wall tablets and their Pi (surfaces/): every suite of surfaces/tools/test-all.sh, only for a change in that folder. A slow
+# suite is left out when nothing it reads changed (surfaces/tools/checks/affected.py). Needs no secrets, and nothing here
+# reaches a tablet, a Pi or a home: the containers run without a network.
+on:
+  push:
+    branches: [main]
+    paths: ['surfaces/**', '.github/workflows/surfaces.yml']
+  pull_request:
+    paths: ['surfaces/**', '.github/workflows/surfaces.yml']
+
+permissions:
+  contents: read
+  actions: read # did the pull request's run pass
+
+concurrency:
+  group: surfaces-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: surfaces
+
+env:
+  RUPERT_TEST_LOGS: /tmp/surfaces-logs
+
+jobs:
+  scope:
+    # What can be left out. If this can't tell, or fails, everything runs.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      leave_out: ${{ steps.scope.outputs.leave_out }}
+      shell: ${{ steps.scope.outputs.shell }}
+      ctest: ${{ steps.scope.outputs.ctest }}
+      ha: ${{ steps.scope.outputs.ha }}
+      tested: ${{ steps.scope.outputs.tested }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2 # a pull request is checked out merged: its first parent is the base
+          persist-credentials: false
+      - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A merge that is file for file what its pull request passed with is not tested twice.
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet HEAD^2 HEAD 2>/dev/null &&
+             [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/surfaces.yml/runs?event=pull_request&head_sha=$(git rev-parse HEAD^2)" --jq '.workflow_runs[0].conclusion')" = success ]; then
+            echo "Already tested in its pull request"
+            echo "tested=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          found=$(python3 tools/checks/affected.py HEAD^1) || found=
+          echo "${found:-cannot tell: everything runs}"
+          echo "$found" >> "$GITHUB_OUTPUT"
+
+  python:
+    # The tablet's own Python is 3.14.
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.tested != 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUPERT_TEST_LEAVE_OUT: ${{ needs.scope.outputs.leave_out }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14'
+      - run: tools/test-all.sh python checks
+      - run: python3 tools/checks/private-data.py --public
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: surfaces-python
+          path: /tmp/surfaces-logs/**/*.log
+
+  shell:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.shell != 'no' && needs.scope.outputs.tested != 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUPERT_TEST_LEAVE_OUT: ${{ needs.scope.outputs.leave_out }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: tools/test-all.sh shell
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: surfaces-shell
+          path: /tmp/surfaces-logs/**/*.log
+
+  screens:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.ctest != 'no' && needs.scope.outputs.tested != 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUPERT_TEST_LEAVE_OUT: ${{ needs.scope.outputs.leave_out }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: tools/test-all.sh ctest
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: surfaces-screens
+          path: /tmp/surfaces-logs/**/*.log
+
+  home-assistant:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.ha != 'no' && needs.scope.outputs.tested != 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RUPERT_TEST_LEAVE_OUT: ${{ needs.scope.outputs.leave_out }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: tools/test-all.sh ha
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: surfaces-home-assistant
+          path: /tmp/surfaces-logs/**/*.log

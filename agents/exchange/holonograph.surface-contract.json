@@ -1,0 +1,4 @@
+{
+  "llmCallees": [],
+  "note": "Swarm seam contract. The exchange makes no LLM calls, so it has no llmCallees; its 12 seams are routing decisions."
+}

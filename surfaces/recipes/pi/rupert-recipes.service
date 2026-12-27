@@ -1,0 +1,36 @@
+[Unit]
+Description=Rupert kitchen recipes
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+User=rupert-recipes
+Group=rupert-recipes
+WorkingDirectory=/opt/rupert-recipes
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m recipes.service --state /var/lib/rupert-recipes --socket /run/rupert-recipes/recipes.sock --port 9459
+Restart=on-failure
+RestartSec=10
+UMask=0077
+StateDirectory=rupert-recipes
+StateDirectoryMode=0700
+# /run/rupert-recipes is made by /etc/tmpfiles.d/rupert-recipes.conf: the gateways' group may enter it.
+ReadWritePaths=/run/rupert-recipes
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+CapabilityBoundingSet=
+# The lights come first.
+MemoryMax=192M
+TasksMax=64
+Nice=5
+[Install]
+WantedBy=multi-user.target

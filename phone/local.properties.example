@@ -1,0 +1,41 @@
+# The phone app's settings. Copy this file to local.properties, which git ignores, and fill it in.
+# Every value here is invented. The app builds with them, but reaches nothing.
+#
+# The built app holds these values, keys included. Don't give the APK to anyone.
+
+# Where the Android tools are. Only needed if ANDROID_HOME isn't set.
+# sdk.dir=/path/to/Android/sdk
+
+# --- The app ---
+# Its id on the phone, which must match the Android app you add in Firebase. An app updates in place only with the same id
+# and the same signing key.
+APP_ID=com.example.rupert
+# The name under its icon.
+APP_NAME=Rupert
+# What Rupert calls you in the car: "Hi Sam, how can I help you?". May be empty.
+OPERATOR_NAME=Sam
+
+# --- Life ---
+# The address of Life's functions, and of its web app.
+LIFE_URL=https://us-central1-example-life.cloudfunctions.net
+WEB_APP_URL=https://example-life.web.app
+# The same value as Life's secret BRIDGE_APP_SECRET.
+BRIDGE_SECRET=invented-secret
+
+# --- Firebase, for pushes ---
+# In Life's Firebase project, add an Android app with the id above. These are in the google-services.json it gives you:
+# mobilesdk_app_id, project_number, project_id and current_key.
+FIREBASE_APP_ID=1:123456789012:android:0123456789abcdef012345
+FIREBASE_SENDER_ID=123456789012
+FIREBASE_PROJECT_ID=example-life
+FIREBASE_API_KEY=invented-key
+
+# --- Rupert's voice in the car (ElevenLabs). Leave empty if you don't use it. ---
+ELEVENLABS_API_KEY=
+ELEVENLABS_VOICE_ID=
+
+# --- A Prusa 3D printer on your home network. Leave empty if you have none. ---
+# The name it has on the network, without ".local", and PrusaLink's user and password, from the printer's network settings.
+PRINTER_NAME=
+PRINTER_USER=
+PRINTER_PASSWORD=

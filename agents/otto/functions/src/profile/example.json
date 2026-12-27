@@ -1,0 +1,20 @@
+{
+  "projectId": "demo-rupert-otto",
+  "childName": "Riley",
+  "childAge": 10,
+  "childSubject": "they",
+  "childPossessive": "their",
+  "childPlural": true,
+  "parents": [{ "id": "dad", "name": "Dad" }, { "id": "mom", "name": "Mom" }],
+  "timezone": "America/New_York",
+  "exchangeUrl": "https://exchange.example.invalid",
+  "alarm": { "on": true, "schoolTime": "07:00", "latestSchoolTime": "07:10" },
+  "dayWindows": { "wake": "07:00", "bedtime": "21:00", "schoolStart": "08:30", "schoolEnd": "14:30" },
+  "schedule": null,
+  "riddles": null,
+  "kiosk": {
+    "sunset": { "latitude": 40.7128, "longitude": -74.006 },
+    "web": { "apiKey": "demo-web-key", "authDomain": "demo-rupert-otto.firebaseapp.com", "projectId": "demo-rupert-otto", "appId": "1:100000000000:web:demo" },
+    "skins": []
+  }
+}

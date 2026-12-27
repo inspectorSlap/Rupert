@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "room": "greatroom",
+  "name": "Great room",
+  "state": "/var/lib/rupert-gateway-greatroom-cache",
+  "capabilities": {
+    "room-lights": {"config": "lights.json", "file": "room-lights.json"},
+    "tv": {"config": "tv.json"}
+  }
+}

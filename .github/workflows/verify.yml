@@ -1,0 +1,80 @@
+name: verify
+
+# Needs no secrets and calls no live service. One machine runs the checks of the agents a change reaches
+# (scripts/affected.mjs): GitHub bills a private repository by the minute, and installing takes longer than most checks.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 2 # both parents, to see what changed
+          persist-credentials: false
+      - name: No installation's private half, and nothing that deploys
+        if: github.event.repository.private == false || github.event.repository.name == 'Rupert'
+        run: if git ls-files | grep -E '^private/|^\.github/workflows/(deploy|private)\.yml$'; then exit 1; fi
+      - name: What this change reaches
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --test scripts/affected.test.mjs
+          # A merge that is file for file what its pull request passed with is not tested twice.
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet HEAD^2 HEAD 2>/dev/null &&
+             [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$(git rev-parse HEAD^2)/check-runs?check_name=test" --jq '.check_runs[0].conclusion')" = success ]; then
+            echo "Already tested in its pull request"; exit 0
+          fi
+          node scripts/affected.mjs | tee -a "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        if: steps.plan.outputs.checks
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: agents/**/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        if: steps.plan.outputs.database
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install and build
+        if: steps.plan.outputs.checks
+        run: |
+          node scripts/sync-model-policy.mjs --check
+          for agent in ${{ steps.plan.outputs.agents }}; do
+            case $agent in pm|home|otto) folder=agents/$agent/functions ;; otto-kiosk) folder=agents/otto/kiosk ;; *) folder=agents/$agent ;; esac
+            echo "::group::$agent"
+            npm --prefix "$PWD/$folder" ci
+            # The page's checks read types from his functions, which need their packages.
+            if [ "$agent" = otto-kiosk ]; then npm --prefix "$PWD/agents/otto/functions" ci; fi
+            # sshd reads no settings without its folder, and its test needs it to.
+            if [ "$agent" = otto ]; then sudo install -d -m 0755 /run/sshd; npm --prefix "$PWD/agents/otto/kiosk" ci; npm --prefix agents/otto/kiosk run build; fi
+            if [ "$agent" = exchange ]; then npm --prefix "$folder" run build -w sdk; npm --prefix "$folder" run build -w functions; else npm --prefix "$folder" run build; fi
+            echo "::endgroup::"
+          done
+      - if: steps.plan.outputs.database
+        run: npm install -g firebase-tools@15.15.0
+      - name: Check
+        if: steps.plan.outputs.checks
+        run: |
+          failed=
+          for check in ${{ steps.plan.outputs.checks }}; do
+            echo "::group::$check"
+            scripts/check-agent.sh "$check" || failed="$failed $check"
+            echo "::endgroup::"
+          done
+          # Each installation whose agents were built here: one agent alone, some, or all.
+          node --test scripts/stage-iam.test.mjs || failed="$failed packaging"
+          if [ -n "$failed" ]; then echo "::error::Failed:$failed"; exit 1; fi

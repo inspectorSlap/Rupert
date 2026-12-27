@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "title": "Rupert · Living room",
+  "controls": [
+    {"id": "welcome", "type": "text", "label": "Try the scene button, lamp switch and dimmer. Changes are saved locally."},
+    {"id": "relax", "type": "button", "label": "Relax scene"},
+    {"id": "lamp", "type": "toggle", "label": "Room lamp", "value": false},
+    {"id": "dimmer", "type": "slider", "label": "Lamp brightness (demo)", "value": 45}
+  ]
+}

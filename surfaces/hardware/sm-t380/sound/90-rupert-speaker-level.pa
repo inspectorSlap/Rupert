@@ -1,0 +1,6 @@
+# SM-T380: start every sound-service session with the loudspeaker at half volume.
+# Under Linux the TFA9890 amplifier runs without Samsung's speaker protection and there is
+# no hard limit yet, so the level must not come up at 100 %. The volume keys still work.
+.nofail
+set-sink-volume alsa_output.platform-c051000.sound-card.HiFi__Speaker__sink 32768
+.fail

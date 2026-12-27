@@ -1,0 +1,28 @@
+{
+  "name": "rupert-exchange-functions",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions",
+    "test": "tsc && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@holonograph/client": "0.24.0",
+    "firebase-admin": "^12.0.0",
+    "firebase-functions": "^4.8.0",
+    "google-auth-library": "^9.15.1",
+    "uuid": "^9.0.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/uuid": "^9.0.0",
+    "typescript": "^5.3.3"
+  }
+}

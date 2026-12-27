@@ -1,0 +1,59 @@
+{
+  "agents": {
+    "life": {
+      "project": "demo-rupert-life",
+      "account": "runtime@demo-rupert-life.iam.gserviceaccount.com",
+      "env": {
+        "RUPERT_LIFE_MODEL": "direct"
+      },
+      "profile": "life.private.json",
+      "web": "web.private.json"
+    },
+    "pm": {
+      "project": "demo-rupert-pm",
+      "account": "runtime@demo-rupert-pm.iam.gserviceaccount.com",
+      "env": {
+        "RUPERT_PM_MODEL": "direct",
+        "GCHAT_AUTH_MODE": "workspace-addon",
+        "GCHAT_AUTH_AUDIENCE": "https://pm.example.org/chat",
+        "GCHAT_SERVICE_ACCOUNT_EMAIL": "service-100000000000@gcp-sa-gsuiteaddons.iam.gserviceaccount.com",
+        "GCHAT_OPERATOR_USER_NAMES": "users/100000000000",
+        "GCHAT_ALLOWED_SPACE_NAMES": "spaces/Example"
+      },
+      "profile": "pm.private.json"
+    },
+    "exchange": {
+      "project": "demo-rupert-exchange",
+      "account": "runtime@demo-rupert-exchange.iam.gserviceaccount.com",
+      "env": {}
+    },
+    "home": {
+      "project": "demo-rupert-home",
+      "account": "runtime@demo-rupert-home.iam.gserviceaccount.com",
+      "env": {
+        "RUPERT_HOME_MODEL": "direct",
+        "HOME_WAREHOUSE_PROJECT": "demo-rupert-home"
+      }
+    },
+    "otto": {
+      "project": "demo-rupert-otto",
+      "account": "runtime@demo-rupert-otto.iam.gserviceaccount.com",
+      "env": {
+        "RUPERT_OTTO_MODEL": "direct"
+      },
+      "profile": "otto.private.json"
+    }
+  },
+  "exchangeUrl": "https://exchange.example.org/exchange",
+  "computeUrl": "https://life.example.org/lifePmCompute",
+  "workerUrl": "https://worker.example.org",
+  "analyticsUrl": "https://pm.example.org/pmAnalytics",
+  "reportBucket": "demo-rupert-transient-reports",
+  "policy": {
+    "reader": "reports@demo-rupert-pm.iam.gserviceaccount.com",
+    "project": "demo-rupert-pm",
+    "tables": [
+      "demo-rupert-pm.reports.sales"
+    ]
+  }
+}

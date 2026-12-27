@@ -1,0 +1,10 @@
+{
+  "topic": "calendar",
+  "version": 1,
+  "publisher": "rupert-home",
+  "revision": 42,
+  "fetchedAt": "2026-12-06T22:41:00Z",
+  "ttlSeconds": 900,
+  "status": "empty",
+  "data": null
+}

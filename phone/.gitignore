@@ -1,0 +1,20 @@
+.gradle/
+.idea/
+.kotlin/
+build/
+*.iml
+.DS_Store
+
+# Your settings and keys
+local.properties
+google-services.json
+*.jks
+*.keystore
+*.p12
+
+# What you install on a phone holds your settings and keys
+*.apk
+*.aab
+
+# Samsung's library is theirs to give out
+app/libs/

@@ -1,0 +1,659 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "recipes-v1.json",
+ "title": "The recipes a person sent to the kitchen (recipes-v1)",
+ "x-contract": "recipes-v1",
+ "x-doc": "protocol/recipes-v1.md",
+ "x-capabilities": [
+  "recipes-v1"
+ ],
+ "x-contexts": {
+  "kitchen": {
+   "description": "A gateway started with --recipes, a session that advertised recipes-v1 (with room-lights-v1). The recipe service itself may be away: recipes never cost a room its lights.",
+   "context": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "capabilities": [
+     "light-state-v1",
+     "recipes-v1"
+    ]
+   },
+   "gateway": {
+    "devices": {
+     "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+    },
+    "recipes": true
+   },
+   "runtime": {
+    "features": [
+     "room"
+    ]
+   }
+  }
+ },
+ "$defs": {
+  "recipe_id": {
+   "type": "string",
+   "pattern": "^r[0-9a-f]{16}$"
+  },
+  "capabilities": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "kitchen",
+   "$ref": "transport-v1.json#/$defs/capabilities",
+   "examples": [
+    {
+     "v": 1,
+     "type": "capabilities",
+     "runtime": "rupert-surface/0.1-dev",
+     "schema_versions": [
+      1
+     ],
+     "controls": [
+      "text"
+     ],
+     "actions": [
+      "light-state-v1",
+      "recipes-v1"
+     ]
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "out of its place",
+     "frame": {
+      "v": 1,
+      "type": "capabilities",
+      "runtime": "rupert-surface/0.1-dev",
+      "schema_versions": [
+       1
+      ],
+      "controls": [
+       "text"
+      ],
+      "actions": [
+       "light-state-v1",
+       "recipes-v1",
+       "home-data-v1"
+      ]
+     }
+    }
+   ]
+  },
+  "recipes": {
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "kitchen",
+   "description": "The recipes kept, the newest first, and which was sent last.",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "recipes"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "recipes"
+    },
+    "recipes": {
+     "type": "array",
+     "maxItems": {
+      "$const": "recipes_most"
+     },
+     "x-unique-by": "id",
+     "items": {
+      "type": "object",
+      "required": [
+       "id",
+       "rev",
+       "name",
+       "serves",
+       "time",
+       "ingredients",
+       "steps",
+       "shown"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/recipe_id"
+       },
+       "rev": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000000
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": {
+         "$const": "recipe_name_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "printable"
+       },
+       "serves": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": {
+         "$const": "recipe_short_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "printable"
+       },
+       "time": {
+        "type": "string",
+        "minLength": 0,
+        "maxLength": {
+         "$const": "recipe_short_most"
+        },
+        "x-length-unit": "utf16",
+        "x-text": "printable"
+       },
+       "ingredients": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": {
+         "$const": "recipe_lines_most"
+        }
+       },
+       "steps": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": {
+         "$const": "recipe_steps_most"
+        }
+       },
+       "shown": {
+        "$ref": "constants.json#/$defs/utc_second"
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "sent": {
+     "type": "object",
+     "required": [
+      "id",
+      "n",
+      "ago"
+     ],
+     "properties": {
+      "id": {
+       "$ref": "#/$defs/recipe_id"
+      },
+      "n": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000000000
+      },
+      "ago": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": {
+        "$const": "recipe_ago_most"
+       }
+      }
+     },
+     "additionalProperties": false
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "recipes",
+     "recipes": [
+      {
+       "id": "r00000000000000a1",
+       "rev": 1,
+       "name": "Lemon chicken with rice",
+       "serves": "Serves 4",
+       "time": "45 min",
+       "ingredients": 9,
+       "steps": 6,
+       "shown": "2026-12-22T21:10:00Z"
+      },
+      {
+       "id": "r00000000000000b2",
+       "rev": 1,
+       "name": "Pancakes",
+       "serves": "",
+       "time": "",
+       "ingredients": 5,
+       "steps": 0,
+       "shown": "2026-12-22T21:10:00Z"
+      }
+     ],
+     "sent": {
+      "id": "r00000000000000a1",
+      "n": 3,
+      "ago": 2
+     }
+    },
+    {
+     "v": 1,
+     "type": "recipes",
+     "recipes": []
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "no name",
+     "frame": {
+      "v": 1,
+      "type": "recipes",
+      "recipes": [
+       {
+        "id": "r00000000000000a1",
+        "rev": 1,
+        "name": "",
+        "serves": "Serves 4",
+        "time": "45 min",
+        "ingredients": 9,
+        "steps": 6,
+        "shown": "2026-12-22T21:10:00Z"
+       }
+      ]
+     }
+    },
+    {
+     "why": "not an id",
+     "frame": {
+      "v": 1,
+      "type": "recipes",
+      "recipes": [
+       {
+        "id": "../a",
+        "rev": 1,
+        "name": "Lemon chicken with rice",
+        "serves": "Serves 4",
+        "time": "45 min",
+        "ingredients": 9,
+        "steps": 6,
+        "shown": "2026-12-22T21:10:00Z"
+       }
+      ]
+     }
+    },
+    {
+     "why": "sent without its number",
+     "frame": {
+      "v": 1,
+      "type": "recipes",
+      "recipes": [
+       {
+        "id": "r00000000000000a1",
+        "rev": 1,
+        "name": "Lemon chicken with rice",
+        "serves": "Serves 4",
+        "time": "45 min",
+        "ingredients": 9,
+        "steps": 6,
+        "shown": "2026-12-22T21:10:00Z"
+       }
+      ],
+      "sent": {
+       "id": "r00000000000000a1",
+       "ago": 2
+      }
+     }
+    },
+    {
+     "why": "more steps than a recipe has",
+     "frame": {
+      "v": 1,
+      "type": "recipes",
+      "recipes": [
+       {
+        "id": "r00000000000000a1",
+        "rev": 1,
+        "name": "Lemon chicken with rice",
+        "serves": "Serves 4",
+        "time": "45 min",
+        "ingredients": 9,
+        "steps": 81,
+        "shown": "2026-12-22T21:10:00Z"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "recipe": {
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "kitchen",
+   "description": "One recipe whole: the answer to recipe_get. An ingredient that ends with a colon is a heading.",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id",
+    "rev",
+    "name",
+    "serves",
+    "time",
+    "ingredients",
+    "steps"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "recipe"
+    },
+    "id": {
+     "$ref": "#/$defs/recipe_id"
+    },
+    "rev": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 1000000000
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": {
+      "$const": "recipe_name_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "printable"
+    },
+    "serves": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": {
+      "$const": "recipe_short_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "printable"
+    },
+    "time": {
+     "type": "string",
+     "minLength": 0,
+     "maxLength": {
+      "$const": "recipe_short_most"
+     },
+     "x-length-unit": "utf16",
+     "x-text": "printable"
+    },
+    "ingredients": {
+     "type": "array",
+     "maxItems": {
+      "$const": "recipe_lines_most"
+     },
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": {
+       "$const": "recipe_line_most"
+      },
+      "x-length-unit": "utf16",
+      "x-text": "printable"
+     }
+    },
+    "steps": {
+     "type": "array",
+     "maxItems": {
+      "$const": "recipe_steps_most"
+     },
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": {
+       "$const": "recipe_step_most"
+      },
+      "x-length-unit": "utf16",
+      "x-text": "printable"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "recipe",
+     "id": "r00000000000000a1",
+     "rev": 2,
+     "name": "Lemon chicken with rice",
+     "serves": "Serves 4",
+     "time": "45 min",
+     "ingredients": [
+      "For the chicken:",
+      "4 chicken thighs",
+      "1 lemon, juice and zest"
+     ],
+     "steps": [
+      "Heat the oven to 400°F.",
+      "Rub the chicken with the lemon, then roast it for 35 minutes."
+     ]
+    },
+    {
+     "v": 1,
+     "type": "recipe",
+     "id": "r00000000000000a1",
+     "rev": 2,
+     "name": "Lemon chicken with rice",
+     "serves": "",
+     "time": "",
+     "ingredients": [
+      "For the chicken:",
+      "4 chicken thighs",
+      "1 lemon, juice and zest"
+     ],
+     "steps": []
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "an empty line",
+     "frame": {
+      "v": 1,
+      "type": "recipe",
+      "id": "r00000000000000a1",
+      "rev": 2,
+      "name": "Lemon chicken with rice",
+      "serves": "Serves 4",
+      "time": "45 min",
+      "ingredients": [
+       ""
+      ],
+      "steps": [
+       "Heat the oven to 400°F.",
+       "Rub the chicken with the lemon, then roast it for 35 minutes."
+      ]
+     }
+    },
+    {
+     "why": "steps as text",
+     "frame": {
+      "v": 1,
+      "type": "recipe",
+      "id": "r00000000000000a1",
+      "rev": 2,
+      "name": "Lemon chicken with rice",
+      "serves": "Serves 4",
+      "time": "45 min",
+      "ingredients": [
+       "For the chicken:",
+       "4 chicken thighs",
+       "1 lemon, juice and zest"
+      ],
+      "steps": "Heat the oven."
+     }
+    },
+    {
+     "why": "a field nobody knows",
+     "frame": {
+      "v": 1,
+      "type": "recipe",
+      "id": "r00000000000000a1",
+      "rev": 2,
+      "name": "Lemon chicken with rice",
+      "serves": "Serves 4",
+      "time": "45 min",
+      "ingredients": [
+       "For the chicken:",
+       "4 chicken thighs",
+       "1 lemon, juice and zest"
+      ],
+      "steps": [
+       "Heat the oven to 400°F.",
+       "Rub the chicken with the lemon, then roast it for 35 minutes."
+      ],
+      "url": "https://example.com/"
+     }
+    }
+   ]
+  },
+  "recipe_none": {
+   "x-direction": "gateway-to-tablet",
+   "x-validated-by": [
+    "runtime"
+   ],
+   "x-context": "kitchen",
+   "description": "It cannot be read now: gone, or the service is away.",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "recipe_none"
+    },
+    "id": {
+     "$ref": "#/$defs/recipe_id"
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "recipe_none",
+     "id": "r00000000000000a1"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "not an id",
+     "frame": {
+      "v": 1,
+      "type": "recipe_none",
+      "id": ""
+     }
+    }
+   ]
+  },
+  "recipe_get": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "kitchen",
+   "x-needs": {
+    "capabilities": [
+     "recipes-v1"
+    ]
+   },
+   "description": "This recipe, please.",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "recipe_get"
+    },
+    "id": {
+     "$ref": "#/$defs/recipe_id"
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "recipe_get",
+     "id": "r00000000000000a1"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "not an id",
+     "frame": {
+      "v": 1,
+      "type": "recipe_get",
+      "id": "../a"
+     }
+    }
+   ]
+  },
+  "recipe_remove": {
+   "x-direction": "tablet-to-gateway",
+   "x-validated-by": [
+    "gateway"
+   ],
+   "x-context": "kitchen",
+   "x-needs": {
+    "capabilities": [
+     "recipes-v1"
+    ]
+   },
+   "description": "Take it off the list. The page on the Pi can put it back.",
+   "type": "object",
+   "required": [
+    "v",
+    "type",
+    "id"
+   ],
+   "properties": {
+    "v": {
+     "$ref": "constants.json#/$defs/version"
+    },
+    "type": {
+     "const": "recipe_remove"
+    },
+    "id": {
+     "$ref": "#/$defs/recipe_id"
+    }
+   },
+   "additionalProperties": false,
+   "examples": [
+    {
+     "v": 1,
+     "type": "recipe_remove",
+     "id": "r00000000000000a1"
+    }
+   ],
+   "x-invalid-examples": [
+    {
+     "why": "no id",
+     "frame": {
+      "v": 1,
+      "type": "recipe_remove"
+     }
+    }
+   ]
+  }
+ }
+}

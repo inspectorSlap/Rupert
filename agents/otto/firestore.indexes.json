@@ -1,0 +1,46 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "gates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "unlocked",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "autoLockAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "messages",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "from",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "ASCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "judge_jobs",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "judge_images",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    }
+  ]
+}

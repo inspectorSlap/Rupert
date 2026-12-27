@@ -1,0 +1,14 @@
+{
+ "MediaContainer": {
+  "size": 0,
+  "Hub": [
+   {
+    "title": "Movies",
+    "type": "movie",
+    "hubIdentifier": "movie",
+    "size": 0,
+    "more": false
+   }
+  ]
+ }
+}

@@ -1,0 +1,984 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "house-v1.json",
+  "title": "The whole house on one tablet (house-v1)",
+  "x-contract": "house-v1",
+  "x-doc": "protocol/house-v1.md",
+  "x-capabilities": [
+    "house-v1"
+  ],
+  "x-contexts": {
+    "house": {
+      "description": "A gateway with the house, a session that advertised house-v1.",
+      "context": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "capabilities": [
+          "light-state-v1",
+          "house-v1"
+        ],
+        "house": {
+          "kitchen": {
+            "lights": {
+              "kitchen": {
+                "tones": false,
+                "modes": [
+                  "bright",
+                  "evening"
+                ]
+              },
+              "counter": {
+                "tones": false,
+                "modes": []
+              },
+              "table": {
+                "tones": false,
+                "modes": []
+              },
+              "corner_lamp": {
+                "tones": true,
+                "modes": []
+              },
+              "hall": {
+                "tones": false,
+                "modes": []
+              }
+            },
+            "scenes": [
+              "morning",
+              "cooking",
+              "dinner",
+              "evening",
+              "full_on"
+            ],
+            "tv": true
+          },
+          "bedroom": {
+            "lights": {
+              "kitchen": {
+                "tones": false,
+                "modes": [
+                  "bright",
+                  "evening"
+                ]
+              },
+              "counter": {
+                "tones": false,
+                "modes": []
+              },
+              "table": {
+                "tones": false,
+                "modes": []
+              },
+              "corner_lamp": {
+                "tones": true,
+                "modes": []
+              },
+              "hall": {
+                "tones": false,
+                "modes": []
+              }
+            },
+            "scenes": [
+              "morning",
+              "cooking",
+              "dinner",
+              "evening",
+              "full_on"
+            ],
+            "tv": false
+          }
+        }
+      },
+      "gateway": {
+        "devices": {
+          "tablet-one": "shared-frames-test-token-not-a-real-secret0"
+        },
+        "house": true
+      },
+      "runtime": {
+        "features": [
+          "house"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "capabilities": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "house",
+      "$ref": "transport-v1.json#/$defs/capabilities",
+      "examples": [
+        {
+          "v": 1,
+          "type": "capabilities",
+          "runtime": "rupert-surface/0.1-dev",
+          "schema_versions": [
+            1
+          ],
+          "controls": [
+            "text"
+          ],
+          "actions": [
+            "light-state-v1",
+            "house-v1"
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "out of its place",
+          "frame": {
+            "v": 1,
+            "type": "capabilities",
+            "runtime": "rupert-surface/0.1-dev",
+            "schema_versions": [
+              1
+            ],
+            "controls": [
+              "text"
+            ],
+            "actions": [
+              "light-state-v1",
+              "house-v1",
+              "groceries-v1"
+            ]
+          }
+        }
+      ]
+    },
+    "house_room": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "lights",
+        "scenes",
+        "room",
+        "tv"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": {
+            "$const": "room_label_most"
+          },
+          "x-length-unit": "utf16",
+          "x-text": "printable"
+        },
+        "lights": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "room_lights_most"
+          },
+          "items": {
+            "$ref": "room-lights-v1.json#/$defs/light_row"
+          },
+          "x-unique-by": "id"
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "room_scenes_most"
+          },
+          "items": {
+            "$ref": "room-lights-v1.json#/$defs/scene_row"
+          },
+          "x-unique-by": "id"
+        },
+        "room": {
+          "$ref": "room-lights-v1.json#/$defs/room_row"
+        },
+        "tv": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "on"
+              ],
+              "properties": {
+                "on": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "x-rules": [
+        "adjusted-are-lights"
+      ]
+    },
+    "house": {
+      "description": "Every room: its lights as room_lights shows one, and whether its TV is on.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "house",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "rooms"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "house"
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": {
+            "$const": "house_rooms_most"
+          },
+          "items": {
+            "$ref": "#/$defs/house_room"
+          },
+          "x-unique-by": "id"
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "house",
+          "rooms": [
+            {
+              "id": "kitchen",
+              "label": "Kitchen",
+              "lights": [
+                {
+                  "id": "kitchen",
+                  "label": "Kitchen",
+                  "area": "Kitchen",
+                  "available": true,
+                  "on": true,
+                  "level": 100,
+                  "tone": null,
+                  "tones": [],
+                  "mode": "bright",
+                  "modes": [
+                    "bright",
+                    "evening"
+                  ]
+                },
+                {
+                  "id": "corner_lamp",
+                  "label": "Corner lamp",
+                  "area": "Sitting",
+                  "available": true,
+                  "on": true,
+                  "level": 40,
+                  "tone": "warm",
+                  "tones": [
+                    "candle",
+                    "warm",
+                    "neutral",
+                    "daylight",
+                    "red",
+                    "green",
+                    "blue",
+                    "purple"
+                  ],
+                  "mode": null,
+                  "modes": []
+                },
+                {
+                  "id": "hall",
+                  "label": "Hall",
+                  "area": "Hall",
+                  "available": false,
+                  "on": null,
+                  "level": null,
+                  "tone": null,
+                  "tones": [],
+                  "mode": null,
+                  "modes": []
+                }
+              ],
+              "scenes": [
+                {
+                  "id": "morning",
+                  "label": "Morning",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "cooking",
+                  "label": "Cooking",
+                  "available": true,
+                  "active": false,
+                  "adjusted": [
+                    "kitchen",
+                    "hall"
+                  ]
+                },
+                {
+                  "id": "dinner",
+                  "label": "Dinner",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "evening",
+                  "label": "Evening",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "full_on",
+                  "label": "Full on",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                }
+              ],
+              "room": {
+                "available": true,
+                "any_on": true,
+                "all_on": false
+              },
+              "tv": null
+            },
+            {
+              "id": "bedroom",
+              "label": "Bedroom",
+              "lights": [
+                {
+                  "id": "kitchen",
+                  "label": "Kitchen",
+                  "area": "Kitchen",
+                  "available": true,
+                  "on": true,
+                  "level": 100,
+                  "tone": null,
+                  "tones": [],
+                  "mode": "bright",
+                  "modes": [
+                    "bright",
+                    "evening"
+                  ]
+                },
+                {
+                  "id": "corner_lamp",
+                  "label": "Corner lamp",
+                  "area": "Sitting",
+                  "available": true,
+                  "on": true,
+                  "level": 40,
+                  "tone": "warm",
+                  "tones": [
+                    "candle",
+                    "warm",
+                    "neutral",
+                    "daylight",
+                    "red",
+                    "green",
+                    "blue",
+                    "purple"
+                  ],
+                  "mode": null,
+                  "modes": []
+                },
+                {
+                  "id": "hall",
+                  "label": "Hall",
+                  "area": "Hall",
+                  "available": false,
+                  "on": null,
+                  "level": null,
+                  "tone": null,
+                  "tones": [],
+                  "mode": null,
+                  "modes": []
+                }
+              ],
+              "scenes": [
+                {
+                  "id": "morning",
+                  "label": "Morning",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "cooking",
+                  "label": "Cooking",
+                  "available": true,
+                  "active": false,
+                  "adjusted": [
+                    "kitchen",
+                    "hall"
+                  ]
+                },
+                {
+                  "id": "dinner",
+                  "label": "Dinner",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "evening",
+                  "label": "Evening",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "full_on",
+                  "label": "Full on",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                }
+              ],
+              "room": {
+                "available": true,
+                "any_on": true,
+                "all_on": false
+              },
+              "tv": {
+                "on": true
+              }
+            }
+          ]
+        },
+        {
+          "v": 1,
+          "type": "house",
+          "rooms": [
+            {
+              "id": "kitchen",
+              "label": "Kitchen",
+              "lights": [
+                {
+                  "id": "kitchen",
+                  "label": "Kitchen",
+                  "area": "Kitchen",
+                  "available": true,
+                  "on": true,
+                  "level": 100,
+                  "tone": null,
+                  "tones": [],
+                  "mode": "bright",
+                  "modes": [
+                    "bright",
+                    "evening"
+                  ]
+                },
+                {
+                  "id": "corner_lamp",
+                  "label": "Corner lamp",
+                  "area": "Sitting",
+                  "available": true,
+                  "on": true,
+                  "level": 40,
+                  "tone": "warm",
+                  "tones": [
+                    "candle",
+                    "warm",
+                    "neutral",
+                    "daylight",
+                    "red",
+                    "green",
+                    "blue",
+                    "purple"
+                  ],
+                  "mode": null,
+                  "modes": []
+                },
+                {
+                  "id": "hall",
+                  "label": "Hall",
+                  "area": "Hall",
+                  "available": false,
+                  "on": null,
+                  "level": null,
+                  "tone": null,
+                  "tones": [],
+                  "mode": null,
+                  "modes": []
+                }
+              ],
+              "scenes": [
+                {
+                  "id": "morning",
+                  "label": "Morning",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "cooking",
+                  "label": "Cooking",
+                  "available": true,
+                  "active": false,
+                  "adjusted": [
+                    "kitchen",
+                    "hall"
+                  ]
+                },
+                {
+                  "id": "dinner",
+                  "label": "Dinner",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "evening",
+                  "label": "Evening",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                },
+                {
+                  "id": "full_on",
+                  "label": "Full on",
+                  "available": true,
+                  "active": false,
+                  "adjusted": []
+                }
+              ],
+              "room": {
+                "available": true,
+                "any_on": true,
+                "all_on": false
+              },
+              "tv": {
+                "on": null
+              }
+            }
+          ]
+        }
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "one room twice",
+          "frame": {
+            "v": 1,
+            "type": "house",
+            "rooms": [
+              {
+                "id": "kitchen",
+                "label": "Kitchen",
+                "lights": [
+                  {
+                    "id": "kitchen",
+                    "label": "Kitchen",
+                    "area": "Kitchen",
+                    "available": true,
+                    "on": true,
+                    "level": 100,
+                    "tone": null,
+                    "tones": [],
+                    "mode": "bright",
+                    "modes": [
+                      "bright",
+                      "evening"
+                    ]
+                  },
+                  {
+                    "id": "corner_lamp",
+                    "label": "Corner lamp",
+                    "area": "Sitting",
+                    "available": true,
+                    "on": true,
+                    "level": 40,
+                    "tone": "warm",
+                    "tones": [
+                      "candle",
+                      "warm",
+                      "neutral",
+                      "daylight",
+                      "red",
+                      "green",
+                      "blue",
+                      "purple"
+                    ],
+                    "mode": null,
+                    "modes": []
+                  },
+                  {
+                    "id": "hall",
+                    "label": "Hall",
+                    "area": "Hall",
+                    "available": false,
+                    "on": null,
+                    "level": null,
+                    "tone": null,
+                    "tones": [],
+                    "mode": null,
+                    "modes": []
+                  }
+                ],
+                "scenes": [
+                  {
+                    "id": "morning",
+                    "label": "Morning",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "cooking",
+                    "label": "Cooking",
+                    "available": true,
+                    "active": false,
+                    "adjusted": [
+                      "kitchen",
+                      "hall"
+                    ]
+                  },
+                  {
+                    "id": "dinner",
+                    "label": "Dinner",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "evening",
+                    "label": "Evening",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "full_on",
+                    "label": "Full on",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  }
+                ],
+                "room": {
+                  "available": true,
+                  "any_on": true,
+                  "all_on": false
+                },
+                "tv": null
+              },
+              {
+                "id": "kitchen",
+                "label": "Kitchen",
+                "lights": [
+                  {
+                    "id": "kitchen",
+                    "label": "Kitchen",
+                    "area": "Kitchen",
+                    "available": true,
+                    "on": true,
+                    "level": 100,
+                    "tone": null,
+                    "tones": [],
+                    "mode": "bright",
+                    "modes": [
+                      "bright",
+                      "evening"
+                    ]
+                  },
+                  {
+                    "id": "corner_lamp",
+                    "label": "Corner lamp",
+                    "area": "Sitting",
+                    "available": true,
+                    "on": true,
+                    "level": 40,
+                    "tone": "warm",
+                    "tones": [
+                      "candle",
+                      "warm",
+                      "neutral",
+                      "daylight",
+                      "red",
+                      "green",
+                      "blue",
+                      "purple"
+                    ],
+                    "mode": null,
+                    "modes": []
+                  },
+                  {
+                    "id": "hall",
+                    "label": "Hall",
+                    "area": "Hall",
+                    "available": false,
+                    "on": null,
+                    "level": null,
+                    "tone": null,
+                    "tones": [],
+                    "mode": null,
+                    "modes": []
+                  }
+                ],
+                "scenes": [
+                  {
+                    "id": "morning",
+                    "label": "Morning",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "cooking",
+                    "label": "Cooking",
+                    "available": true,
+                    "active": false,
+                    "adjusted": [
+                      "kitchen",
+                      "hall"
+                    ]
+                  },
+                  {
+                    "id": "dinner",
+                    "label": "Dinner",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "evening",
+                    "label": "Evening",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  },
+                  {
+                    "id": "full_on",
+                    "label": "Full on",
+                    "available": true,
+                    "active": false,
+                    "adjusted": []
+                  }
+                ],
+                "room": {
+                  "available": true,
+                  "any_on": true,
+                  "all_on": false
+                },
+                "tv": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "house_set": {
+      "description": "One request for one room, or off for the house.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": [
+        "gateway"
+      ],
+      "x-context": "house",
+      "x-needs": {
+        "context": [
+          "house"
+        ],
+        "capabilities": [
+          "house-v1"
+        ]
+      },
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "event_id",
+        "room",
+        "target",
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "house_set"
+        },
+        "event_id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "room": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "target": {
+          "$ref": "constants.json#/$defs/name_id"
+        },
+        "kind": {
+          "enum": {
+            "$const": "room_light_kinds"
+          }
+        },
+        "value": true
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "house_set",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "kitchen",
+          "target": "room",
+          "kind": "scene",
+          "value": "dinner"
+        },
+        {
+          "v": 1,
+          "type": "house_set",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "kitchen",
+          "target": "counter",
+          "kind": "level",
+          "value": 40
+        },
+        {
+          "v": 1,
+          "type": "house_set",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "house",
+          "target": "room",
+          "kind": "power",
+          "value": false
+        },
+        {
+          "v": 1,
+          "type": "house_set",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "kitchen",
+          "target": "tv",
+          "kind": "power",
+          "value": false
+        },
+        {
+          "v": 1,
+          "type": "house_set",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "room": "house",
+          "target": "tv",
+          "kind": "power",
+          "value": false
+        }
+      ],
+      "x-rules": [
+        "house-set-request"
+      ],
+      "x-invalid-examples": [
+        {
+          "why": "the house on",
+          "frame": {
+            "v": 1,
+            "type": "house_set",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "house",
+            "target": "room",
+            "kind": "power",
+            "value": true
+          }
+        },
+        {
+          "why": "a room it does not have",
+          "frame": {
+            "v": 1,
+            "type": "house_set",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "attic",
+            "target": "room",
+            "kind": "power",
+            "value": false
+          }
+        },
+        {
+          "why": "a TV on",
+          "frame": {
+            "v": 1,
+            "type": "house_set",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "kitchen",
+            "target": "tv",
+            "kind": "power",
+            "value": true
+          }
+        },
+        {
+          "why": "the TV of a room without one",
+          "frame": {
+            "v": 1,
+            "type": "house_set",
+            "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+            "room": "bedroom",
+            "target": "tv",
+            "kind": "power",
+            "value": false
+          }
+        }
+      ]
+    },
+    "house_result": {
+      "description": "What became of it.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": [
+        "runtime"
+      ],
+      "x-context": "house",
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "event_id",
+        "execution"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "constants.json#/$defs/version"
+        },
+        "type": {
+          "const": "house_result"
+        },
+        "event_id": {
+          "$ref": "constants.json#/$defs/uuid"
+        },
+        "execution": {
+          "enum": {
+            "$const": "group_executions"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {
+          "v": 1,
+          "type": "house_result",
+          "event_id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+          "execution": "state-confirmed"
+        }
+      ]
+    }
+  }
+}

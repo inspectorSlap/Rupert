@@ -1,0 +1,3980 @@
+/* Otto kiosk design system v2 — techy / sciency, geometric, neon accents.
+   Dark by default (bedroom device, all-evening); [data-mood="night"] calms it
+   for quiet hours. Unbranded original look inspired by a friendly two-tone tech
+   face + Geometry-Dash geometry. 1920×1080 landscape; tap targets ≥ 64px. */
+
+:root {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --bg: #070b14;
+  --panel: #0e1524;
+  --panel-2: #131d31;
+  --line: rgba(132, 164, 226, 0.14);
+  --line-2: rgba(132, 164, 226, 0.28);
+
+  --ink: #e8eeff;
+  --ink-dim: #93a1c4;
+  --ink-faint: #55617e;
+
+  --cyan: #38e1ff;
+  --blue: #4c8dff;
+  --violet: #a78bfa;
+  --magenta: #ff5cd6;
+  --lime: #9be85b;
+  --amber: #ffc24b;
+  --red: #ff5a6e;
+
+  --radius: 16px;
+  --radius-sm: 11px;
+  --tap: 68px;
+  --glow: 0 0 24px rgba(56, 225, 255, 0.28);
+  --glow-1: rgba(56, 141, 255, 0.12); /* body backdrop glow (top-right); skins retint these */
+  --glow-2: rgba(167, 139, 250, 0.1); /* body backdrop glow (bottom-left) */
+  --grid: rgba(120, 160, 255, 0.045);
+  --dim: 1;
+}
+
+[data-mood='night'] {
+  --bg: #04060d;
+  --panel: #090e1a;
+  --panel-2: #0c1526;
+  --ink: #cdd6f0;
+  --ink-dim: #6f7c9d;
+  --grid: rgba(120, 160, 255, 0.03);
+  --dim: 0.82;
+}
+
+/* Morning / daytime — light techy. Same neon accents, tuned for a bright ground. */
+[data-mood='day'] {
+  --bg: #e9eff9;
+  --panel: #ffffff;
+  --panel-2: #f4f8ff;
+  --line: rgba(28, 45, 82, 0.12);
+  --line-2: rgba(28, 45, 82, 0.2);
+  --ink: #17233d;
+  --ink-dim: #55637f;
+  --ink-faint: #93a1bd;
+  --cyan: #0e9dbf;
+  --blue: #2563eb;
+  --violet: #7c3aed;
+  --magenta: #db2777;
+  --lime: #4d9a0f;
+  --amber: #c2740a;
+  --red: #dc2626;
+  --grid: rgba(40, 80, 160, 0.055);
+  --glow: 0 0 20px rgba(14, 157, 191, 0.18);
+  --dim: 1;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-family: var(--font-display);
+  color: var(--ink);
+  background:
+    linear-gradient(0deg, var(--grid) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 44px 100%,
+    radial-gradient(1200px 700px at 80% -10%, var(--glow-1), transparent 60%),
+    radial-gradient(1000px 800px at -5% 110%, var(--glow-2), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+  cursor: none; /* touchscreen kiosk — hide the parked OS mouse pointer */
+}
+/* The wall has no mouse: Chromium still parks a pointer where the last tap landed, and any element
+   with its own cursor (every button) would show it. Hide it on everything — except in a local dev
+   build (html.dev, set in main.tsx), where a real mouse drives the kiosk. */
+html:not(.dev),
+html:not(.dev) *,
+html:not(.dev) *::before,
+html:not(.dev) *::after {
+  cursor: none !important;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* ---------------- App shell ---------------- */
+.shell {
+  height: 100vh;
+  width: 100vw;
+  display: grid;
+  grid-template-columns: 216px 1fr;
+  filter: brightness(var(--dim));
+  transition: filter 500ms ease;
+}
+
+/* ---------------- Side nav ---------------- */
+.nav {
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: 26px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 20px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.brand .mark {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+.brand .name {
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.04em;
+}
+.brand .tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.14em;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.nav-item:hover {
+  color: var(--ink);
+  background: rgba(132, 164, 226, 0.06);
+}
+.nav-item.active {
+  color: var(--ink);
+  background: rgba(56, 225, 255, 0.1);
+  border-color: rgba(56, 225, 255, 0.3);
+}
+.nav-item .gi {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: currentColor;
+}
+.nav-item .soon {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.nav-spacer {
+  flex: 1;
+}
+.nav-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+}
+
+/* ---------------- Main ---------------- */
+/* Touch floor — every interactive control is at least a comfortable tap target, so no UI
+   element ends up a tiny "chocolate chip". Systemic: individual controls needn't set it. */
+button {
+  min-height: 44px;
+}
+.g-hold,
+.dev-mood {
+  min-width: 44px;
+}
+
+.main {
+  min-width: 0;
+  padding: clamp(22px, 2.6vh, 40px) clamp(26px, 2.4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vh, 28px);
+  overflow: hidden;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.datestack .day {
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1vw, 16px);
+  letter-spacing: 0.24em;
+  color: var(--cyan);
+}
+.datestack .date {
+  font-size: clamp(26px, 2.4vw, 40px);
+  font-weight: 600;
+}
+.clock {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(40px, 4.4vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.clock .sec {
+  color: var(--ink-dim);
+}
+.clock .ampm {
+  font-size: 0.36em;
+  color: var(--ink-dim);
+  margin-left: 0.3em;
+  letter-spacing: 0.1em;
+}
+
+/* card base */
+.card {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(16px, 1.5vw, 26px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+/* The list inside a panel scrolls; the panel itself never grows the page. */
+.scrolllist {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1vh, 14px);
+}
+
+/* ── Comms: master–detail (list + right pane) ───────────────────────── */
+.comms-body {
+  display: flex;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+.comms-body .contact {
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 0;
+}
+.comms-body .cbtn {
+  flex: none;
+  width: 54px;
+  height: 54px;
+}
+.conv-list {
+  flex: 1;
+}
+.conv-cell {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.conv-cell.active {
+  border-color: var(--cyan);
+  background: rgba(56, 225, 255, 0.07);
+}
+.conv-body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(14px, 1vw, 17px);
+}
+.conv-meta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.conv-meta .chtag {
+  margin-left: 0;
+}
+.convtime {
+  white-space: nowrap;
+}
+.convcount {
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--cyan);
+  color: #05131a;
+  font-weight: 700;
+}
+.conv-view,
+.compose-inline {
+  gap: 12px;
+}
+.conv-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.conv-back {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+.conv-msgs {
+  flex: 1;
+}
+.conv-reply {
+  flex: none;
+  height: var(--tap);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--cyan);
+  color: #05131a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+}
+.compose-inline .transcript {
+  flex: 1;
+  min-height: 0;
+  font-size: clamp(15px, 1.05vw, 18px);
+}
+.compose-inline .compose-title {
+  font-size: clamp(17px, 1.3vw, 21px);
+}
+.compose-inline .bigmic,
+.compose-inline .sendbtn {
+  height: 52px;
+  font-size: clamp(14px, 1vw, 16px);
+}
+.compose-inline .bigmic .cgi {
+  width: 20px;
+  height: 20px;
+}
+/* Header / contact bar / add button keep their size; only the list scrolls. */
+.card > .card-h,
+.card > .contact,
+.card > .note-add {
+  flex: none;
+}
+/* Full-screen nav views (Messages/Notes) — the panel fills the main area. */
+.main > .card {
+  flex: 1 1 0;
+}
+.card .card-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: var(--ink-dim);
+  margin-bottom: 14px;
+}
+
+/* ---------------- Hero: Otto + Now/Next ---------------- */
+/* ── Day headline (tiers 1 & 2): a slim "coming up this week" strip that escalates to a
+   bold hero on a genuinely big-event day. Nothing scheduled → the component renders nothing. */
+.headline {
+  flex: 0 0 auto;
+}
+.headline.strip {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 26px);
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--panel) 70%, transparent);
+}
+.hl-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  flex: none;
+}
+.hl-list {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+.hl-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(132, 164, 226, 0.05);
+  white-space: nowrap;
+}
+.hl-chip.special {
+  border-color: color-mix(in srgb, var(--amber) 42%, transparent);
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
+}
+.hl-day {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  font-weight: 700;
+}
+.hl-chip.special .hl-day {
+  color: var(--amber);
+}
+.hl-lbl {
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 600;
+}
+.hl-t {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+/* HERO — a genuinely big-event day takes over the headline. */
+.headline.hero {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(12px, 1.4vw, 22px);
+  padding: clamp(12px, 1.4vh, 20px) clamp(18px, 1.8vw, 28px);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-left: 5px solid var(--amber);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--amber) 18%, var(--panel)), var(--panel) 70%);
+}
+.headline.hero .hl-k {
+  color: var(--amber);
+  font-weight: 700;
+  font-size: 13px;
+}
+.hl-big {
+  font-size: clamp(24px, 2.6vw, 44px);
+  font-weight: 700;
+  line-height: 1;
+}
+.hl-time {
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.2vw, 20px);
+  color: var(--amber);
+  font-weight: 700;
+}
+.hl-then {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.9vw, 14px);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+/* ── Reminder lane: standing day/week NOTES (wear green, spirit week) — its own slim band
+   with the violet "note" accent, distinct from the amber event headline. Collapses when
+   there's nothing to remember. ─────────────────────────────────────────────────────── */
+.reminders {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--violet) 26%, transparent);
+  border-left: 4px solid var(--violet);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+}
+.rm-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: color-mix(in srgb, var(--violet) 72%, var(--ink-dim));
+  white-space: nowrap;
+  flex: none;
+}
+.rm-list {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+.rm-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(132, 164, 226, 0.05);
+  white-space: nowrap;
+}
+.rm-chip.now {
+  border-color: color-mix(in srgb, var(--violet) 46%, transparent);
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+}
+.rm-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--cyan);
+}
+.rm-chip.now .rm-tag {
+  color: var(--violet);
+}
+.rm-lbl {
+  font-size: clamp(13px, 1vw, 16px);
+  font-weight: 600;
+}
+
+.hero {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: clamp(18px, 1.8vw, 30px);
+  min-height: 0;
+}
+.otto-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(120% 90% at 50% 20%, rgba(56, 141, 255, 0.12), transparent 60%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.otto-stage {
+  width: min(15vw, 210px);
+  height: min(15vw, 210px);
+}
+.otto-say {
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1vw, 16px);
+  color: var(--ink-dim);
+  text-align: center;
+  min-height: 1.4em;
+}
+
+/* ---- Guidance tile: NOW + NEXT merged into one fixed-height card ---- */
+.guide {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: clamp(300px, 33vh, 352px); /* FIXED — never grows with content (core rule: no jiggle) */
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  padding: clamp(18px, 1.8vw, 28px);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--acc, var(--cyan)) 16%, var(--panel)), var(--panel));
+}
+.guide::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--acc, var(--cyan));
+  box-shadow: 0 0 24px var(--acc, var(--cyan));
+}
+.g-cur {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.g-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.g-k {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--acc, var(--cyan));
+}
+.g-time {
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: var(--ink-dim);
+}
+/* right cluster of the NOW header: time + the "already did it" pill */
+.g-top-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+/* "already did it" — self-complete the current phase; drops it and reflows the day */
+.g-done {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.85vw, 13px);
+  letter-spacing: 0.04em;
+  color: var(--acc, var(--cyan));
+  background: color-mix(in srgb, var(--acc, var(--cyan)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--acc, var(--cyan)) 45%, transparent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+.g-done:hover {
+  background: color-mix(in srgb, var(--acc, var(--cyan)) 24%, transparent);
+}
+.g-done:active {
+  transform: scale(0.95);
+}
+/* "can't go — move to Saturday" — relocate a once-weekly class to its makeup day */
+.g-makeup {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.85vw, 13px);
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+.g-makeup:hover {
+  background: color-mix(in srgb, var(--amber) 24%, transparent);
+}
+.g-makeup:active {
+  transform: scale(0.95);
+}
+.g-phase {
+  font-size: clamp(30px, 3.2vw, 54px);
+  font-weight: 700;
+  line-height: 1.02;
+  margin: 4px 0 8px;
+}
+.g-detail {
+  font-size: clamp(15px, 1.25vw, 21px);
+  color: var(--ink);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.g-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--ink-dim);
+}
+.g-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(18px, 1.8vw, 30px);
+}
+.g-words {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* A word from a parent or Otto — beside the words, in the tile's empty half, tinted by sender (lib/parents.ts). */
+.g-nudge {
+  flex: 0 1 46%;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--nudge, var(--cyan)) 34%, transparent);
+  border-left: 3px solid var(--nudge, var(--cyan));
+  background: color-mix(in srgb, var(--nudge, var(--cyan)) 10%, transparent);
+}
+.g-nudge-text {
+  font-size: clamp(15px, 1.3vw, 22px);
+  line-height: 1.28;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.g-nudge-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.g-nudge-from {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--nudge, var(--cyan));
+  font-weight: 700;
+}
+.g-nudge-cta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+/* NEXT, inside the guide tile */
+.g-next {
+  flex: none;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.g-next-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.g-next-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.g-next-lbl {
+  font-size: clamp(17px, 1.5vw, 26px);
+  font-weight: 600;
+}
+.g-next-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(13px, 1.15vw, 19px);
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.g-prep {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-next.alert {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--amber) 22%, var(--panel)), var(--panel));
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.g-next.alert .g-next-k,
+.g-next.alert .g-next-count {
+  color: var(--amber);
+}
+/* GET READY face of the tile — the ONE place the tile shows checkboxes */
+.g-phase.gr {
+  font-size: clamp(24px, 2.4vw, 38px);
+  margin: 2px 0 12px;
+}
+.gr-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+.g-reward {
+  flex: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.05vw, 17px);
+  color: var(--ink-dim);
+}
+.g-reward.on {
+  color: var(--lime);
+  font-weight: 700;
+}
+
+/* ── ⏸ pause control — the "bathroom button", small in the tile header ── */
+.g-hold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--ink-dim);
+  background: color-mix(in srgb, var(--ink-dim) 10%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease, color 0.15s ease;
+}
+.g-hold:hover {
+  color: var(--cyan);
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+.g-hold:active {
+  transform: scale(0.92);
+}
+
+/* ── PAUSED face — calm, non-alarming; one big resume (Otto waits) ── */
+.guide.paused {
+  justify-content: space-between;
+}
+.guide.paused .g-phase {
+  color: var(--cyan);
+}
+.g-held-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  flex: none;
+}
+.g-pause-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.g-resume {
+  flex: none;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: clamp(16px, 1.4vw, 22px);
+  letter-spacing: 0.04em;
+  color: #0b1220;
+  background: var(--cyan);
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  min-height: var(--tap);
+  cursor: pointer;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--cyan) 45%, transparent);
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.g-resume:hover {
+  filter: brightness(1.08);
+}
+.g-resume:active {
+  transform: scale(0.96);
+}
+
+/* ── ⏳ WAITING face — an overdue goal + a light check-in (state-not-clock) ── */
+.guide.waiting {
+  justify-content: space-between;
+}
+.guide.waiting .g-k {
+  color: var(--amber);
+}
+.g-waiting-more {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--amber);
+  flex: none;
+}
+/* inline "still on your list" reminder on the NOW face mid-phase */
+.g-waiting-hint {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1vw, 15px);
+  letter-spacing: 0.03em;
+  color: var(--amber);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-wait-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.g-wa {
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.05vw, 16px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: rgba(132, 164, 226, 0.05);
+  color: var(--ink);
+  transition: background 0.15s ease, transform 0.08s ease;
+}
+.g-wa:active {
+  transform: scale(0.96);
+}
+.g-wa.done {
+  color: #0b1220;
+  background: var(--lime);
+  border-color: var(--lime);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--lime) 40%, transparent);
+}
+.g-wa.need {
+  color: var(--cyan);
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+.g-wa.skip {
+  color: var(--ink-dim);
+}
+.g-wa.skip:hover {
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 45%, transparent);
+}
+
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgba(132, 164, 226, 0.05);
+  font-size: clamp(16px, 1.15vw, 22px);
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ink);
+}
+.task .box {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 2px solid var(--line-2);
+  display: grid;
+  place-items: center;
+}
+.task.done {
+  color: var(--ink-dim);
+  border-color: transparent;
+  background: rgba(155, 232, 91, 0.08);
+}
+.task.done .label {
+  text-decoration: line-through;
+}
+.task.done .box {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.task .hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--amber);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 194, 75, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 34px 2px rgba(255, 194, 75, 0.35);
+  }
+}
+
+/* ---------------- Week view ---------------- */
+.weekgrid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(8px, 0.7vw, 12px);
+}
+.wk-day {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+.wk-day.today {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan), 0 0 24px rgba(56, 225, 255, 0.14);
+}
+.wk-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.wk-dow {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--ink-dim);
+}
+.wk-num {
+  font-size: 20px;
+  font-weight: 700;
+}
+.wk-day.today .wk-dow,
+.wk-day.today .wk-num {
+  color: var(--cyan);
+}
+.wk-today {
+  margin-left: auto;
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #04121b;
+  background: var(--cyan);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+.wk-list {
+  flex: 1 1 0;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.wk-item {
+  border-left: 3px solid var(--acc, var(--ink-dim));
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: color-mix(in srgb, var(--acc, var(--ink-dim)) 9%, var(--panel));
+}
+.wk-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+.wk-label {
+  font-size: clamp(13px, 0.95vw, 15px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.wk-detail {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height: 1.2;
+}
+.wk-empty {
+  margin: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+}
+
+/* ---------------- Timeline ---------------- */
+/* The day rail — events spaced by real time, base states (free/school/sleep) as bands. */
+/* ── Stats ribbon (the gamification sliver under the hero) ── */
+.stats {
+  flex: 0 0 auto;
+  display: flex;
+  gap: clamp(10px, 1.2vw, 18px);
+}
+.stat {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--sc, var(--ink-dim));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+}
+.stat.streak {
+  --sc: var(--amber);
+}
+.stat.tokens {
+  --sc: var(--cyan);
+}
+.stat.done {
+  --sc: var(--lime);
+}
+.stat.bed {
+  --sc: var(--violet);
+}
+.stat-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-v {
+  font-size: clamp(17px, 1.6vw, 25px);
+  font-weight: 700;
+  color: var(--sc, var(--ink));
+  line-height: 1.05;
+}
+.stat-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.rail {
+  position: relative; /* the single now-marker is positioned against the rail */
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow: hidden;
+  height: clamp(132px, 17vh, 184px); /* FIXED — no jiggle; the day run is the star of the lower third */
+}
+/* an EVENT tile: sized by its real duration (flex-grow set inline ∝ minutes), with a
+   readable floor so a 20-min block is still tappable — the farm trip visibly dwarfs it. */
+.rl-ev {
+  flex-grow: 1; /* overridden inline per event (∝ duration) */
+  flex-shrink: 1;
+  flex-basis: clamp(74px, 5.4vw, 98px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  background: var(--panel);
+  position: relative;
+  opacity: 0.62;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    opacity 200ms ease,
+    border-color 200ms ease;
+}
+/* "YOU ARE HERE" — a clock-accurate vertical marker at the real-time point, placed at a
+   fraction within whichever segment holds `now`. A small downward pointer tops the line. */
+.rl-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  z-index: 3;
+  pointer-events: none;
+  transition: left 0.8s ease-out; /* glides to the exact time point — never snaps or jumps */
+}
+.rl-now::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--cyan);
+}
+.rl-ev.cur {
+  opacity: 1;
+  border-color: var(--acc, var(--cyan));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--acc, var(--cyan)) 14%, var(--panel)), var(--panel));
+}
+.rl-ev.nowev {
+  opacity: 1;
+}
+.rl-ev.past {
+  opacity: 0.4;
+}
+.rl-ev .t {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--acc, var(--ink-dim));
+}
+.rl-ev .n {
+  font-size: clamp(12.5px, 0.95vw, 15.5px);
+  font-weight: 600;
+  margin-top: 3px;
+  line-height: 1.15;
+  /* wrap to two lines instead of truncating — "Get ready for school" stays readable */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rl-ev .d {
+  font-size: clamp(11px, 0.82vw, 13.5px);
+  color: var(--ink-dim);
+  line-height: 1.25;
+  margin-top: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rl-ev .bar {
+  height: 4px;
+  border-radius: 4px;
+  margin-top: auto; /* pin the bar to the bottom so 1- and 2-line tiles line up */
+  background: var(--acc, var(--cyan));
+  opacity: 0.35;
+}
+.rl-ev.cur .bar {
+  opacity: 1;
+}
+/* a BASE state: the underlying condition, NOT an event. */
+.rl-base {
+  min-width: 6px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.rl-base-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+/* FREE is just a thin green connector line — no box (a filled box makes downtime look
+   like something to fill; the line reads as "you're simply free here"). */
+.rl-base.free {
+  background: none;
+  color: var(--lime);
+}
+.rl-base.free::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.rl-base.free.now::before {
+  opacity: 1;
+  height: 4px;
+  box-shadow: 0 0 8px currentColor;
+}
+/* SCHOOL / SLEEP are the "away" states — a small, soft labeled band. Deliberately short
+   and width-capped: you don't act on them, so they shouldn't dominate the rail. */
+.rl-base.school,
+.rl-base.sleep {
+  align-self: center;
+  height: 40px;
+  max-width: clamp(58px, 8vw, 130px);
+}
+.rl-base.school {
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+  color: var(--blue);
+}
+.rl-base.sleep {
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  color: var(--violet);
+}
+.rl-base.school.now,
+.rl-base.sleep.now {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+.rl-base.now .rl-base-lbl {
+  opacity: 0.95;
+}
+
+/* ---------------- Bottom: messages + notes ---------------- */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(16px, 1.6vw, 26px);
+  min-height: 0;
+  flex: 1 1 0;
+}
+.msg,
+.note {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  background: rgba(132, 164, 226, 0.04);
+}
+.msg .who {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  padding: 4px 10px;
+  border-radius: 6px;
+  height: fit-content;
+  white-space: nowrap;
+}
+/* A parent's colour comes from lib/parents.ts; the child's own is cyan. */
+.msg .who {
+  color: var(--who, var(--cyan));
+  border: 1px solid color-mix(in srgb, var(--who, var(--cyan)) 45%, transparent);
+}
+.msg .body,
+.note .body {
+  font-size: clamp(15px, 1.1vw, 20px);
+  color: var(--ink);
+  line-height: 1.35;
+}
+.msg .time,
+.note .time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+.chtag {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+/* A conversation (a message + its replies) collapses into one tappable box. */
+.thread {
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: rgba(132, 164, 226, 0.05);
+  cursor: pointer;
+  overflow: hidden;
+}
+.thread.open {
+  border-color: color-mix(in srgb, var(--cyan) 50%, var(--line-2));
+}
+.thread .msg {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.thread .msg + .msg {
+  border-top: 1px solid var(--line);
+}
+.thread-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  padding: 6px 14px 9px;
+  letter-spacing: 0.04em;
+}
+.note .body {
+  color: var(--ink-dim);
+}
+.note-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--tap);
+  padding: 0 16px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--radius-sm);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+}
+
+/* placeholder views (room to grow) */
+.stub {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.stub .big {
+  font-size: clamp(28px, 3vw, 52px);
+  font-weight: 700;
+}
+.stub .sm {
+  font-family: var(--font-mono);
+  color: var(--ink-dim);
+  margin-top: 10px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------- Contact bar (reach a parent) ---------------- */
+.contact {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cbtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 44px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(15px, 1.05vw, 20px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cbtn .cgi {
+  width: 24px;
+  height: 24px;
+}
+.cbtn.chat {
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+  color: var(--cyan);
+}
+.cbtn.face {
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+  color: var(--blue);
+}
+.cbtn.email {
+  border-color: color-mix(in srgb, var(--violet) 55%, transparent);
+  color: var(--violet);
+}
+
+/* ---------------- Settings ---------------- */
+.settings {
+  max-width: 720px;
+  padding-top: 10px;
+}
+.settings h2 {
+  font-size: clamp(28px, 2.6vw, 44px);
+  margin-bottom: 24px;
+}
+.setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.setlabel {
+  font-size: clamp(18px, 1.4vw, 24px);
+  font-weight: 600;
+}
+.sethint {
+  color: var(--ink-dim);
+  font-size: clamp(13px, 1vw, 16px);
+  margin-top: 4px;
+}
+.segmented {
+  display: flex;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.seg {
+  height: 56px;
+  padding: 0 24px;
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.seg.on {
+  background: var(--cyan);
+  color: #05131a;
+  font-weight: 700;
+}
+.testbtn {
+  margin-top: 30px;
+  height: var(--tap);
+  padding: 0 32px;
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--amber) 14%, transparent);
+  color: var(--amber);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 1.3vw, 22px);
+  cursor: pointer;
+}
+
+/* ---------------- Flashy transition alarm ---------------- */
+.alarm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--acc) 30%, #05070e);
+  animation: alarmbg 1.1s ease-in-out infinite;
+}
+@keyframes alarmbg {
+  0%,
+  100% {
+    background: color-mix(in srgb, var(--acc) 24%, #05070e);
+  }
+  50% {
+    background: color-mix(in srgb, var(--acc) 56%, #05070e);
+  }
+}
+.alarm-stripes {
+  position: absolute;
+  inset: -40%;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 64px,
+    color-mix(in srgb, var(--acc) 22%, transparent) 64px 128px
+  );
+  animation: alarmslide 0.9s linear infinite;
+  opacity: 0.5;
+}
+@keyframes alarmslide {
+  to {
+    transform: translateX(181px);
+  }
+}
+.alarm-card {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 64px;
+}
+.alarm-k {
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
+  color: #fff;
+  font-size: clamp(16px, 1.4vw, 22px);
+  animation: alarmblink 0.8s steps(1) infinite;
+}
+@keyframes alarmblink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.alarm-otto {
+  width: min(20vw, 240px);
+  height: min(20vw, 240px);
+}
+.alarm-phase {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(48px, 6.4vw, 112px);
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 6px 44px rgba(0, 0, 0, 0.4);
+}
+.alarm-sub {
+  font-family: var(--font-mono);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(16px, 1.4vw, 24px);
+}
+.alarm-go {
+  margin-top: 18px;
+  height: 92px;
+  padding: 0 68px;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #10151f;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(24px, 2.4vw, 40px);
+  cursor: pointer;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.4);
+  animation: alarmgo 1.1s ease-in-out infinite;
+}
+@keyframes alarmgo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* alarm "don't forget" checklist */
+.alarm-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 860px;
+  margin-top: 4px;
+}
+.atask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(18px, 1.6vw, 26px);
+  cursor: pointer;
+}
+.atask .abox {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  display: grid;
+  place-items: center;
+  color: var(--acc);
+}
+.atask.done {
+  background: #fff;
+  color: var(--acc);
+}
+.atask.done .abox {
+  background: #fff;
+  border-color: #fff;
+}
+.atask.done .alabel {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+.ahint {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.7em;
+  opacity: 0.8;
+}
+.alarm-go.allset {
+  background: var(--lime);
+  color: #0a1a05;
+}
+
+/* compose (voice-first contact) */
+.compose {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 14, 0.72);
+  backdrop-filter: blur(6px);
+}
+.compose-card {
+  width: min(900px, 92vw);
+  max-height: 94vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: clamp(18px, 1.8vw, 30px);
+}
+.compose-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.compose-title {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 40px);
+}
+.to-toggle {
+  display: flex;
+  flex-wrap: wrap; /* many or long names take a second row */
+  min-width: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 24px;
+  overflow: hidden;
+}
+/* With one parent there is no choice, only who it goes to. */
+.to-one {
+  color: var(--ink-dim);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+}
+.toseg {
+  height: 46px;
+  padding: 0 22px;
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  cursor: pointer;
+}
+.toseg.on {
+  background: var(--cyan);
+  color: #05131a;
+}
+.compose-x {
+  flex: none;
+  margin-left: auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 20px;
+  cursor: pointer;
+}
+.transcript {
+  min-height: clamp(92px, 13vh, 150px);
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  resize: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(132, 164, 226, 0.05);
+  padding: 18px 22px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.8vw, 30px);
+  line-height: 1.35;
+  color: var(--ink);
+}
+/* secondary "tap to talk instead" — small, above the on-screen keyboard (mic rarely works) */
+.mic-inline {
+  margin-top: 12px;
+  height: 52px;
+  font-size: clamp(14px, 1.1vw, 18px);
+  opacity: 0.75;
+}
+/* ── on-screen keyboard (the kiosk has no physical keyboard) ── */
+.kbd {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.8vh, 10px);
+  margin-top: 16px;
+  width: 100%;
+}
+.kbd-row {
+  display: flex;
+  gap: clamp(5px, 0.6vw, 9px);
+  justify-content: center;
+}
+.kbd-key {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: clamp(46px, 7vh, 62px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.6vw, 24px);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.1s ease, transform 0.06s ease;
+}
+.kbd-key:active {
+  transform: scale(0.94);
+  background: color-mix(in srgb, var(--cyan) 18%, var(--panel));
+}
+.kbd-key.func {
+  flex: 1.4 1 0;
+  color: var(--ink-dim);
+  font-size: clamp(15px, 1.3vw, 20px);
+}
+.kbd-key.func.on {
+  color: #0b1220;
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.kbd-key.space {
+  flex: 5 1 0;
+  font-size: clamp(13px, 1.1vw, 16px);
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+}
+.kbd-key.send {
+  flex: 2.4 1 0;
+  color: #0b1220;
+  background: var(--lime);
+  border-color: var(--lime);
+  font-weight: 700;
+}
+.kbd-key.send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.transcript:focus {
+  outline: none;
+  border-color: var(--cyan);
+  background: rgba(132, 164, 226, 0.08);
+}
+.transcript::placeholder {
+  color: var(--ink-faint);
+}
+.micnote {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.compose-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 22px;
+}
+.bigmic {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 88px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: rgba(132, 164, 226, 0.06);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(18px, 1.6vw, 26px);
+  cursor: pointer;
+}
+.bigmic .cgi {
+  width: 28px;
+  height: 28px;
+}
+.bigmic.on {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.bigmic.call {
+  background: var(--cyan);
+  color: #05131a;
+  border-color: var(--cyan);
+}
+.bigmic.call.on {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+.sendbtn {
+  height: 88px;
+  padding: 0 40px;
+  border: none;
+  border-radius: 16px;
+  background: var(--cyan);
+  color: #05131a;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(20px, 1.8vw, 30px);
+  cursor: pointer;
+}
+.sendbtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.callstage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0 8px;
+}
+.callotto {
+  width: min(24vw, 220px);
+  height: min(24vw, 220px);
+}
+.calltext {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(22px, 2vw, 32px);
+  text-align: center;
+}
+
+/* confirm / lock takeover (calm, blocking — no flash) */
+.alarm-overlay.confirm {
+  animation: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 30%, #060a14), #05070e);
+}
+.alarm-sub.big {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: #fff;
+  font-size: clamp(24px, 2.6vw, 44px);
+}
+.lock-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.lock-not {
+  height: 56px;
+  padding: 0 34px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 1.4vw, 22px);
+  cursor: pointer;
+}
+.lock-note {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* settings test buttons */
+.testrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.testrow .testbtn {
+  margin-top: 0;
+}
+
+/* alarm "don't forget" reminder pills (NOT a checklist — just a reminder) */
+.alarm-bring {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  max-width: 860px;
+}
+.bring {
+  padding: 12px 22px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(18px, 1.6vw, 28px);
+}
+/* confirm — plain, flat "done?" screen */
+.alarm-overlay.confirm.flat {
+  background: #0a0f18;
+}
+.flatlock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  color: #fff;
+  text-align: center;
+  padding: 40px;
+}
+.flatq {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(34px, 3.6vw, 64px);
+}
+
+/* dev toggle */
+.dev-mood {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+/* ── DEV harness bar (never ships; App renders it only under import.meta.env.DEV) ── */
+.devbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1300; /* above the screensaver (1200) so you can drive time even at night */
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: rgba(10, 14, 22, 0.94);
+  border-top: 1px solid rgba(120, 200, 255, 0.35);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #cfe4ff;
+}
+.devbar-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dev-tag {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #0b1220;
+  background: #7cf;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.dev-now {
+  color: #9fb4d0;
+}
+.dev-now.on {
+  color: #7cf;
+  font-weight: 700;
+}
+.dev-mode {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 200, 255, 0.4);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+.dev-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #eaf3ff;
+  background: #131c2c;
+  border: 1px solid rgba(120, 200, 255, 0.35);
+  border-radius: 6px;
+  padding: 3px 6px;
+}
+.dev-grp {
+  display: inline-flex;
+  gap: 4px;
+  padding-left: 8px;
+  margin-left: 2px;
+  border-left: 1px solid rgba(120, 200, 255, 0.18);
+}
+.dev-b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #cfe4ff;
+  background: #17233a;
+  border: 1px solid rgba(120, 200, 255, 0.28);
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.dev-b:hover {
+  background: #1f3050;
+}
+.dev-b:active {
+  transform: scale(0.95);
+}
+.dev-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #9fb4d0;
+  cursor: pointer;
+}
+.dev-engine {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 200, 255, 0.3);
+  letter-spacing: 0.06em;
+}
+.dev-engine.v2 {
+  color: #9be85b;
+  border-color: rgba(155, 232, 91, 0.5);
+}
+.devbar-row.jumps {
+  gap: 6px;
+}
+.dev-jlabel {
+  color: #7f93b0;
+}
+.dev-chip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #eaf3ff;
+  background: color-mix(in srgb, var(--acc, #7cf) 22%, #121a2b);
+  border: 1px solid color-mix(in srgb, var(--acc, #7cf) 55%, transparent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dev-chip:hover {
+  background: color-mix(in srgb, var(--acc, #7cf) 34%, #121a2b);
+}
+
+/* Overflow heads-up — a calm, non-blocking strip, for a parent. Otto has already trimmed what it could; this just says the day is too full. */
+.flagbar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(680px, 70vw);
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent);
+  background: color-mix(in srgb, var(--amber) 16%, var(--panel));
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-size: clamp(12px, 1vw, 15px);
+  color: var(--ink);
+}
+.flagbar-dot {
+  color: var(--amber);
+  font-size: 15px;
+}
+.flagbar-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sleep mode — a night-light, not an interface. */
+.screensaver {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ss-otto {
+  width: 190px;
+  height: 190px;
+  opacity: 0.92;
+}
+.ss-time {
+  font-family: var(--font-mono);
+  font-size: 44px;
+  letter-spacing: 2px;
+  color: rgba(120, 150, 200, 0.42);
+}
+.ss-hint {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: lowercase;
+  color: rgba(120, 150, 200, 0.22);
+}
+/* "Away at school" — daytime, so not pure black: a calm techy ambient. */
+.screensaver.away {
+  background: radial-gradient(1200px 820px at 50% 32%, #16233f 0%, #0a1120 68%, #060a14 100%);
+}
+.screensaver.away .ss-time {
+  color: rgba(150, 185, 235, 0.5);
+}
+.screensaver.away .ss-hint {
+  color: rgba(150, 185, 235, 0.3);
+}
+
+/* Smooth theme crossfades — the sunset/bedtime flip should glide, not cut. */
+body,
+.shell,
+.main,
+.nav,
+.guide,
+.wk-day,
+.contact,
+.msg,
+.note,
+.card,
+.otto-card,
+.compose-card,
+.settings,
+.stub {
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease,
+    border-color 0.6s ease;
+}
+
+/* ======================================================================
+   Learn — puzzle chapters. Chapter hub → a chapter loading screen → the
+   chapter's lab (an iframe, kiosk/public/lab/…). Techy, not kiddy: panels
+   + neon accents, mono labels. Tokens only, so day/night theme for free.
+   Fixed heights: the stage fills the main area and never resizes.
+   ====================================================================== */
+.learn {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vh, 26px);
+  min-height: 0;
+  --acc: var(--cyan); /* default accent (setup/hub); the round overrides per operation */
+}
+.learn-head {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex: none;
+}
+.learn-head h2 {
+  font-size: clamp(26px, 2.6vw, 40px);
+}
+.learn-sub {
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.round-back {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  min-height: 44px;
+}
+.round-back:hover {
+  color: var(--ink);
+  border-color: var(--line-2);
+}
+
+.lbtn {
+  min-height: var(--tap);
+  padding: 0 26px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(16px, 1.4vw, 20px);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.lbtn:active {
+  transform: translateY(2px);
+}
+.lbtn.primary {
+  background: var(--acc);
+  color: #06101e;
+  border-color: transparent;
+  box-shadow: 0 0 34px -10px var(--acc);
+}
+.lbtn.primary:hover {
+  filter: brightness(1.06);
+}
+.lbtn.wide {
+  width: min(420px, 86%);
+}
+/* ---- chapter hub ---- */
+.chapter-hub {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.92fr;
+  gap: clamp(14px, 1.6vw, 22px);
+}
+.chapter-card {
+  --acc: var(--cyan);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  padding: clamp(20px, 2vw, 32px);
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  color: var(--ink);
+  font: inherit;
+  overflow: hidden;
+}
+.chapter-card.live {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+  box-shadow: 0 0 60px -28px var(--acc);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.chapter-card.live::after {
+  content: '';
+  position: absolute;
+  inset: auto -20% -40% auto;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--acc) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.chapter-card.live:active {
+  transform: translateY(2px);
+}
+.ch-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: var(--acc);
+}
+.ch-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 40px);
+  line-height: 1.05;
+}
+.chapter-card.live .ch-title {
+  font-size: clamp(38px, 3.6vw, 60px);
+}
+.ch-tag {
+  color: var(--ink-dim);
+  font-size: clamp(15px, 1.2vw, 19px);
+}
+.ch-topics {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1vw, 16px);
+  color: var(--ink-dim);
+}
+.ch-topics li::before {
+  content: '▸ ';
+  color: var(--acc);
+}
+.ch-go {
+  margin-top: auto;
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 28px;
+  border-radius: 14px;
+  background: var(--acc);
+  color: #06101e;
+  font-weight: 700;
+  font-size: clamp(17px, 1.4vw, 21px);
+}
+.chapter-side {
+  display: grid;
+  grid-template-rows: 1.5fr 1fr 1fr;
+  gap: clamp(12px, 1.4vw, 18px);
+  min-height: 0;
+}
+.chapter-card.soon {
+  padding: clamp(14px, 1.4vw, 22px) clamp(18px, 1.6vw, 26px);
+  gap: 4px;
+  justify-content: center;
+}
+.chapter-card.soon .ch-title,
+.chapter-card.soon .ch-tag {
+  opacity: 0.62;
+}
+.ch-soon-topics {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 0.9vw, 14px);
+  color: var(--ink-faint);
+  line-height: 1.5;
+}
+.ch-lock {
+  position: absolute;
+  top: clamp(14px, 1.4vw, 20px);
+  right: clamp(14px, 1.4vw, 20px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+/* ---- a running chapter: loading screen → lab ---- */
+.lab-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 52px;
+}
+.lab-bar-title {
+  font-family: var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 14px;
+  color: var(--acc);
+}
+.lab-bar-note {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.lab-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  overflow: hidden;
+  background: var(--panel);
+}
+.lab-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0c1220;
+  visibility: hidden; /* loads behind the loading screen */
+}
+.lab-run.playing .lab-frame {
+  visibility: visible;
+}
+.lab-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  background:
+    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 60%),
+    radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 1.5px) 0 0 / 28px 28px,
+    var(--panel);
+}
+.ll-num {
+  font-family: var(--font-mono);
+  letter-spacing: 0.4em;
+  font-size: clamp(14px, 1.1vw, 18px);
+  color: var(--acc);
+}
+.ll-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(56px, 6vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 60px color-mix(in srgb, var(--acc) 45%, transparent);
+}
+.ll-tag {
+  color: var(--ink-dim);
+  font-size: clamp(17px, 1.4vw, 22px);
+  margin-bottom: 18px;
+}
+.ll-boot {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(560px, 90%);
+  height: calc(5 * 30px); /* fixed: lines tick in without moving anything */
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1vw, 16px);
+}
+.ll-boot li {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink-faint);
+  transition: color 0.25s ease;
+}
+.ll-boot li.now {
+  color: var(--ink);
+}
+.ll-boot li.done {
+  color: var(--ink-dim);
+}
+.ll-mark {
+  width: 18px;
+  color: var(--acc);
+}
+.ll-bar {
+  width: min(560px, 90%);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 14px 0 22px;
+}
+.ll-bar i {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  box-shadow: 0 0 14px var(--acc);
+  transition: width 0.45s ease;
+}
+/* ---- badges ---- */
+.badge-mark {
+  flex: none;
+  overflow: visible;
+}
+.badge-mark.earned {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--acc) 55%, transparent));
+}
+.ch-badge {
+  margin-top: clamp(24px, 4vh, 48px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  opacity: 0.55;
+}
+.ch-badge.earned {
+  opacity: 1;
+}
+.ch-badge-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: var(--ink-dim);
+}
+.ch-badge-text b {
+  font-family: var(--font-display);
+  font-size: clamp(17px, 1.4vw, 22px);
+  color: var(--ink);
+}
+.badge-win {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  /* no backdrop-filter: over the lab's iframe it composites wrong (the lab draws on top), and
+     it's costly on the Pi */
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  animation: bw-in 0.35s ease both;
+}
+.bw-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 56px 36px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  background: radial-gradient(ellipse at 50% 20%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 65%), var(--panel);
+  box-shadow: 0 0 90px -30px var(--acc);
+  text-align: center;
+}
+.bw-card .badge-mark {
+  animation: bw-pop 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.1s both;
+}
+.bw-kicker {
+  font-family: var(--font-mono);
+  letter-spacing: 0.4em;
+  font-size: 15px;
+  color: var(--acc);
+}
+.bw-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(40px, 4vw, 64px);
+  line-height: 1;
+}
+.bw-title span {
+  color: var(--acc);
+}
+.bw-blurb {
+  color: var(--ink-dim);
+  font-size: clamp(16px, 1.3vw, 20px);
+  max-width: 520px;
+  margin-bottom: 10px;
+}
+@keyframes bw-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+}
+.ll-start:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+  cursor: default;
+}
+
+/* nudge CTA, now tappable → Learn */
+.g-nudge-cta.tap {
+  cursor: pointer;
+  border: none;
+  font: inherit;
+}
+
+/* ======================================================================
+   Skins studio — personalization gallery. Each tile previews Otto wearing
+   the skin (painted in that skin's own palette); tap to apply live.
+   ====================================================================== */
+.skins {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vh, 26px);
+  min-height: 0;
+}
+.skin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 20px);
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+.skin-tile {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  color: var(--ink);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.skin-tile:not(.future):hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  box-shadow: var(--glow);
+}
+.skin-tile.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan), var(--glow);
+}
+.skin-prev {
+  position: relative;
+  height: clamp(118px, 15vh, 168px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.mini-otto {
+  width: clamp(62px, 7vw, 92px);
+  height: auto;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+.skin-dots {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 6px;
+}
+.skin-dots i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+}
+.skin-meta {
+  padding: 12px 14px 14px;
+}
+.skin-name {
+  font-weight: 600;
+  font-size: clamp(15px, 1.3vw, 19px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skin-applied {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--lime);
+  border: 1px solid var(--lime);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.skin-blurb {
+  color: var(--ink-dim);
+  font-size: clamp(12px, 1vw, 14px);
+  margin-top: 3px;
+}
+.skin-tile.future {
+  cursor: default;
+  border-style: dashed;
+  background: transparent;
+}
+.future-prev {
+  background: var(--panel);
+}
+.future-plus {
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 300;
+  color: var(--ink-faint);
+}
+
+/* ======================================================================
+   Skin background-graphic frame — a skin's composed graphics dropped into
+   Otto's dead-space slots, BEHIND all UI (z-index:-1 in the shell's stacking
+   context). Each graphic recedes (edge mask + dimmed) so the UI stays crisp.
+   ====================================================================== */
+.skinframe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sg {
+  position: absolute;
+}
+.sg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: saturate(1.02) brightness(0.98) blur(0.2px); /* recede via the edge mask + intensity, not by washing out */
+}
+/* HERO — lower-left, spilling over the nav into the dead zone (focal point stays clear) */
+.sg-hero {
+  left: -24px;
+  bottom: -24px;
+  width: clamp(400px, 40vw, 720px);
+  height: clamp(440px, 74vh, 820px);
+  -webkit-mask-image: radial-gradient(ellipse 60% 62% at 34% 66%, #000 48%, rgba(0, 0, 0, 0.3) 72%, transparent 88%);
+  mask-image: radial-gradient(ellipse 60% 62% at 34% 66%, #000 48%, rgba(0, 0, 0, 0.3) 72%, transparent 88%);
+}
+/* CORNER — top-right dead space */
+.sg-corner {
+  right: 0;
+  top: 0;
+  width: clamp(170px, 18vw, 280px);
+  height: clamp(130px, 20vh, 220px);
+  -webkit-mask-image: radial-gradient(ellipse at 76% 36%, #000 44%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 76% 36%, #000 44%, transparent 78%);
+}
+/* BAND — the bottom strip */
+.sg-band {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(90px, 15vh, 160px);
+  -webkit-mask-image: linear-gradient(0deg, #000, transparent);
+  mask-image: linear-gradient(0deg, #000, transparent);
+}
+/* With a graphic skin, fade the nav's lower (empty) area so the hero spills through it. */
+.shell.has-sg .nav {
+  background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 32%, rgba(0, 0, 0, 0) 92%);
+  border-right-color: transparent;
+}
+
+/* ── Room (the ceiling lights) ─────────────────────────────────────── */
+.room {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vh, 26px);
+  min-height: 0;
+}
+.room-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(16px, 1.6vw, 24px);
+}
+.room-stage {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 22%, color-mix(in srgb, var(--glow-c) calc(var(--glow-a) * 55%), transparent), transparent 75%),
+    linear-gradient(180deg, var(--panel-2), var(--panel));
+  display: grid;
+  grid-template-rows: 1fr auto auto auto auto 28px;
+  row-gap: 14px;
+  justify-items: center;
+  align-items: center;
+  padding: clamp(18px, 2.4vh, 30px);
+  overflow: hidden;
+  transition: background 0.4s ease;
+}
+.room-ceiling {
+  width: 78%;
+  height: 34%;
+  align-self: start;
+  border-top: 2px solid var(--line-2);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+.room-bulb {
+  width: clamp(54px, 5vw, 80px);
+  aspect-ratio: 1;
+  margin-top: 10px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--panel-2);
+  border: 2px solid var(--line-2);
+  cursor: pointer;
+  outline: 3px solid transparent;
+  outline-offset: 8px;
+  transition: background 0.35s ease, box-shadow 0.35s ease, opacity 0.35s ease, outline-color 0.2s ease;
+}
+.room-bulb.picked {
+  outline-color: var(--cyan);
+}
+.room-bulb.lit {
+  background: var(--glow-c);
+  border-color: transparent;
+  opacity: calc(0.45 + var(--glow-a) * 0.55);
+  box-shadow:
+    0 0 28px 6px color-mix(in srgb, var(--glow-c) 70%, transparent),
+    0 0 90px 30px color-mix(in srgb, var(--glow-c) calc(var(--glow-a) * 40%), transparent);
+}
+.room-mode .seg {
+  min-width: 150px;
+  height: 52px;
+  font-size: 17px;
+}
+.room-sides {
+  display: flex;
+  gap: 12px;
+  height: 52px;
+}
+.room-side {
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.room-side:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.room-side.on {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+.room-side i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+}
+.room-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  font-size: clamp(13px, 1vw, 16px);
+}
+.room-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+}
+.room-dot.off {
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+.room-sending {
+  color: var(--cyan);
+}
+.room-power {
+  height: var(--tap);
+  min-width: 180px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.room-power svg {
+  width: 26px;
+  height: 26px;
+}
+.room-power.on {
+  color: var(--ink);
+  border-color: var(--glow-c);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--glow-c) 45%, transparent);
+}
+.room-error {
+  height: 28px;
+  color: var(--amber);
+  font-size: 15px;
+  align-self: end;
+}
+.room-controls {
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: clamp(18px, 2.2vh, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.room-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  margin-top: 6px;
+}
+.room-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.room-whites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.room-swatch {
+  height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: clamp(15px, 1.15vw, 19px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
+}
+.room-swatch:active {
+  transform: scale(0.97);
+}
+.room-swatch i {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--sw) 60%, transparent);
+}
+.room-swatch.active {
+  border-color: var(--sw);
+  box-shadow: 0 0 0 2px var(--sw), 0 0 22px color-mix(in srgb, var(--sw) 40%, transparent);
+}
+.room-levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.room-level {
+  position: relative;
+  height: calc(var(--tap) + 24px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  cursor: pointer;
+}
+.room-level-bar {
+  width: 10px;
+  max-height: 48px;
+  border-radius: 5px;
+  background: var(--line-2);
+}
+.room-level.active {
+  color: var(--ink);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+.room-level.active .room-level-bar {
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.room-swatch:disabled,
+.room-power:disabled,
+.room-bulb:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Through the house's system (HouseLights.tsx) */
+.room-hint {
+  min-height: 24px;
+  color: var(--ink-dim);
+  font-size: 16px;
+}
+.room-note {
+  grid-row: 5 / span 2;
+  min-height: 56px;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--amber);
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: center;
+}
+.room-undo {
+  flex: none;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--cyan);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+.room-scenes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.room-scene {
+  height: calc(var(--tap) + 12px);
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: clamp(17px, 1.25vw, 21px);
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.room-scene:active {
+  transform: scale(0.97);
+}
+.room-scene:disabled {
+  opacity: 0.35;
+}
+.room-scene.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+.room-scene.asking {
+  border-color: var(--cyan);
+}
+.room-slide {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: var(--tap);
+}
+.room-slide span {
+  width: 76px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--ink);
+}
+.room-slide input {
+  flex: 1;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  touch-action: none;
+}
+.room-slide input:disabled {
+  opacity: 0.35;
+}
+.room-slide input::-webkit-slider-runnable-track {
+  height: 18px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--cyan) var(--at), var(--line-2) var(--at));
+}
+.room-slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+.room-ask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.room-ask-card {
+  padding: 36px 44px;
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  text-align: center;
+}
+.room-ask-card h3 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+.room-ask-card p {
+  margin: 0 0 28px;
+  font-size: 21px;
+  color: var(--ink-dim);
+}
+.room-ask-card div {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+/* ───────────────────────── Room tabs + wake-up alarm ───────────────────────── */
+.room-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.room-tabs .seg {
+  min-width: 132px;
+}
+
+/* Fixed-height panels: nothing resizes as values change. */
+.alarm-panel {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(16px, 1.6vw, 24px);
+}
+.ap-next,
+.ap-side {
+  border-radius: 22px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  padding: clamp(18px, 2.4vh, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+.ap-next {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in srgb, var(--amber) 22%, transparent), transparent 75%),
+    linear-gradient(180deg, var(--panel-2), var(--panel));
+}
+.ap-big {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(72px, 7.4vw, 132px);
+  line-height: 1;
+  color: var(--ink);
+  height: clamp(76px, 7.8vw, 138px);
+}
+.ap-big span,
+.ap-time span,
+.ap-day-time span {
+  font-size: 0.32em;
+  margin-left: 0.3em;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+}
+.ap-when {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--amber);
+  height: 24px;
+}
+.ap-note {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--ink-dim);
+  height: 22px;
+  margin-bottom: auto;
+}
+.ap-stepper {
+  display: grid;
+  grid-template-columns: 96px 1fr 96px;
+  align-items: center;
+  height: 104px;
+}
+.ap-stepper button,
+.ap-mini {
+  height: 88px;
+  border-radius: 20px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-size: 44px;
+  cursor: pointer;
+}
+.ap-stepper button:disabled {
+  opacity: 0.3;
+}
+.ap-time {
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 64px;
+  color: var(--ink);
+}
+.ap-hint {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-faint);
+  text-align: center;
+}
+.ap-weekend {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  height: 196px;
+}
+.ap-day {
+  display: grid;
+  grid-template-columns: 170px 72px 1fr 72px 92px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+.ap-day.on {
+  border-color: color-mix(in srgb, var(--amber) 60%, transparent);
+}
+.ap-day-label {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  color: var(--ink-dim);
+}
+.ap-mini {
+  height: 64px;
+  font-size: 32px;
+  border-radius: 16px;
+}
+.ap-day-time {
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  color: var(--ink);
+}
+.ap-off,
+.ap-add,
+.ap-test {
+  height: 64px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.ap-add {
+  grid-column: 2 / -1;
+  color: var(--amber);
+  border-style: dashed;
+}
+.ap-tracks {
+  display: grid;
+  grid-template-columns: 110px repeat(3, minmax(0, 1fr));
+  grid-template-rows: 56px 56px;
+  align-items: center;
+  gap: 8px 10px;
+  height: 120px;
+}
+.ap-tracks .ap-mood {
+  grid-row: 1 / 3;
+}
+.ap-mood {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.ap-track {
+  height: 56px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 10px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  cursor: pointer;
+}
+.ap-track.gentle.active {
+  border-color: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+.ap-track.intense.active {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 2px var(--cyan);
+}
+.ap-volumes {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr) 120px;
+  gap: 10px;
+  height: 108px;
+}
+.ap-test {
+  height: 100%;
+  border-radius: 18px;
+  color: var(--ink);
+}
+
+/* WAKE UP: a warm sunrise, never a strobe. Above the screensaver (1200), below the DevBar. */
+.wake-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  display: grid;
+  place-items: center;
+  overflow: clip; /* never scrollable, even by a programmatic scrollIntoView */
+  background: linear-gradient(180deg, #1a2350 0%, #6b3a6e 45%, #f08a4b 80%, #ffd27a 100%);
+}
+.wake-overlay.snoozed {
+  background: linear-gradient(180deg, #05070e 0%, #121a35 70%, #2a1e3a 100%);
+}
+.wake-sun {
+  position: absolute;
+  left: 50%;
+  bottom: -38vh;
+  width: 90vh;
+  height: 90vh;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0%, #ffd27a 35%, rgba(255, 160, 80, 0) 70%);
+  animation: wakesun 6s ease-in-out infinite;
+}
+.wake-overlay.snoozed .wake-sun {
+  opacity: 0.12;
+  animation: none;
+}
+@keyframes wakesun {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+.wake-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.wake-k {
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
+  color: #fff;
+  font-size: 20px;
+}
+.wake-otto {
+  width: 200px;
+  height: 200px;
+}
+.wake-time {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 140px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+}
+.wake-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: rgba(255, 255, 255, 0.92);
+  height: 52px;
+}
+.wake-actions {
+  display: flex;
+  gap: 24px;
+  margin-top: 22px;
+}
+.wake-up,
+.wake-snooze {
+  height: 104px;
+  padding: 0 64px;
+  border-radius: 999px;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  cursor: pointer;
+}
+.wake-up {
+  background: #fff;
+  color: #1a2350;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.35);
+}
+.wake-snooze {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+.ap-try {
+  height: 64px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--amber) 60%, transparent);
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.ap-try span {
+  margin-left: 10px;
+  color: var(--ink-dim);
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.ap-credits {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Riddle: the reminder-lane chip, the Puzzles hub card, and the full-screen sheet ── */
+.rm-chip.rm-riddle {
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+.rm-chip.rm-riddle .rm-tag {
+  color: var(--cyan);
+}
+.riddle-card {
+  --acc: var(--cyan);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+  text-align: left;
+  padding: clamp(16px, 1.6vw, 24px) clamp(18px, 1.6vw, 26px);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent);
+  background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--acc) 14%, transparent), transparent 60%), var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.rc-k {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--acc);
+}
+.rc-text {
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.rc-go {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--acc);
+}
+.riddle-sheet {
+  --acc: var(--cyan);
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 18px);
+  padding: clamp(18px, 2.4vh, 32px) clamp(24px, 3vw, 56px);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 55%),
+    var(--bg);
+}
+.rs-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.rs-k {
+  font-family: var(--font-mono);
+  letter-spacing: 0.24em;
+  color: var(--acc);
+}
+.rs-sub {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-faint);
+}
+.rs-bar .round-back {
+  margin-left: auto;
+  min-width: 120px;
+}
+.rs-empty {
+  margin: auto;
+  font-size: clamp(22px, 2vw, 32px);
+  color: var(--ink-dim);
+}
+.rs-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+}
+.rs-riddle {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(24px, 2.2vw, 36px);
+  line-height: 1.3;
+  max-width: 1400px;
+}
+.rs-hints {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: clamp(16px, 1.25vw, 20px);
+  color: var(--ink-dim);
+}
+.rs-hints span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+  margin-right: 12px;
+}
+.rs-reply {
+  flex: none;
+  height: 34px; /* fixed: replies change without moving the keyboard */
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.5vw, 24px);
+  color: var(--ink-dim);
+}
+.rs-reply.v-correct {
+  color: var(--lime);
+}
+.rs-reply.v-close {
+  color: var(--amber);
+}
+.rs-reply.v-wrong,
+.rs-reply.v-error {
+  color: var(--ink);
+}
+.rs-input {
+  flex: none;
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+}
+.rs-field {
+  flex: 1;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent);
+  background: var(--panel);
+  font-size: clamp(22px, 1.8vw, 30px);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rs-field.empty {
+  color: var(--ink-faint);
+}
+.rs-input .lbtn:disabled {
+  opacity: 0.45;
+}
+.rs-foot {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
+.rs-link {
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  padding: 12px 6px;
+  cursor: pointer;
+}
+.rs-link.warn {
+  color: var(--amber);
+}
+.rs-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--ink);
+}
+.rs-result {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.rs-result-k {
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
+  color: var(--acc);
+}
+.rs-result.solved .rs-result-k {
+  color: var(--lime);
+}
+.rs-answer {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(48px, 5vw, 88px);
+  line-height: 1;
+}
+.rs-explain {
+  font-size: clamp(18px, 1.5vw, 24px);
+  color: var(--ink-dim);
+  max-width: 1100px;
+}
+.rs-stats {
+  font-family: var(--font-mono);
+  color: var(--ink-faint);
+}
+
+/* ── Two Truths and a Lie (Chapter 4) ── */
+.tt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vh, 24px);
+  padding: clamp(22px, 2.6vh, 36px) clamp(24px, 2.6vw, 44px);
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--acc) 12%, transparent), transparent 55%),
+    var(--panel);
+}
+.tt-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tt-k {
+  font-family: var(--font-mono);
+  letter-spacing: 0.2em;
+  font-size: 14px;
+  color: var(--acc);
+}
+.tt-pips {
+  display: flex;
+  gap: 8px;
+}
+.tt-pips i {
+  width: 30px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-2);
+}
+.tt-pips i.done {
+  background: color-mix(in srgb, var(--acc) 60%, transparent);
+}
+.tt-pips i.now {
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+}
+.tt-ask {
+  flex: none;
+  height: 1.3em; /* fixed: the line changes on reveal without moving the cards */
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(26px, 2.4vw, 40px);
+  line-height: 1.3;
+}
+.tt-claims {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(14px, 1.4vw, 22px);
+}
+.tt-claim {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(20px, 1.8vw, 30px);
+  border-radius: 18px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.12s ease;
+}
+.tt-claim:not(:disabled):active {
+  transform: translateY(2px);
+}
+.tt-claim:disabled {
+  cursor: default;
+}
+.tt-text {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(21px, 1.75vw, 30px);
+  line-height: 1.3;
+}
+.tt-tag {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  font-size: 15px;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.tt-why {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-dim);
+  font-size: clamp(17px, 1.3vw, 22px);
+  line-height: 1.45;
+}
+.tt-claim.is-true {
+  border-color: color-mix(in srgb, var(--lime) 45%, transparent);
+}
+.tt-claim.is-true .tt-tag {
+  color: var(--lime);
+  border: 1px solid color-mix(in srgb, var(--lime) 50%, transparent);
+}
+.tt-claim.is-lie {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 10%, var(--panel-2));
+}
+.tt-claim.is-lie .tt-tag {
+  color: #fff;
+  background: var(--red);
+}
+.tt-claim.picked {
+  box-shadow: 0 0 0 3px var(--acc), 0 0 40px -12px var(--acc);
+}
+.tt-foot {
+  flex: none;
+  height: var(--tap); /* fixed: the Next button appears without a jump */
+  display: flex;
+  justify-content: flex-end;
+}
+.tt-summary {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.tt-score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(96px, 10vw, 180px);
+  line-height: 1;
+  color: var(--acc);
+}
+.tt-score span {
+  font-size: 0.35em;
+  color: var(--ink-dim);
+  margin-left: 12px;
+}
+.tt-verdict {
+  font-size: clamp(22px, 1.9vw, 32px);
+}
+.tt-total {
+  font-family: var(--font-mono);
+  color: var(--ink-dim);
+  margin-bottom: 18px;
+}

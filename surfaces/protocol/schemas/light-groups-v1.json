@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "light-groups-v1.json",
+  "title": "Room level, tone, scenes and room power (light-group-v1, light-room-v1)",
+  "x-contract": "light-groups-v1",
+  "x-doc": "protocol/light-groups-v1.md",
+  "x-capabilities": ["light-group-v1", "light-room-v1", "room-names-v1"],
+  "x-contexts": {
+    "room": {
+      "description": "Two lamps, a room entity, the default scenes, a session with light-room-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "light-group-v1", "light-room-v1"],
+        "lamps": ["left", "right"],
+        "groups": {"lamp": "bedroom", "ceiling": null, "scenes": ["morning", "evening", "night", "all_off"], "room_entity": true}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"left": "light.example_left", "right": "light.example_right"}, "labels": {"left": "Left", "right": "Right"}},
+        "groups": {"id": "bedroom", "entity": "light.example_room"}
+      },
+      "runtime": {"features": ["groups"]}
+    },
+    "names": {
+      "description": "The room gateway, to a session that asked for the room's names (room-names-v1).",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "light-group-v1", "light-room-v1", "room-names-v1"],
+        "lamps": ["left", "right"],
+        "groups": {"lamp": "bedroom", "ceiling": null, "scenes": ["morning", "evening", "night", "all_off"], "room_entity": true}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"left": "light.example_left", "right": "light.example_right"}, "labels": {"left": "Left", "right": "Right"}},
+        "groups": {"id": "bedroom", "entity": "light.example_room"}
+      },
+      "runtime": {"features": ["groups", "room-names"]}
+    },
+    "own-scenes": {
+      "description": "A gateway started with --light-scenes and no room entity; a session without light-room-v1.",
+      "context": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "capabilities": ["light-state-v1", "light-group-v1"],
+        "lamps": ["left", "right"],
+        "groups": {"lamp": "den", "ceiling": null, "scenes": ["movie", "game_day", "bright", "all_off"], "room_entity": false}
+      },
+      "gateway": {
+        "devices": {"tablet-one": "shared-frames-test-token-not-a-real-secret0"},
+        "lighting": {"bindings": {"left": "light.example_left", "right": "light.example_right"}, "labels": {"left": "Left", "right": "Right"}},
+        "groups": {"id": "den", "scenes": "movie=25,game_day=80,bright=100,all_off=0"}
+      },
+      "runtime": {"features": ["groups"]}
+    }
+  },
+  "$defs": {
+    "light_groups": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "room",
+      "type": "object",
+      "required": ["v", "type", "groups", "scenes"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "light_groups"},
+        "groups": {"type": "array", "minItems": 1, "maxItems": {"$const": "light_groups_rows_most"}, "items": {"$ref": "#/$defs/group_row"}, "x-unique-by": "id"},
+        "scenes": {"type": "array", "maxItems": {"$const": "light_groups_scenes_most"}, "items": {"$ref": "#/$defs/scene_row"}, "x-unique-by": "id"}
+      },
+      "additionalProperties": false,
+      "examples": [
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": true, "level": 70, "mixed": false, "tone": "warm",
+                     "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"], "switchable": true, "all_on": false}],
+         "scenes": [{"id": "morning", "available": true, "active": false}, {"id": "evening", "available": true, "active": true},
+                    {"id": "night", "available": true, "active": false}, {"id": "all_off", "available": true, "active": false}]},
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null,
+                     "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"], "switchable": false, "all_on": false}],
+         "scenes": [{"id": "morning", "available": false, "active": false}]},
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": true, "level": null, "mixed": true, "tone": null,
+                     "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"], "switchable": true, "all_on": true}],
+         "scenes": []}
+      ],
+      "x-invalid-examples": [
+        {"why": "a tone that is not one of the row's tones", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": true, "level": 70, "mixed": false, "tone": "sepia", "tones": ["warm"], "switchable": true, "all_on": true}], "scenes": []}},
+        {"why": "a level claimed for a dark room", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": false, "level": 40, "mixed": false, "tone": null, "tones": [], "switchable": true, "all_on": false}], "scenes": []}},
+        {"why": "every lamp on and none on", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": [], "switchable": true, "all_on": true}], "scenes": []}},
+        {"why": "an unavailable room that can be switched", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": [], "switchable": true, "all_on": false}], "scenes": []}},
+        {"why": "only one of the two room fields", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": true, "level": null, "mixed": false, "tone": null, "tones": [], "all_on": true}], "scenes": []}},
+        {"why": "an unavailable scene that is active", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []}], "scenes": [{"id": "night", "available": false, "active": true}]}}
+      ]
+    },
+    "light_groups_eight_fields": {
+      "description": "light_groups to a session without light-room-v1: rows of exactly the first eight fields.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "own-scenes",
+      "$ref": "#/$defs/light_groups",
+      "examples": [
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "den", "available": true, "dimmable": true, "any_on": true, "level": 25, "mixed": false, "tone": null, "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"]}],
+         "scenes": [{"id": "movie", "available": true, "active": true}, {"id": "game_day", "available": true, "active": false},
+                    {"id": "bright", "available": true, "active": false}, {"id": "all_off", "available": true, "active": false}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "room fields to a session that did not ask for them", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "den", "available": true, "dimmable": true, "any_on": true, "level": 25, "mixed": false, "tone": null, "tones": [], "switchable": true, "all_on": true}], "scenes": []}}
+      ]
+    },
+    "light_groups_names": {
+      "description": "light_groups to a session with room-names-v1: which lights a group is, and a scene's words, season and levels.",
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "names",
+      "$ref": "#/$defs/light_groups",
+      "examples": [
+        {"v": 1, "type": "light_groups",
+         "groups": [{"id": "bedroom", "available": true, "dimmable": true, "any_on": true, "level": 70, "mixed": false, "tone": "warm",
+                     "tones": ["candle", "warm", "neutral", "daylight", "red", "green", "blue", "purple"], "switchable": true, "all_on": false, "lights": ["left", "right"]},
+                    {"id": "bedroom_ceiling", "available": true, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null,
+                     "tones": [], "switchable": true, "all_on": false, "lights": ["top"]}],
+         "scenes": [{"id": "morning", "available": true, "active": false, "label": "Early", "levels": [30, 40]},
+                    {"id": "snow", "available": true, "active": true, "label": "First snow", "season": "winter", "levels": [100, 0]},
+                    {"id": "all_off", "available": true, "active": false, "levels": [0]}]}
+      ],
+      "x-invalid-examples": [
+        {"why": "an empty label", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []}], "scenes": [{"id": "night", "available": false, "active": false, "label": ""}]}},
+        {"why": "a group of no lights", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": [], "lights": []}], "scenes": []}},
+        {"why": "a light named twice", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": [], "lights": ["left", "left"]}], "scenes": []}},
+        {"why": "a level over a hundred", "frame": {"v": 1, "type": "light_groups", "groups": [{"id": "bedroom", "available": false, "dimmable": true, "any_on": false, "level": null, "mixed": false, "tone": null, "tones": []}], "scenes": [{"id": "night", "available": false, "active": false, "levels": [101]}]}}
+      ]
+    },
+    "group_row": {
+      "type": "object",
+      "required": ["id", "available", "dimmable", "any_on", "level", "mixed", "tone", "tones"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/control_id"},
+        "available": {"type": "boolean"},
+        "dimmable": {"type": "boolean"},
+        "any_on": {"type": "boolean"},
+        "level": {"anyOf": [{"type": "null"}, {"$ref": "constants.json#/$defs/level"}]},
+        "mixed": {"type": "boolean"},
+        "tone": {"anyOf": [{"type": "null"}, {"$ref": "constants.json#/$defs/name_id"}]},
+        "tones": {"type": "array", "maxItems": {"$const": "light_groups_tones_most"}, "items": {"$ref": "constants.json#/$defs/name_id"}, "uniqueItems": true},
+        "switchable": {"type": "boolean"},
+        "all_on": {"type": "boolean"},
+        "lights": {"type": "array", "minItems": 1, "maxItems": {"$const": "lights_most"}, "items": {"$ref": "constants.json#/$defs/control_id"}, "uniqueItems": true, "description": "The group's lights, in the order they are placed (left, right)."}
+      },
+      "additionalProperties": false,
+      "dependentRequired": {"switchable": ["all_on"], "all_on": ["switchable"]},
+      "x-fields-need-capability": {"light-room-v1": ["switchable", "all_on"], "room-names-v1": ["lights"]},
+      "x-rules": ["tone-in-tones"],
+      "allOf": [
+        {"if": {"properties": {"available": {"const": false}}}, "then": {"properties": {"any_on": {"const": false}, "switchable": {"const": false}}}},
+        {"if": {"anyOf": [{"properties": {"available": {"const": false}}}, {"properties": {"any_on": {"const": false}}}]},
+         "then": {"properties": {"level": {"type": "null"}, "tone": {"type": "null"}, "mixed": {"const": false}}}},
+        {"if": {"required": ["all_on"], "properties": {"all_on": {"const": true}}}, "then": {"properties": {"any_on": {"const": true}}}}
+      ]
+    },
+    "scene_row": {
+      "type": "object",
+      "required": ["id", "available", "active"],
+      "properties": {
+        "id": {"$ref": "constants.json#/$defs/name_id"},
+        "available": {"type": "boolean"},
+        "active": {"type": "boolean"},
+        "label": {"$ref": "constants.json#/$defs/shown_name"},
+        "season": {"$ref": "constants.json#/$defs/name_id"},
+        "levels": {"type": "array", "minItems": 1, "maxItems": 2, "items": {"$ref": "constants.json#/$defs/scene_level"}, "description": "What it leaves the lamps at, and the ceiling where there is one."}
+      },
+      "additionalProperties": false,
+      "x-fields-need-capability": {"room-names-v1": ["label", "season", "levels"]},
+      "if": {"properties": {"available": {"const": false}}},
+      "then": {"properties": {"active": {"const": false}}}
+    },
+    "light_set": {
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "room",
+      "type": "object",
+      "required": ["v", "type", "event_id", "group", "kind", "value"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "light_set"},
+        "event_id": {"$ref": "constants.json#/$defs/uuid"},
+        "group": {"$ref": "constants.json#/$defs/control_id"},
+        "kind": {"enum": {"$const": "light_set_kinds"}},
+        "value": true
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "level"}}}, "then": {"properties": {"value": {"$ref": "constants.json#/$defs/level"}}}},
+        {"if": {"properties": {"kind": {"const": "tone"}}}, "then": {"properties": {"value": {"$ref": "constants.json#/$defs/tone"}}}},
+        {"if": {"properties": {"kind": {"const": "scene"}}}, "then": {"properties": {"value": {"$ref": "constants.json#/$defs/name_id"}}}},
+        {"if": {"properties": {"kind": {"const": "power"}}}, "then": {"properties": {"value": {"type": "boolean"}}}}
+      ],
+      "x-needs": {"context": ["groups"], "capabilities": ["light-group-v1"]},
+      "x-rules": ["light-set-request"],
+      "examples": [
+        {"v": 1, "type": "light_set", "event_id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "level", "value": 40},
+        {"v": 1, "type": "light_set", "event_id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "tone", "value": "warm"},
+        {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "scene", "value": "all_off"},
+        {"v": 1, "type": "light_set", "event_id": "6ba7b814-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "power", "value": false}
+      ],
+      "x-invalid-examples": [
+        {"why": "a scene this gateway does not have", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "scene", "value": "movie"}},
+        {"why": "a group this gateway does not have", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "kitchen", "kind": "level", "value": 40}},
+        {"why": "a level of zero", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "level", "value": 0}},
+        {"why": "a level of 50.0", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "level", "value": 50.0}},
+        {"why": "the scene-only white as a room tone", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "group": "bedroom", "kind": "tone", "value": "white"}}
+      ]
+    },
+    "light_set_own_scenes": {
+      "description": "light_set to a gateway with its own scenes, no room entity, from a session without light-room-v1.",
+      "x-direction": "tablet-to-gateway",
+      "x-validated-by": ["gateway"],
+      "x-context": "own-scenes",
+      "$ref": "#/$defs/light_set",
+      "examples": [
+        {"v": 1, "type": "light_set", "event_id": "6ba7b815-9dad-11d1-80b4-00c04fd430c8", "group": "den", "kind": "scene", "value": "game_day"},
+        {"v": 1, "type": "light_set", "event_id": "6ba7b816-9dad-11d1-80b4-00c04fd430c8", "group": "den", "kind": "level", "value": 100}
+      ],
+      "x-invalid-examples": [
+        {"why": "a default scene the gateway replaced", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b815-9dad-11d1-80b4-00c04fd430c8", "group": "den", "kind": "scene", "value": "morning"}},
+        {"why": "room power without a room entity or light-room-v1", "frame": {"v": 1, "type": "light_set", "event_id": "6ba7b815-9dad-11d1-80b4-00c04fd430c8", "group": "den", "kind": "power", "value": true}}
+      ]
+    },
+    "light_set_result": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "room",
+      "type": "object",
+      "required": ["v", "type", "event_id", "execution"],
+      "properties": {
+        "v": {"$ref": "constants.json#/$defs/version"},
+        "type": {"const": "light_set_result"},
+        "event_id": {"$ref": "constants.json#/$defs/uuid"},
+        "execution": {"enum": {"$const": "group_executions"}},
+        "attempts": {"type": "integer", "enum": [1, 2]}
+      },
+      "additionalProperties": false,
+      "x-fields-need-capability": {"light-attempts-v1": ["attempts"]},
+      "examples": [
+        {"v": 1, "type": "light_set_result", "event_id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "execution": "state-confirmed"},
+        {"v": 1, "type": "light_set_result", "event_id": "6ba7b811-9dad-11d1-80b4-00c04fd430c8", "execution": "not-sent"},
+        {"v": 1, "type": "light_set_result", "event_id": "6ba7b812-9dad-11d1-80b4-00c04fd430c8", "execution": "unknown"}
+      ]
+    },
+    "ack": {
+      "x-direction": "gateway-to-tablet",
+      "x-validated-by": ["runtime"],
+      "x-context": "room",
+      "$ref": "transport-v1.json#/$defs/ack",
+      "examples": [
+        {"v": 1, "type": "ack", "event_id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8", "outcome": "received", "execution": "pending"}
+      ]
+    }
+  }
+}

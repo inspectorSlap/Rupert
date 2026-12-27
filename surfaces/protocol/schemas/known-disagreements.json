@@ -1,0 +1,26 @@
+{
+  "description": "Every place the shared frames show today's code and the schemas disagree, explained in DISAGREEMENTS.md under the same id. side: gateway (its checks of what a tablet sends and of its files), runtime (the tablet's checks of what the gateway sends), gateway-output (frames the gateway writes), runtime-output (the tablet's checks of frames the gateway writes). schema: the schemas' verdict on the frames; the side's verdict is the other one. frames: patterns over contract:frame names (fnmatch). The tests fail on a disagreement no entry covers and on an entry that covers none, so fixing one means removing its entry.",
+  "disagreements": [
+    {"id": "R1", "side": "runtime", "schema": "invalid", "frames": ["*.as-float@*", "transport-v1:pong.raw0"],
+     "summary": "QJsonValue cannot tell 1 from 1.0: the runtime takes an integer field written as a float (v, level, part, parts, seq)."},
+    {"id": "R4", "side": "runtime", "schema": "invalid", "frames": ["*.empty@groups", "light-actions-v1:lighting.*.empty@lights", "tv-keys-v1:tv.*.empty@tvs", "tv-keys-v1:tv_names.*.empty@tvs", "room-lights-v1:room_lights.*.empty@scenes"],
+     "summary": "The runtime takes a frame with no group row, no lamp, no TV or no scene; the gateway never sends one."},
+    {"id": "R5", "side": "runtime", "schema": "invalid", "frames": ["room-lights-v1:room_lights.*.format-char@*", "*.no-break-space@*", "*.line-separator@*"],
+     "summary": "Label characters: the gateway's files take only str.isprintable() labels; the runtime refuses only control characters (room lights) or control and format characters (doorbell)."},
+    {"id": "R6", "side": "runtime", "schema": "valid", "frames": ["light-actions-v1:action_result_attempts.*"],
+     "summary": "light-attempts-v1: the gateway sends `attempts` to a session that advertised it; the runtime never advertises it and refuses a six-field action_result."},
+    {"id": "R6-drop", "side": "runtime", "schema": "invalid", "frames": ["light-actions-v1:action_result_attempts.*.drop@attempts"],
+     "summary": "The same: without light-attempts-v1 the runtime has no idea that `attempts` is due."},
+    {"id": "R7", "side": "runtime", "schema": "invalid", "frames": ["light-groups-v1:light_groups_eight_fields.invalid0"],
+     "summary": "The runtime takes the two room fields whether or not it advertised light-room-v1 (it always does, with light-group-v1)."},
+    {"id": "R8", "side": "runtime", "schema": "invalid", "frames": ["doorbell-v1:doorbell_event.invalid2", "doorbell-v1:doorbell_event.invalid3"],
+     "summary": "doorbell_event `at`: the runtime also takes fractions of a second and +00:00; the contract and the gateway say YYYY-MM-DDTHH:MM:SSZ."},
+    {
+      "id": "G-comms-1",
+      "side": "gateway",
+      "schema": "valid",
+      "frames": ["comms-v1:comms_part.example0.most@part"],
+      "summary": "comms_part: a well-formed part that is not the next one of the message being sent ends the session. Order is state, not shape."
+    }
+  ]
+}
