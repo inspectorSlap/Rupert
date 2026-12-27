@@ -42,6 +42,9 @@ describe('phone step feed', () => {
     expect(phoneStepsComponent(minsAgo(4 * 60), NOW).status).toBe('yellow');
     expect(phoneStepsComponent(minsAgo(13 * 60), NOW).status).toBe('red');
     expect(phoneStepsComponent(null, NOW).status).toBe('red');
+    // Never connected is something to do, not an outage. A phone that was connected and went quiet still is one.
+    expect(phoneStepsComponent(null, NOW, null, false)).toMatchObject({ status: 'yellow', detail: expect.stringContaining('no phone is connected') });
+    expect(phoneStepsComponent(minsAgo(13 * 60), NOW, null, false).status).toBe('red');
   });
 });
 
@@ -70,5 +73,12 @@ describe('daily rollups: the nightly run must land', () => {
     expect(rollupComponent({ ...x, haveYesterday: true, haveDayBefore: true }, NOW).status).toBe('green');
     expect(rollupComponent({ ...x, haveYesterday: false, haveDayBefore: true }, NOW).status).toBe('yellow');
     expect(rollupComponent({ ...x, haveYesterday: false, haveDayBefore: false }, NOW).status).toBe('red');
+  });
+  it('a new installation is not missing the days before it existed', () => {
+    const on = (since: string, haveYesterday: boolean) => rollupComponent({ ...x, haveYesterday, haveDayBefore: false, since }, NOW);
+    expect(on('2026-10-22', false)).toMatchObject({ status: 'green', detail: 'Daily rollups: the first one runs tonight' });
+    expect(on('2026-10-21', true).status).toBe('green');
+    expect(on('2026-10-21', false)).toMatchObject({ status: 'yellow', detail: expect.not.stringContaining('2026-10-20') });
+    expect(on('2026-10-20', true).status).toBe('red');
   });
 });

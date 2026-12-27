@@ -82,6 +82,6 @@ Start with the connections you want to use first. [Choose your agents](architect
 5. **Store the keys** in each project's Secret Manager. [Credentials](credentials.md) lists them.
 6. **Prepare, check and deploy** with [Deploy](deploy.md).
 7. **Register the agents** with the [Exchange](../agents/exchange/README.md#add-an-agent) if you have one, then finish each agent's own first steps on its page.
-8. **Put the app on your phone**, if you chose Life and have an Android phone. [The phone app](../phone/README.md) says how. It supplies location, receives pushes and counts the steps that can [start the morning brief](../agents/life/README.md#choose-what-starts-the-brief).
+8. **Put the app on your phone**, if you chose Life and have an Android phone. [The phone app](../phone/README.md) says how. It supplies location, receives pushes and counts the steps that can [start the morning brief](../agents/life/README.md#choose-what-starts-the-brief). Without it nothing buzzes: briefs, reminders and alerts wait in the web app's Feed.
 
-The local run and the staging check are tested. Steps 3 to 8 are written from the code, and haven't been followed from start to finish on new accounts. Expect to find gaps, and check each agent before you rely on it.
+The local run and the staging check are tested. Life has also been installed on a new Google Cloud project with steps 3 to 6, without his calendar, ring or phone. The rest is written from the code and hasn't been followed from start to finish. Expect to find gaps, and check each agent before you rely on it.

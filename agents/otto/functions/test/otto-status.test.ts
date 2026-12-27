@@ -45,6 +45,12 @@ describe('components (what Otto measures itself)', () => {
     expect(lens).toMatchObject({ status: 'red', detail: expect.stringContaining('503') });
   });
 
+  it('without a lens the row is Claude, and nothing says there is a lens', () => {
+    const row = (ok: boolean, detail: string) => ottoComponents({ kioskHeartbeatAt: minsAgo(1), schedulerAt: minsAgo(1), lens: { ok, detail, direct: true } }, NOW)[2];
+    expect(row(true, 'called directly, and answers')).toMatchObject({ id: 'claude', status: 'green', detail: 'Claude: called directly, and answers' });
+    expect(row(false, '401')).toMatchObject({ id: 'claude', status: 'red', detail: expect.stringContaining('401') });
+  });
+
   it('no record is yellow (no data), not green', () => {
     const cs = ottoComponents({ kioskHeartbeatAt: null, schedulerAt: null, lens: LENS_OK }, NOW);
     expect(cs.slice(0, 2).map((c) => c.status)).toEqual(['yellow', 'yellow']);

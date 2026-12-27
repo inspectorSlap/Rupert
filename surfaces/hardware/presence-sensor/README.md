@@ -6,6 +6,8 @@ A small bar for the wall that tells whether somebody is in the room. It holds tw
 >
 > The case has been printed once, in black, and both radars and a XIAO ESP32-C6 fit in it with their wires.
 
+![The two radars and the small computer, each in a printed piece, above a ruler](pictures/parts.jpg)
+
 ## What goes in it
 
 | Part | What it does |
@@ -36,6 +38,8 @@ It slides into the double rib between the two radars, because one radar can make
 work, not the plastic.** Wrap the card in kitchen foil, one layer on each side, and cover all of it with tape so that it can't touch a pin.
 
 ## Put it together
+
+![The case from behind, before its back goes on, with the computer at one end and the wires over both radars](pictures/wired.jpg)
 
 1. **Solder the XIAO's pins on the side without parts,** and put plugs on them. Cover each plug: they sit 2.5 mm apart, and one loose strand shorts them.
 2. Lay the wires first. They run behind the radars and through the openings in the keepers.

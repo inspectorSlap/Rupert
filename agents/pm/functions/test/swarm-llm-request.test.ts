@@ -232,6 +232,12 @@ describe('when the lens is down', () => {
     expect(body).toContain('~1 further call');
   });
 
+  it('without a lens the component is Claude', async () => {
+    vi.stubEnv('RUPERT_PM_MODEL', 'direct');
+    expect(await checkSwarmLens()).toMatchObject({ id: 'claude', status: 'green', detail: 'Claude healthy' });
+    vi.unstubAllEnvs();
+  });
+
   it('turns the health component red, and green again: the two share that doc by name', async () => {
     expect((await checkSwarmLens()).status).toBe('green');
     await fail();

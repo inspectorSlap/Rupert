@@ -51,7 +51,7 @@ it('sends the picture itself, returns no event, and owes no judge', async () => 
 it('reports its own health from Anthropic', async () => {
   fetchMock.mockResolvedValue(Response.json({ data: [] }));
   const { probeLens } = await import('../src/swarm/lens-call');
-  expect(await probeLens()).toEqual({ ok: true, detail: 'Claude is called directly and answers' });
+  expect(await probeLens()).toEqual({ ok: true, detail: 'called directly, and answers', direct: true });
   fetchMock.mockResolvedValue(new Response('{}', { status: 401 }));
   expect((await probeLens()).ok).toBe(false);
 });

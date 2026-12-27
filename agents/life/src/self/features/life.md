@@ -53,7 +53,7 @@
 ### Inbound feeds and polls
 - **Does:** Fetches or receives each outside source and files it for the signals.
   - Ultrahuman ring: today is read every 2 minutes; yesterday and today are fully read at the top of each hour. A missing or refused key shows as a fault on Swarm health. With the phone as the sleep source and no key, the ring isn't asked and isn't mentioned.
-  - Checked on their own intervals: NOAA Kp (with its forecast), Bz, solar wind and X-ray, OpenWeather, and GitHub commits.
+  - Checked on their own intervals: NOAA Kp (with its forecast), Bz, solar wind and X-ray, OpenWeather (not when its key is `none`), and GitHub commits.
   - Weather alerts come from the US weather service in the US, and through OpenWeather elsewhere. Outside the US only a warning named red, extreme or severe in English counts as severe.
   - Weather is for the phone's position, or for home when `weatherFollowsPhone` is off.
   - Pushed in from outside: printer status (the phone app), and AI plan usage (posted to `ingestAiUsage`).
@@ -552,7 +552,7 @@
 <!-- spec id=swarm-health aliases="failed jobs|broken jobs|health|swarm status|system health|agent health|outage|outages|is anything down|what is down|components|agent silence|health pill|health page" -->
 ### Swarm health
 - **Does:** Checks whether Rupert's parts and the other agents are working, and tells {{operator}} when something goes down and when it comes back.
-  - Life checks itself every 15 minutes: its scheduled jobs, the model provider or lens, the Exchange, each data feed, the wake, the phone's step records, the morning card and the nightly rollups.
+  - Life checks itself every 15 minutes: its scheduled jobs, the model provider or lens, the Exchange, each data feed, the wake, the phone's step records, the morning card and the nightly rollups. Something never connected, such as a phone or a ring, is shown as a thing to settle, not as an outage.
   - An agent's colour is its worst part. A minor feed can only turn an agent yellow.
   - A part must be red on two checks in a row before it counts as an outage. Then there is a card and a push, and another when it recovers.
   - Every scheduled job of every agent keeps how its last run ended, and its agent's report carries it. A job is broken when a nightly or weekly run fails once, when a more frequent one keeps failing, or when it stops running. Life tells {{operator}} once when one breaks and once when it works again.

@@ -65,6 +65,12 @@ export const hasExchange = (agentsMap) => {
   return !life || !!own || !!life.exchange || (Array.isArray(life.components) && life.components.some(c => c && c.id === 'exchange'));
 };
 
+/** Life checks Claude himself only when he calls him directly, and then there is no lens. Pure. */
+export const hasLens = (agentsMap) => {
+  const { rupert_life: life } = agentsMap || {};
+  return !(life && Array.isArray(life.components) && life.components.some(c => c && c.id === 'claude'));
+};
+
 export function healthDots(agentsMap, nowMs = Date.now()) {
   const a = agentsMap || {};
   const here = { PR: 'rupert_pr', PM: 'rupert_pm', Otto: 'rupert_otto', Home: 'rupert_home' };
@@ -75,7 +81,8 @@ export function healthDots(agentsMap, nowMs = Date.now()) {
     { name: 'Otto', anchor: 'sw-rupert_otto', ...toneWhy(agentTone(a.rupert_otto, nowMs)) },
     { name: 'Home', anchor: 'sw-rupert_home', ...toneWhy(agentTone(a.rupert_home, nowMs)) },
     { name: 'Exchange', anchor: 'sw-exchange', ...toneWhy(exchangeTone(a, nowMs)) },
-    { name: 'Lens', anchor: 'sw-lens', ...partTone(a, nowMs, id => /^lens/.test(id)) },
+    hasLens(a) ? { name: 'Lens', anchor: 'sw-lens', ...partTone(a, nowMs, id => /^lens/.test(id)) }
+      : { name: 'Claude', anchor: 'sw-rupert_life', ...partTone(a, nowMs, id => id === 'claude') },
   ].filter(d => (d.name === 'Exchange' ? hasExchange(a) : !here[d.name] || inSwarm(a, here[d.name])));
 }
 

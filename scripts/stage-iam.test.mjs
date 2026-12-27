@@ -80,6 +80,18 @@ test("Home takes the household's own store reader, as his README shows it", when
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
 
+test('Life needs no Python worker, and a wrong address for one still stops him', when('life'), () => {
+  const without = staged(['life'], {}, { pmUrl: false });
+  assert.deepEqual(without.review.pending.map((p) => p.blocks), [[]]);
+  assert.match(without.review.pending[0].what, /^No workerUrl/);
+  assert.doesNotMatch(without.env.life, /SANDBOX_URL/);
+  assert.deepEqual(staged(['life'], { workerUrl: 'worker.example.org' }, { pmUrl: false }).review.pending.map((p) => p.blocks), [['life']]);
+});
+
+test('the Exchange needs no credential list and no sealed messages', when('exchange'), () => {
+  assert.deepEqual(staged(['exchange'], {}).review.pending.filter((p) => p.blocks.length), []);
+});
+
 test('several agents without an Exchange each work alone', when('home', 'otto'), () => {
   const s = staged(['home', 'otto'], {});
   assert.deepEqual([s.review.pending, s.registrations, swarmSecrets(s)], [[], [], []]);

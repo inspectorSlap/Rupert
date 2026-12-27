@@ -148,6 +148,8 @@ const refusal = (status: number) => status === 401 || status === 403 ? `Ultrahum
 /** One look at the ring, written down for the health page. With the phone as the sleep source and no key there is no ring to ask. */
 export async function pollRing(dates: string[], opts: { lightOnly?: boolean } = {}): Promise<UltrahumanDayResult[]> {
   if (!ringKey() && await chosenSleepSource() !== 'ultrahuman') { await forgetPoll('ultrahuman'); return []; }
+  // Switched off with `none`, and still the chosen source: worth saying, and no outage.
+  if (process.env['ULTRAHUMAN_API_KEY']?.trim() === 'none') { await recordPoll('ultrahuman', 'empty', 0, NO_KEY, 2); return []; }
   const results: UltrahumanDayResult[] = [];
   let failed: string | null = null;
   for (const date of dates) {

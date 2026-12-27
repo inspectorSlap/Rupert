@@ -8,7 +8,7 @@
 // auto-actions, when PM sends them), and the outage incidents (open + recent) from swarmIncidents.
 // Outages push (down + back); this page is where the whole picture lives.
 
-import { hasExchange, inSwarm } from './health-pill.js';
+import { hasExchange, hasLens, inSwarm } from './health-pill.js';
 
 let _db = null;
 
@@ -168,7 +168,7 @@ function _paintSwarm() {
   el.innerHTML =
     (agents ? here.map(a => renderAgent(a, agents[a.id], open)).join('') : sec('', 'Agents', 'each agent and its components', WAIT('the agents’ status', waited))) +
     (!agents || hasExchange(agents) ? sec('sw-exchange', 'Swarm exchange (the bridge)', 'carries every cross-agent message; measured on Life’s real status posts', agents ? renderBridge(life.exchange) + renderJobs((agents.swarm_exchange || {}).components || [], 'swarm_exchange') : WAIT('the agents’ status', waited)) : '') +
-    sec('sw-lens', 'Holonograph lens', 'observes every LLM call; quality numbers here never page', agents ? renderLens(life.lens) : WAIT('the agents’ status', waited)) +
+    (!agents || hasLens(agents) ? sec('sw-lens', 'Holonograph lens', 'observes every LLM call; quality numbers here never page', agents ? renderLens(life.lens) : WAIT('the agents’ status', waited)) : '') +
     sec('sw-outages', 'Outages', 'pushed when a component goes down and when it’s back', _sw.incidents ? renderIncidents(incidents) : WAIT('the outage log', waited)) +
     (absent.length ? `<div class="sw-empty">Not part of this swarm so far: ${esc(absent.map(a => a.name).join(', '))}. An agent shows here once he has reported in.</div>` : '');
   el.querySelectorAll('.sw-jobs').forEach(d => { d.open = opened.includes(d.dataset.of); });

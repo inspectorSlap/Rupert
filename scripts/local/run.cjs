@@ -256,7 +256,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
 
     await bigquery;
     // One round of the jobs that only read, so the pages have something to show. None of them asks a model.
-    const first = { life: ['pollEnvironment', 'pollUltrahuman', 'signalProcessor', 'dailySignalRollups'], pm: ['syncClickUpTasks'], home: ['weatherRefresh'], otto: ['postRiddle'] };
+    const first = { life: ['pollEnvironment', 'pollUltrahuman', 'scheduledDataRefresh', 'signalProcessor', 'dailySignalRollups'], pm: ['syncClickUpTasks'], home: ['weatherRefresh'], otto: ['postRiddle'] };
     await Promise.all(Object.entries(first).filter(([name]) => on(name)).map(async ([name, list]) => { for (const fn of list) await job(name, fn).catch(() => {}); }));
     // One at a time: Life can lose one of two reports that arrive together, and it uses Otto only once it has his.
     for (const name of ['life', 'pm', 'home', 'otto']) if (jobs.has(`${name}/${name}StatusHeartbeat`)) await job(name, `${name}StatusHeartbeat`).catch(() => {});

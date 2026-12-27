@@ -1,8 +1,10 @@
 # Google Cloud
 
-What each agent's project needs before you [deploy](deploy.md). The permissions and services here are the ones the author's own agents run with. Nobody has followed this page on new accounts yet, so expect a missing step or two.
+What each agent's project needs before you [deploy](deploy.md). The permissions and services here are the ones the author's own agents run with. Life has been set up from this page on a new project. The other agents haven't, so expect a missing step or two.
 
 You need the [`gcloud` command](https://cloud.google.com/sdk/docs/install) and the Firebase CLI, both signed in to the account that owns the projects.
+
+**Count your projects first.** Google limits how many projects one billing account can pay for, often to five. All five agents would use five. In the console, **Billing** > **Account management** lists the ones you have. You can unlink one you no longer use, or [ask for more](https://support.google.com/code/contact/billing_quota_increase).
 
 ## For each agent
 
@@ -48,6 +50,8 @@ Do this once for every agent you chose. Replace `PROJECT` and the agent's name.
    ```
 
    Editor is broader than an agent needs. A shorter list hasn't been worked out and tested. It is one reason to keep every agent in a project of its own.
+
+5. **For Life and PM, turn on Google sign-in,** or nobody can open their web apps. In the Firebase console, open **Authentication** > **Sign-in method**, add **Google** and save. Leave the other methods off.
 
 You, the person deploying, need to own the projects. The Firebase CLI lets each function read the secrets it names.
 

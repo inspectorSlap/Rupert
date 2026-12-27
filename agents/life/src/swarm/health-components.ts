@@ -35,7 +35,7 @@ export function feedComponent(f: { adapterId: string; status: string; error: str
   let detail = `${label}: last poll ok${age != null ? `, ${age}m ago` : ''}`;
   if (f.status === 'error') { status = 'red'; detail = `${label}: last poll failed — ${f.error ?? 'no reason given'}`; }
   else if (stalled) { status = 'red'; detail = aiUsage ? `${label}: no post in over ${AI_USAGE_STALE_MIN / 60}h` : `${label}: no poll for ${age}m (expected every ${every}m)`; }
-  else if (f.status === 'empty') { status = 'yellow'; detail = `${label}: last poll came back empty`; }
+  else if (f.status === 'empty') { status = 'yellow'; detail = `${label}: ${f.error ?? 'last poll came back empty'}`; }
   if (status === 'red' && !CRITICAL_FEEDS.has(f.adapterId)) status = 'yellow';
   return { id: `feed:${f.adapterId}`, category: 'connection', status, detail, checkedAt: new Date(nowMs).toISOString() };
 }
@@ -43,7 +43,7 @@ export function feedComponent(f: { adapterId: string; status: string; error: str
 export function briefComponent(b: { date: string | null; deliverOk: boolean | null; deliverReason: string | null; failedPhases: string[]; wakeStatus: string | null; wakeError: string | null; missed?: string[] }, nowMs: number): HealthComponent {
   const checkedAt = new Date(nowMs).toISOString();
   if (b.missed?.length) return { id: 'morning_brief', category: 'service', status: 'yellow', detail: `Morning brief: MISSED for ${b.missed.join(', ')} (an armed sleep with no brief)${b.date ? `; last delivered ${b.date}` : ''}`, checkedAt };
-  if (!b.date) return { id: 'morning_brief', category: 'service', status: 'yellow', detail: 'Morning brief: no v3 brief on record yet', checkedAt };
+  if (!b.date) return { id: 'morning_brief', category: 'service', status: 'green', detail: 'Morning brief: none yet', checkedAt };
   if (b.wakeStatus === 'failed') return { id: 'morning_brief', category: 'service', status: 'red', detail: `Morning brief ${b.date}: the wake run failed — ${b.wakeError ?? 'no reason'}`, checkedAt };
   if (b.deliverOk === false) return { id: 'morning_brief', category: 'service', status: 'red', detail: `Morning brief ${b.date}: the push failed — ${b.deliverReason ?? 'no reason'}`, checkedAt };
   if (b.failedPhases.length) return { id: 'morning_brief', category: 'service', status: 'yellow', detail: `Morning brief ${b.date}: delivered with failed step(s): ${b.failedPhases.join(', ')}`, checkedAt };
@@ -79,15 +79,19 @@ async function plainWake(source: { name: string }, nowMs: number): Promise<Healt
   return { id: 'wake', category: 'service', status: 'green', checkedAt: new Date(nowMs).toISOString(), detail: `Wake: ${source.name.toLowerCase()}; ${last ? `last on ${last.sessionDate}` : 'none yet'}` };
 }
 
-export function rollupComponent(x: { yesterday: string; dayBefore: string; haveYesterday: boolean; haveDayBefore: boolean }, nowMs: number): HealthComponent {
-  const status: HealthStatus = !x.haveDayBefore ? 'red' : !x.haveYesterday ? 'yellow' : 'green';
+/** `since` is the day a new installation started. No earlier day is missing. */
+export function rollupComponent(x: { yesterday: string; dayBefore: string; haveYesterday: boolean; haveDayBefore: boolean; since?: string | null }, nowMs: number): HealthComponent {
+  const due = (day: string) => !x.since || day >= x.since;
+  if (!due(x.yesterday)) return { id: 'daily_rollups', category: 'service', status: 'green', checkedAt: new Date(nowMs).toISOString(), detail: 'Daily rollups: the first one runs tonight' };
+  const status: HealthStatus = !x.haveDayBefore && due(x.dayBefore) ? 'red' : !x.haveYesterday ? 'yellow' : 'green';
   return { id: 'daily_rollups', category: 'service', status, checkedAt: new Date(nowMs).toISOString(),
     detail: status === 'green' ? `Daily rollups: through ${x.yesterday}`
-      : `Daily rollups: missing ${!x.haveDayBefore ? `${x.dayBefore} and ${x.yesterday}` : x.yesterday} — the nightly run didn't land (brief leads and the miner read this history)` };
+      : `Daily rollups: missing ${!x.haveDayBefore && due(x.dayBefore) ? `${x.dayBefore} and ${x.yesterday}` : x.yesterday} — the nightly run didn't land (brief leads and the miner read this history)` };
 }
 
-export function phoneStepsComponent(lastAtIso: string | null, nowMs: number, phoneError: string | null = null): HealthComponent {
+export function phoneStepsComponent(lastAtIso: string | null, nowMs: number, phoneError: string | null = null, connected = true): HealthComponent {
   const checkedAt = new Date(nowMs).toISOString();
+  if (!lastAtIso && !connected) return { id: 'phone_steps', category: 'connection', status: 'yellow', checkedAt, detail: 'Phone step feed: no phone is connected, and the morning brief waits for your steps. Connect one, or choose something else that says you are up in Signals → Wake Detection' };
   const age = lastAtIso ? Math.round((nowMs - Date.parse(lastAtIso)) / 60_000) : null;
   const status: HealthStatus = age == null || age > 12 * 60 ? 'red' : age > 3 * 60 ? 'yellow' : 'green';
   const why = phoneError ? ` The phone says: ${phoneError}` : " Check the phone app's sync.";
@@ -151,8 +155,8 @@ export async function lifeComponents(nowMs = Date.now()): Promise<HealthComponen
   await safe('lens', async () => {
     if (process.env.RUPERT_LIFE_MODEL === 'direct') {
       const { ok, error } = await probeAnthropic();
-      return [{ id: 'lens', category: 'connection', status: ok ? 'green' : 'red', checkedAt: at,
-        detail: ok ? 'Lens: not used, Claude is called directly and answers' : `Lens: not used, and Claude did not answer (${error})` }];
+      return [{ id: 'claude', category: 'connection', status: ok ? 'green' : 'red', checkedAt: at,
+        detail: ok ? 'Claude: called directly, and answers' : `Claude: called directly, and did not answer (${error})` }];
     }
     return lensComponents(await readLensHealth(), nowMs);
   });
@@ -188,7 +192,10 @@ export async function lifeComponents(nowMs = Date.now()): Promise<HealthComponen
     const got = new Set<string>();
     for (const sig of ['weather', 'solar'] as const) for (const r of (await SignalReader.daily(sig, { from: day(2), to: day(1) }).catch(() => [])) ?? []) got.add(r.key);
     const [y, b] = [got.has(day(1)), got.has(day(2))];
-    return [rollupComponent({ yesterday: day(1), dayBefore: day(2), haveYesterday: y, haveDayBefore: b }, nowMs)];
+    // The first report ever made wrote this down for each job that hadn't run yet, so the earliest is when this installation began.
+    const watchedSince = (await db.collection(COL.scheduledJobs).orderBy('watchedSince').limit(1).get()).docs[0]?.get('watchedSince');
+    const since = typeof watchedSince === 'number' ? new Date(watchedSince).toLocaleDateString('en-CA', { timeZone: settings.static.timezone }) : null;
+    return [rollupComponent({ yesterday: day(1), dayBefore: day(2), haveYesterday: y, haveDayBefore: b, since }, nowMs)];
   });
   await safe('wake', async () => {
     const [sl, feed, dev] = await Promise.all([SignalReader.current('sleep'), SignalReader.phoneStepFeed(), db.collection(COL.devices).doc('primary').get().catch(() => null)]);
@@ -200,7 +207,7 @@ export async function lifeComponents(nowMs = Date.now()): Promise<HealthComponen
     const wk = v.sessionDate ? await SignalReader.day('wake', String(v.sessionDate)).catch(() => null) : null;
     return [
       !source.needsSleep ? await plainWake(source, nowMs) : wakeComponent({ sessionDate: v.sessionDate ?? null, endTime: v.endTime ?? null, totalMin: v.totalDurationMinutes ?? null, wakeConfirmedEnd: wk?.value.wakeConfirmedEnd ?? null, armMin: 120, phoneStepsAt: phoneAt, countsSteps: source.needsPhoneSteps }, nowMs),
-      ...(source.needsPhoneSteps ? [phoneStepsComponent(phoneAt, nowMs, phoneError)] : []),
+      ...(source.needsPhoneSteps ? [phoneStepsComponent(phoneAt, nowMs, phoneError, !!dev?.exists)] : []),
     ];
   });
   return out;

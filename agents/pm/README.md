@@ -6,6 +6,10 @@ A client writes, “Could you fix the figures before Friday? Let’s go over the
 
 PM reads the thread, identifies the client and decides whether to open a ClickUp ticket or update one that already exists. He can draft an acknowledgement in Gmail while the work is underway. When the ticket closes, it can draft the follow-up that tells the client what changed. The default setup leaves you in charge of sending.
 
+![PM's Pipeline page. Each request runs from the client's email to a ticket, a receipt, progress and completion, with what became of every draft.](pictures/pipeline.webp)
+
+*The Pipeline page, with invented clients.*
+
 What if you answered the email yourself and promised a fix without making a ticket? Turn on **Attention**: it is off until you set `attentionScanEnabled` to `true` in Firestore, in `settings/appConfig`. His [follow-through check](functions/src/attention/detectors/followthrough.ts) looks for requests or commitments in the conversation that have slipped past the task list. Review the finding, dismiss it or promote it. The [importance check](functions/src/attention/detectors/importance.ts) also looks for mail and upcoming meetings worth a closer look.
 
 ## How PM writes like you

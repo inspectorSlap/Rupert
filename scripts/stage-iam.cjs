@@ -17,6 +17,7 @@ function stage(file, dir, only) {
   const cfg = read(file);
   const out = join(fs.realpathSync(path.dirname(path.resolve(dir))), path.basename(path.resolve(dir)));
   assert(!out.startsWith(root + '/') && out !== root, 'Use an external private output directory');
+  assert(!fs.existsSync(out), `${out} is already there, perhaps from an earlier try. Name a new folder`);
   fs.mkdirSync(out, { mode: 0o700 });
   // What is left to settle, and the agents that must not be deployed until it is. None: worth reading, stops nothing.
   const pending = [];
@@ -44,11 +45,12 @@ function stage(file, dir, only) {
     ['exchangeUrl', exchangeUrl, linked && names.some((n) => n !== 'exchange'), names],
     ['computeUrl', cfg.computeUrl, work, ['life', 'exchange']],
     ['analyticsUrl', cfg.analyticsUrl, work, ['pm', 'exchange']],
-    ['workerUrl', cfg.workerUrl, agents.life, ['life']],
+    ['workerUrl', cfg.workerUrl, agents.life && cfg.workerUrl, ['life']],
   ]) {
     if (needed && !/^https:\/\/[^\s@?#]+$/.test(value ?? '')) hold(blocks.filter((n) => names.includes(n)), 'Review HTTPS setting ' + key);
   }
-  if (agents.life && cfg.workerUrl && new URL(cfg.workerUrl).origin !== cfg.workerUrl)
+  if (agents.life && !cfg.workerUrl) hold([], 'No workerUrl: Life runs, but the calculations he does in Python fail');
+  if (agents.life && /^https:\/\//.test(cfg.workerUrl ?? '') && new URL(cfg.workerUrl).origin !== cfg.workerUrl)
     hold(['life'], 'Use worker origin without path');
   const identities = names.map((n) => agents[n].account);
   assert.equal(new Set(identities).size, names.length, 'Check agent runtime identities');
@@ -93,7 +95,7 @@ function stage(file, dir, only) {
       ...(work && { LIFE_PM_ANALYTICS: 'true' }),
       ...(invoker && { LIFE_COMPUTE_EXCHANGE_INVOKER: invoker }),
       ...(work && { LIFE_COMPUTE_URL: cfg.computeUrl }),
-      SANDBOX_URL: cfg.workerUrl,
+      ...(cfg.workerUrl && { SANDBOX_URL: cfg.workerUrl }),
       ...(work && { PM_REPORTS_BUCKET: cfg.reportBucket }),
       RUPERT_LIFE_PROFILE: './installation.json',
     },
@@ -217,7 +219,7 @@ function stage(file, dir, only) {
         const inventory = read(join(target, 'lib/credentials.json'));
         inventory.projects = cfg.credentials ? read(input(cfg.credentials)) : {};
         if (!Object.keys(inventory.projects).length)
-          hold(['exchange'], 'Credential monitoring inventory missing');
+          hold([], 'No credential list: nothing warns you about old keys');
         if (cfg.credentialSteps !== undefined) {
           // The alert names it in full, and alerts.ts allows 200 characters in all.
           assert(/^\S{1,40}$/.test(cfg.credentialSteps), 'credentialSteps must be a path of at most 40 characters');
@@ -238,7 +240,8 @@ function stage(file, dir, only) {
             seen.add(key);
           }
         }
-        if (AGENTS.some((id) => !pins[id])) hold(['exchange'], 'Sealed channel pins incomplete');
+        if (!seen.size) hold([], 'No public keys: sealed messages are off');
+        else if (AGENTS.some((id) => !pins[id])) hold(['exchange'], 'Sealed channel pins incomplete');
         save(join(target, 'lib/sealed/installation.json'), pins);
         fs.writeFileSync(
           join(target, 'lib/sealed/peers.js'),

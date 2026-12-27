@@ -89,13 +89,13 @@ The check loads each package with the network turned off, the way the Firebase C
 
 Deploy the staged package, not `agents/<name>`. The CLI doesn't give the code its settings while it reads which functions there are. The staged package's `start.js` does.
 
-**Read `review.json` before you deploy.** Both scripts finish normally even when something is pending. Each item names the agents it `blocks`: don't deploy those until it is settled. An item that blocks none is only worth knowing.
+**Read `review.json` before you deploy.** Both scripts finish normally even when something is pending. Each item names the agents it `blocks`: don't deploy those until it is settled. An item that blocks none, such as a missing Python worker, turns off one feature.
 
 With Life, PM and the Exchange, the script turns on client data questions. Set the policy with that in mind.
 
 ## Deploy
 
-This order lets each agent find what it needs. It comes from the code, and hasn't been followed from start to finish on new projects.
+This order lets each agent find what it needs. Life alone has been installed this way on a new project. The other agents haven't.
 
 1. Create the [secrets](credentials.md) that `bindings.json` lists.
 2. Deploy the [Python worker](../agents/life/sandbox/deployment/README.md), if you want calculations.
@@ -106,9 +106,13 @@ This order lets each agent find what it needs. It comes from the code, and hasn'
 For each agent, from its folder in the prepared output:
 
 ```sh
-cd /private/new-candidate/exchange
-firebase deploy --project your-exchange-project
+cd /private/new-candidate/life
+npm --prefix "$PWD/functions" install
+firebase deploy --project your-life-project
 ```
+
+- **On a new project, the first deploy usually fails for a few functions.** Google is still setting up the permissions for the ones that react to the database. Wait five minutes and run `firebase deploy` again. An agent isn't deployed until the last lines say `Deploy complete!`. A line saying that the functions deployed isn't enough.
+- **Firebase asks how long to keep old build files.** One day is fine. In a script it can't ask, and stops before it publishes the web app. Run this once first, after the functions are there: `firebase functions:artifacts:setpolicy --project your-life-project --location us-central1 --days 1 --force`.
 
 The packages name no default project, so the command fails if you leave `--project` out. For PM, deploy `--only firestore:indexes` first, then run `node scripts/wait-pm-indexes.cjs` from the prepared `pm` folder. It waits until the index PM needs is built, and needs the `gcloud` command signed in to that project.
 
@@ -131,6 +135,8 @@ The code relies on these. Test the refusals as well as the successes.
 
 | Symptom | Look at |
 | --- | --- |
+| `firebase deploy` can't find a module | Packages aren't installed in the prepared folder: `npm --prefix "$PWD/functions" install` |
+| Firebase says `Permission denied while using the Eventarc Service Agent` | A new project. Wait five minutes and deploy again |
 | An agent won't start | Its log names the setting that is missing or wrong |
 | Life has no web app | `agents.life.web` in the installation file |
 | Life starts but shows nothing | `operatorEmail`, the time zone and the project in Life's settings |

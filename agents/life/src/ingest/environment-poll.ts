@@ -41,6 +41,10 @@ export async function forgetPoll(adapterId: string): Promise<void> {
 }
 
 async function pollAdapter(adapter: (typeof ADAPTERS)[number], opts: { force?: boolean } = {}): Promise<PollResult> {
+  if (adapter.inUse && !adapter.inUse()) {
+    await forgetPoll(adapter.id);
+    return { adapterId: adapter.id, status: 'skipped' };
+  }
   const stateDoc = await db.collection(RAW.adapterState).doc(adapter.id).get();
   const stateData = stateDoc.data();
   const pollIntervalMinutes: number = stateData?.pollIntervalMinutes ?? adapter.pollIntervalMinutes;

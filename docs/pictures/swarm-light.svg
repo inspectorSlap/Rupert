@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 414" role="img" aria-labelledby="t d" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">How the swarm fits together</title><desc id="d">You reach each agent where it lives: Life on your phone, in the car and on the web, PM in Gmail and Google Chat, Home on the house tablets, Otto on a child’s kiosk. Each agent has their own data, and keys that can rotate themselves. They talk only through the Exchange, which checks who is asking. An agent of your own joins the same way.</desc>
+<rect width="960" height="414" rx="12" fill="#ffffff"/>
+<rect x="20" y="20" width="920" height="44" rx="22" fill="#fff0f5" stroke="#c2255c"/><text x="480.0" y="48" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2328">You, and the people you live with</text>
+<path d="M106.0 64V86M106.0 110V134" stroke="#8c959f" stroke-width="1.5"/><text x="106.0" y="103" text-anchor="middle" font-size="13" fill="#59636e">Phone, car, web app</text>
+<rect x="20" y="134" width="172" height="104" rx="10" fill="#ffffff" stroke="#c2255c" stroke-width="1.5"/>
+<text x="106.0" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">Life<tspan fill="#c2255c">*</tspan></text>
+<text x="106.0" y="194" text-anchor="middle" font-size="13.5" fill="#59636e">Signals, research,</text>
+<text x="106.0" y="212" text-anchor="middle" font-size="13.5" fill="#59636e">briefs and alerts</text>
+<path d="M106.0 238V284" stroke="#8c959f" stroke-width="1.5"/><path d="M101.0 276l5 8 5-8M101.0 246l5-8 5 8" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<path d="M293.0 64V86M293.0 110V134" stroke="#8c959f" stroke-width="1.5"/><text x="293.0" y="103" text-anchor="middle" font-size="13" fill="#59636e">Gmail, Google Chat</text>
+<rect x="207" y="134" width="172" height="104" rx="10" fill="#ffffff" stroke="#c2255c" stroke-width="1.5"/>
+<text x="293.0" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">PM<tspan fill="#c2255c">*</tspan></text>
+<text x="293.0" y="194" text-anchor="middle" font-size="13.5" fill="#59636e">Mail, tickets, meetings</text>
+<text x="293.0" y="212" text-anchor="middle" font-size="13.5" fill="#59636e">and drafts in your voice</text>
+<path d="M293.0 238V284" stroke="#8c959f" stroke-width="1.5"/><path d="M288.0 276l5 8 5-8M288.0 246l5-8 5 8" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<path d="M480.0 64V86M480.0 110V134" stroke="#8c959f" stroke-width="1.5"/><text x="480.0" y="103" text-anchor="middle" font-size="13" fill="#59636e">House tablets</text>
+<rect x="394" y="134" width="172" height="104" rx="10" fill="#ffffff" stroke="#c2255c" stroke-width="1.5"/>
+<text x="480.0" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">Home<tspan fill="#c2255c">*</tspan></text>
+<text x="480.0" y="194" text-anchor="middle" font-size="13.5" fill="#59636e">Groceries, prices</text>
+<text x="480.0" y="212" text-anchor="middle" font-size="13.5" fill="#59636e">and weather</text>
+<path d="M480.0 238V284" stroke="#8c959f" stroke-width="1.5"/><path d="M475.0 276l5 8 5-8M475.0 246l5-8 5 8" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<path d="M667.0 64V86M667.0 110V134" stroke="#8c959f" stroke-width="1.5"/><text x="667.0" y="103" text-anchor="middle" font-size="13" fill="#59636e">Touchscreen kiosk</text>
+<rect x="581" y="134" width="172" height="104" rx="10" fill="#ffffff" stroke="#c2255c" stroke-width="1.5"/>
+<text x="667.0" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">Otto<tspan fill="#c2255c">*</tspan></text>
+<text x="667.0" y="194" text-anchor="middle" font-size="13.5" fill="#59636e">A child’s day,</text>
+<text x="667.0" y="212" text-anchor="middle" font-size="13.5" fill="#59636e">puzzles and lights</text>
+<path d="M667.0 238V284" stroke="#8c959f" stroke-width="1.5"/><path d="M662.0 276l5 8 5-8M662.0 246l5-8 5 8" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<path d="M854.0 64V86M854.0 110V134" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 5"/><text x="854.0" y="103" text-anchor="middle" font-size="13" fill="#59636e">Wherever you need it</text>
+<rect x="768" y="134" width="172" height="104" rx="10" fill="#ffffff" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="854.0" y="168" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">Your agent<tspan fill="#c2255c">*</tspan></text>
+<text x="854.0" y="194" text-anchor="middle" font-size="13.5" fill="#59636e">A garden, a workshop,</text>
+<text x="854.0" y="212" text-anchor="middle" font-size="13.5" fill="#59636e">anything you like</text>
+<path d="M854.0 238V284" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M849.0 276l5 8 5-8M849.0 246l5-8 5 8" fill="none" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="20" y="284" width="920" height="58" rx="10" fill="#ffffff" stroke="#c2255c" stroke-width="1.5"/><text x="480.0" y="309" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">Exchange</text><text x="480.0" y="329" text-anchor="middle" font-size="13.5" fill="#59636e">Checks who is asking, and passes each message to the agent who can answer it</text>
+<text x="480.0" y="371" text-anchor="middle" font-size="13.5" fill="#59636e"><tspan fill="#c2255c">*</tspan> Each agent has their own data, and keys that can rotate themselves.</text><text x="480.0" y="393" text-anchor="middle" font-size="13.5" fill="#59636e">Every agent is optional. Run one alone, or several together.</text></svg>

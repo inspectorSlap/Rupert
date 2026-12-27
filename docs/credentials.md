@@ -9,7 +9,7 @@ What each key is for, which agent holds it, and how to replace it. No values are
 
 ## Which keys you need
 
-Each agent reads keys from Secret Manager in its own project. Store them under the names below. Firebase won't deploy a function whose secret doesn't exist, so a service you don't use still needs its secret, with any placeholder value. That feature should then fail on its own while the rest runs, but this hasn't been tested on a deployed copy.
+Each agent reads keys from Secret Manager in its own project. Store them under the names below. Firebase won't deploy a function whose secret doesn't exist, so a service you don't use still needs its secret, with any placeholder value. That feature then fails on its own while the rest runs.
 
 The names are fixed by the code. The provider beside each is the one it works with today. [Integrations](integrations.md) says which others are possible.
 
@@ -39,7 +39,7 @@ The names are fixed by the code. The provider beside each is the one it works wi
 | Phone and health data | [The phone app](../phone/README.md) | `BRIDGE_APP_SECRET`, which you make and build into the app. It opens every phone endpoint, health and location included | Life |
 | Sleep and recovery | Ultrahuman | `ULTRAHUMAN_API_KEY`. No ring? Store `none` and choose your phone in **Signals → Sleep Quality** | Life |
 | Place names | Google Places | `GOOGLE_PLACES_API_KEY` | Life |
-| Weather | OpenWeather | `OPENWEATHER_API_KEY` | Life, Home |
+| Weather | OpenWeather | `OPENWEATHER_API_KEY`. On Life, store `none` to leave weather off | Life, Home |
 | Weather's location | | `HOME_LOCATION`, JSON with `lat`, `lon` and `label`, and `timeZone` if it isn't Home's `HOME_TIMEZONE` | Home |
 | The kiosk's mail to and from the parents | Gmail | `GMAIL_USER` and `GMAIL_APP_PASSWORD`, for a mailbox of Otto's own, and `OTTO_PARENTS`, JSON with each parent's address under their id, which is `dad` and `mom` unless [the settings](../agents/otto/README.md#parents) say otherwise, and `kid` (the child's own address, if there is one) | Otto |
 | The room's lights | GE Cync | `CYNC_CREDENTIALS`, a sign-in and the one group of bulbs Otto may drive | Otto |

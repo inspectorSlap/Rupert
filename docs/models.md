@@ -19,7 +19,7 @@ Start with direct. You can move an agent to a lens later by changing its setting
 
 A lens sits between an agent and the model provider. The agent sends its call to the lens, the lens passes it on with its own provider key, and keeps a record: the model, tokens, cost, time and labels saying which feature asked. Both lenses speak the same protocol, so the agents' settings are the same for either.
 
-- **Holonoport** is free to run, including for business. It isn't open source: its licence doesn't allow changing it or passing it on. This repository doesn't include it, and there is no public download to link to yet.
+- **Holonoport** is free to run, including for business. It isn't open source: its licence doesn't allow changing it or passing it on. This repository doesn't include it. [Download it](https://releases.holonograph.ai/).
 - **Holonograph** is the full product.
 
 **Aperture** is Holonograph's older name. The settings and code still use it, so `APERTURE_ENDPOINT` means the address of your lens, and `APERTURE_TOKEN` means its operator token.
@@ -62,9 +62,24 @@ curl -sS "$LENS/holonograph/contract" -H "authorization: Bearer $APERTURE_TOKEN"
 
 On a lens, PM, Home and Otto also send a copy of each trace to Google Cloud Trace in their own project.
 
+## Try a lens on your computer
+
+The [local run](install.md) can use a lens on the same computer, with invented data and real, paid model calls:
+
+1. Install [Holonoport](https://releases.holonograph.ai/), put your Anthropic key in its settings file and start it.
+2. Register the contract, as above, with `LENS` set to `http://localhost:8787`.
+3. Start Rupert with the lens's agent token, `APERTURE_AGENT_TOKEN` in the same settings file:
+
+```sh
+RUPERT_LOCAL_LENS=http://127.0.0.1:8787 RUPERT_LOCAL_LENS_TOKEN=THE-AGENT-TOKEN npm run local -- --model lens
+```
+
+Press **Wake up** or ask something in chat, then look at <http://localhost:8787/dashboard>.
+
 ## What has been checked
 
-- The contract registers on Holonoport 0.1.0, and a call from Life goes through it to Anthropic.
+- With Holonoport 0.1.0 installed from its download page, the contract registers with the command above. Life and PM then ran on this computer through it: a morning card, a chat answer, two emails and a scheduling request, with the scores that go with them. It recorded each call.
+- The local run's checks also pass with every model call going through Holonoport 0.1.0 to a stand-in for the provider. So do Home's shopping plan and Otto's check of a riddle answer.
 - Direct and lens calls are covered by automated tests with a stand-in for the provider.
 - No answer from a real model has been compared across the three as part of these tests.
 

@@ -41,11 +41,11 @@ describe('the health page and the ring', () => {
     await pollRing(['2026-12-26'], { lightOnly: true });
     expect(poll().status).toBe('ok');
   });
-  it.each(['', 'none', undefined])('says there is no key when the ring is the sleep source (%s)', async key => {
+  it.each([['', 'red'], [undefined, 'red'], ['none', 'yellow']])('says there is no key when the ring is the sleep source (%s): %s', async (key, status) => {
     vi.stubEnv('ULTRAHUMAN_API_KEY', key);
     await pollRing(['2026-12-26']);
     expect(asked).not.toHaveBeenCalled();
-    expect(health().status).toBe('red');
+    expect(health().status).toBe(status); // `none` was chosen, so it is something to settle and not an outage
     expect(health().detail).toContain('there is no Ultrahuman key');
   });
   it('says the key was refused, or what else the ring answered', async () => {

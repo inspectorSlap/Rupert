@@ -96,7 +96,7 @@ export async function checkGmailWatch(): Promise<PmHealthComponent> {
 
 export async function checkSwarmLens(): Promise<PmHealthComponent> {
   const via = process.env.RUPERT_PM_MODEL === 'direct' ? 'Claude' : 'lens';
-  const base = { id: 'swarm_llm_lens', category: 'connection' as const, ownAlarm: false, checkedAt: nowIso() };
+  const base = { id: via === 'Claude' ? 'claude' : 'swarm_llm_lens', category: 'connection' as const, ownAlarm: false, checkedAt: nowIso() };
   try {
     const { db } = await import('../firestore/admin');
     const snap = await db.collection('systemAlerts').doc('swarm-fallback').get();

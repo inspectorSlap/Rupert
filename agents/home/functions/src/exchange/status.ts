@@ -4,7 +4,7 @@
 // Only what RupertHome measures itself:
 //   weather  the published weather topic: its status, and its age against its own TTL
 //   house    when the Pi last fetched home data
-//   lens     one contract-version read under our token, what every model call does first
+//   lens     one contract-version read under our token, what every model call does first; `claude` when he is called directly
 //   job:*    how each scheduled function's last run ended (platform/scheduled-jobs.ts)
 import { z } from 'zod';
 import type { Firestore } from 'firebase-admin/firestore';
@@ -54,7 +54,7 @@ const ago = (ms: number, nowMs: number): string => {
   return m < 60 ? `${m}m ago` : m < 2880 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
 
-export interface HealthReadings { weather?: TopicEnvelope; houseContactMs: number | null; lens: { ok: boolean; detail: string } }
+export interface HealthReadings { weather?: TopicEnvelope; houseContactMs: number | null; lens: { ok: boolean; detail: string; direct?: boolean } }
 
 /** Pure. */
 export function components(r: HealthReadings, nowMs: number): HealthComponent[] {
@@ -72,7 +72,8 @@ export function components(r: HealthReadings, nowMs: number): HealthComponent[] 
     : nowMs - r.houseContactMs > HOUSE_QUIET_MS ? row('house', 'connection', 'red', `House: last connected ${ago(r.houseContactMs, nowMs)}`)
       : row('house', 'connection', 'green', `House: connected ${ago(r.houseContactMs, nowMs)}`);
 
-  const lens = r.lens.ok ? row('lens', 'connection', 'green', `Lens: reachable (${r.lens.detail})`)
+  const lens = r.lens.direct ? row('claude', 'connection', r.lens.ok ? 'green' : 'red', r.lens.ok ? `Claude: ${r.lens.detail}` : `Claude: did not answer (${r.lens.detail})`)
+    : r.lens.ok ? row('lens', 'connection', 'green', `Lens: reachable (${r.lens.detail})`)
     : row('lens', 'connection', 'red', `Lens: unreachable (${r.lens.detail})`);
   return [weather, house, lens];
 }

@@ -2,6 +2,8 @@
 
 Two stands for the SM-T380, to print. The tablet slides in from the top, onto a charging plug that stays in the stand.
 
+![A tablet with light controls, standing in a black printed stand](pictures/stand.jpg)
+
 | File | What it is | Size |
 |---|---|---|
 | `stand-30.stl` | The stand with the tablet leaning back 30 degrees, for a desk or a bedside | 131 x 168 x 149 mm |

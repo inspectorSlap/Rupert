@@ -521,10 +521,10 @@ export function toolResult<T>(resp: LensResponse, toolName: string): T | null {
 }
 
 /** Is the lens reachable with Otto's token? One contract read — what every lens call does first. Never throws. */
-export async function probeLens(readVersion: LensCallDeps['activeLensVersion'] = activeLensVersion): Promise<{ ok: boolean; detail: string }> {
+export async function probeLens(readVersion: LensCallDeps['activeLensVersion'] = activeLensVersion): Promise<{ ok: boolean; detail: string; direct?: boolean }> {
   if (process.env.RUPERT_OTTO_MODEL === 'direct') {
     const { ok, error } = await probeAnthropic();
-    return { ok, detail: error ?? 'Claude is called directly and answers' };
+    return { ok, detail: error ?? 'called directly, and answers', direct: true };
   }
   const token = process.env.HOLONOGRAPH_AGENT_TOKEN?.trim();
   if (!token) return { ok: false, detail: 'HOLONOGRAPH_AGENT_TOKEN is not bound' };

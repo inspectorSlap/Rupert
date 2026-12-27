@@ -43,6 +43,9 @@ describe('health', () => {
     expect(colours({ houseContactMs: null, lens })).toEqual(['weather:yellow', 'house:yellow', 'lens:green']);
     expect(colours({ weather, houseContactMs: now - HOUSE_QUIET_MS - 1, lens: { ok: false, detail: 'x' } })).toEqual(['weather:red', 'house:red', 'lens:red']);
     expect(colours({ weather: { ...good, ttlSeconds: 60 } as TopicEnvelope, houseContactMs: now, lens })[0]).toBe('weather:red');
+    // Called directly there is no lens, and the row says so.
+    expect(colours({ houseContactMs: null, lens: { ok: true, detail: 'x', direct: true } })[2]).toBe('claude:green');
+    expect(colours({ houseContactMs: null, lens: { ok: false, detail: 'x', direct: true } })[2]).toBe('claude:red');
   });
 
   it('reports as rupert_home, with a reason whenever it is not green', () => {

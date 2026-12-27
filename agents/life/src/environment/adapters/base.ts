@@ -16,6 +16,8 @@ export interface AdapterThreshold {
 }
 
 export interface DataAdapter {
+  /** False when this installation has said it doesn't use the service, with the key `none`. A key that is missing is still an error. */
+  inUse?(): boolean;
   id: string;
 
   readonly signal: SignalId;

@@ -65,7 +65,7 @@ const ago = (iso: string, nowMs: number): string => {
 export function ottoComponents(x: {
   kioskHeartbeatAt: string | null;
   schedulerAt: string | null;
-  lens: { ok: boolean; detail: string };
+  lens: { ok: boolean; detail: string; direct?: boolean };
 }, nowMs: number): HealthComponent[] {
   const checkedAt = new Date(nowMs).toISOString();
 
@@ -81,7 +81,9 @@ export function ottoComponents(x: {
       ? { id: 'scheduler', category: 'service', status: 'red', detail: `Scheduler: stopped — last run ${ago(x.schedulerAt, nowMs)}; reminders and gate re-locks are not firing`, checkedAt }
       : { id: 'scheduler', category: 'service', status: 'green', detail: `Scheduler: ran ${ago(x.schedulerAt, nowMs)}`, checkedAt };
 
-  const lens: HealthComponent = x.lens.ok
+  const lens: HealthComponent = x.lens.direct
+    ? { id: 'claude', category: 'connection', status: x.lens.ok ? 'green' : 'red', detail: x.lens.ok ? `Claude: ${x.lens.detail}` : `Claude: did not answer (${x.lens.detail}). Otto's chat and skin calls fail`, checkedAt }
+    : x.lens.ok
     ? { id: 'lens', category: 'connection', status: 'green', detail: `Lens: reachable (${x.lens.detail})`, checkedAt }
     : { id: 'lens', category: 'connection', status: 'red', detail: `Lens: unreachable (${x.lens.detail}) — Otto's chat and skin calls fail`, checkedAt };
 

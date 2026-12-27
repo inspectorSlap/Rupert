@@ -57,6 +57,11 @@ describe('the health pill', () => {
     const alone = { rupert_life: agent([['lens', 'green'], ['wake', 'green']]) };
     expect(names(alone)).toEqual(['Life', 'Lens']);
     expect(hp.overallTone(hp.healthDots(alone, NOW))).toBe('green');
+    // Without a lens Life reports on Claude, and nothing says there is a lens.
+    const direct = { rupert_life: agent([['claude', 'green'], ['wake', 'green']]) };
+    expect(names(direct)).toEqual(['Life', 'Claude']);
+    expect(hp.hasLens(direct)).toBe(false);
+    expect(hp.hasLens(alone)).toBe(true);
     // One who did report and went quiet is still there, and red.
     expect(hp.healthDots({ ...alone, rupert_pm: agent([['gmail_watch', 'green']], 90) }, NOW).find((d: { name: string }) => d.name === 'PM').tone).toBe('red');
   });

@@ -38,6 +38,7 @@ export class OpenWeatherAdapter implements DataAdapter {
   name = 'OpenWeatherMap';
   pollIntervalMinutes = 60;
   priorityThreshold = undefined;
+  inUse = () => process.env.OPENWEATHER_API_KEY?.trim() !== 'none';
 
   async fetch(): Promise<any[]> {
     const key = process.env.OPENWEATHER_API_KEY;

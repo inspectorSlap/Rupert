@@ -68,7 +68,7 @@ test('scheduled Life heartbeat publishes both envelopes and retains private heal
   const report = async () => {
     await lifeStatusHeartbeat.run({});
     const [summary, state] = posts.slice(-2);
-    const rows = summary.payload.components.filter((c) => c.id.startsWith('lens'));
+    const rows = summary.payload.components.filter((c) => /^(lens|claude)/.test(c.id));
     return { rows: rows.map((c) => [c.id, c.status]), detail: rows[0]?.detail, up: state.payload.publicStatus.health.lens.up };
   };
   assert.deepEqual(await report(), { rows: [], detail: undefined, up: null });
@@ -82,14 +82,14 @@ test('scheduled Life heartbeat publishes both envelopes and retains private heal
   assert.equal(lensReads, 2);
   process.env.RUPERT_LIFE_MODEL = 'direct';
   delete process.env.ANTHROPIC_API_KEY;
-  assert.deepEqual((await report()).rows, [['lens', 'red']]);
+  assert.deepEqual((await report()).rows, [['claude', 'red']]);
   process.env.ANTHROPIC_API_KEY = 'synthetic';
   const direct = await report();
-  assert.deepEqual([direct.rows, direct.up], [[['lens', 'green']], null]);
-  assert.match(direct.detail, /called directly and answers/);
+  assert.deepEqual([direct.rows, direct.up], [[['claude', 'green']], null]);
+  assert.match(direct.detail, /called directly, and answers/);
   claude = 'down';
   const refused = await report();
-  assert.deepEqual(refused.rows, [['lens', 'red']]);
+  assert.deepEqual(refused.rows, [['claude', 'red']]);
   assert.match(refused.detail, /401 authentication_error: invalid x-api-key/);
   assert.equal(lensReads, 2);
 });

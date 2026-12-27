@@ -2,11 +2,15 @@
 
 Rupert is an open-source framework for building your own swarm of personal AI agents. You decide what each agent looks after, which accounts it can use, and what it can share with the others.
 
-Here is what Rupert does with an ordinary week:
+These aren't hypothetical. My own Rupert did each of these without being asked:
 
-- **He connects the dots.** Your weight and resting heart rate are up, and your HRV is down. He also sees that you ate out three times this week, which you rarely do. Your [morning brief](agents/life/README.md#inside-a-morning-brief) gives you the likely reason along with the numbers.
-- **He thinks ahead.** You're still at Legoland. Rupert sees a flood alert between you and home, knows the park closes soon, and works out that you'll be driving into it. So he sends a push. Nobody told him to watch for floods, or for closing time.
-- **He sounds like you.** Life learns how you write from the work mail you've sent. When a client asks for something, PM starts from that voice, adjusts it for this client and this situation, and leaves the reply as a draft for you to send.
+- **He connects the dots.** My weight and resting heart rate were up, my HRV was down and I kept waking at night. He saw that I'd eaten out three times that week, which I rarely do. My [morning brief](agents/life/README.md#inside-a-morning-brief) gave the likely reason along with the numbers. His briefs also say how sure he is and what would change his mind.
+- **He thinks ahead.** I was still at Legoland. Rupert saw a flood alert between me and home, knew the park closed soon, and worked out that I'd be driving into it. So he sent a push. Nobody had told him to watch for floods, or for closing time.
+- **He sounds like me.** Life learned how I write from the work mail I've sent. When a client asks for something, PM starts from that voice, adjusts it for this client and this situation, and leaves the reply as a draft for me to send.
+
+![Life's web app. The morning brief names four readings that moved together, rules out work, points to three late dinners, and says how sure he is and what would confirm it. Beside it, a question in chat and the answer.](docs/pictures/morning-brief.webp)
+
+*Life, with an invented person, invented numbers and a card written for this picture in the style of the real ones.*
 
 You can ask him things, too: “Chart my sleep against my late nights at work,” or “How did that client’s numbers change last month?” Life can use Python to do the math. Work accounts stay with PM, and each agent keeps its own data.
 
@@ -22,6 +26,8 @@ These agents give you a working starting point. Every one is optional. Run one a
 | **Otto** | Adapts a child’s day as plans change. [Play a riddle, spot the lie or wire a circuit](agents/otto/README.md#three-ways-to-play) that lights the room |
 | **Exchange** | Connects the swarm, once you have agents that should talk. It checks the sender and routes each message to the agent responsible for answering it |
 
+<a href="https://briankerrigan.us/rupert-swarm-architecture/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/swarm-dark.svg"><img src="docs/pictures/swarm-light.svg" alt="You reach each agent where it is: Life on your phone, in the car and on the web, PM in Gmail and Google Chat, Home on the house tablets, Otto on a kiosk. Each agent has their own data, and keys that can rotate themselves. They talk through the Exchange, which checks who is asking. An agent of your own joins the same way."></picture></a>
+
 [Rupert Surfaces](surfaces/README.md) gives the swarm a place in your house. Send a recipe from your phone to a kitchen tablet, save a lighting scene from the wall or see who rang the doorbell. [Try a room on your computer](surfaces/docs/build/2-try-it.md).
 
 Curious how far a swarm can grow? [Explore the interactive map of the author’s own Rupert](https://briankerrigan.us/rupert-swarm-architecture/) on a larger screen. It goes beyond what ships here, with [private extensions](docs/private-extensions.md). You can build your own. [Building Rupert. An Engineering Log.](https://briankerrigan.us/building-rupert/) tells how it was built.
@@ -31,6 +37,10 @@ Curious how far a swarm can grow? [Explore the interactive map of the author’s
 Suppose you grow vegetables. A garden agent could watch the irrigation pump and tell Life when it stops. The [Exchange guide](agents/exchange/README.md#add-an-agent) shows how to send that first alert. Your garden agent keeps the sensor history. Life gets the alert and can reach you on your phone.
 
 If you just want to ask “When did I last water the tomatoes?”, a [chat tool](docs/extending.md#add-a-chat-tool) can look it up on demand. For a reading Rupert should track over time, [add a signal source](docs/integrations.md#add-a-reading-to-life).
+
+![Four screens: Life's Data page with health, weather, places and work, PM's pipeline of client requests, Otto's circuit puzzle with one ceiling light red and the other purple, and a photo of a tablet with light controls in a printed stand.](docs/pictures/around-the-house.webp)
+
+*Life's Data page, PM's pipeline, a circuit that runs the ceiling lights, and a real tablet in its printed stand. The other three show invented data.*
 
 ## Try it on your computer
 
