@@ -72,8 +72,6 @@ describe('miner prompt', () => {
 });
 
 import { investigatorSystem } from '../src/miner/investigate';
-import type { Lead } from '../src/miner/leads';
-import type { RecentVisits } from '../src/miner/recent-visits';
 
 const invLead: Lead = { id: 'record:weight', kind: 'record', priority: 13, metric: 'weight', signal: 'body', investigate: true, summary: 'weight record', facts: {} };
 
