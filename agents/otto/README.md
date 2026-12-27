@@ -33,6 +33,7 @@ The child can [send a message](functions/src/services/comms.ts) from the kiosk. 
 | `functions/` | Everything on the server: the schedule, alarms, mail, lights, riddles and themes |
 | `kiosk/` | The page on the touchscreen |
 | `pi/` | [The kiosk's computer](pi/README.md): one script that turns a Raspberry Pi into the kiosk |
+| `build-kit/` | [The kiosk itself](build-kit/README.md): the screen, the Pi and a case to print, with a parts list and assembly steps |
 | `scripts/` | Running Otto alone while you work on him, and signing in to Cync |
 | `schedule.d.ts` | The shape of a stored schedule. Otto and Life both build with it |
 | `firestore.rules`, `firestore.indexes.json` | The database's rules and indexes |
@@ -128,7 +129,7 @@ Run these from `agents/otto/functions`, signed in to Otto's project, with `RUPER
 1. **Write the first week:** `OTTO_SEED_PROD=1 npm run seed`. This resets the schedule and the kiosk's settings, so do it only on a new installation.
 2. **Turn on the schedule.** In Firestore, set `scheduleEngine` to `v2` in `appConfig/kiosk`. Until then the kiosk shows the older weekly routine.
 3. **Make a setup code for the kiosk:** `npm run build`, then `node lib/scripts/device-enrollment.js issue --project your-otto-project`. Type it on the kiosk within half an hour. `revoke` signs the kiosk out.
-4. **Set up the [kiosk's computer](pi/README.md).** Any computer with a browser will do for a try: open the page's address.
+4. **Set up the [kiosk's computer](pi/README.md).** To hang it on a wall, [build the case](build-kit/README.md). Any computer with a browser will do for a try: open the page's address.
 
 The kiosk picks up later versions by itself, within about three minutes. It waits while a message is being written, but not for an alarm, so deploy when the child isn't using it.
 

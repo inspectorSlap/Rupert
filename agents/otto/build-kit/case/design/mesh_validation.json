@@ -1,0 +1,80 @@
+[
+  {
+    "name": "frame_TL",
+    "print_dimensions_mm": [
+      245.0,
+      147.0,
+      45.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 146373.33,
+    "fits_CORE_One": true,
+    "triangles": 1506
+  },
+  {
+    "name": "frame_TR",
+    "print_dimensions_mm": [
+      233.0,
+      147.0,
+      45.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 127406.41,
+    "fits_CORE_One": true,
+    "triangles": 2864
+  },
+  {
+    "name": "frame_BL",
+    "print_dimensions_mm": [
+      245.0,
+      159.0,
+      45.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 134593.16,
+    "fits_CORE_One": true,
+    "triangles": 456
+  },
+  {
+    "name": "frame_BR",
+    "print_dimensions_mm": [
+      233.0,
+      159.0,
+      45.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 118638.01,
+    "fits_CORE_One": true,
+    "triangles": 1518
+  },
+  {
+    "name": "wall_spine",
+    "print_dimensions_mm": [
+      247.0,
+      203.0,
+      34.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 243284.27,
+    "fits_CORE_One": true,
+    "triangles": 4548
+  },
+  {
+    "name": "raceway_adapter_30x15",
+    "print_dimensions_mm": [
+      74.0,
+      14.8,
+      43.0
+    ],
+    "nonmanifold_edges": 0,
+    "connected_components": 1,
+    "volume_mm3": 8260.68,
+    "fits_CORE_One": true,
+    "triangles": 84
+  }
+]

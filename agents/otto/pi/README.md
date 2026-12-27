@@ -5,7 +5,7 @@ One script turns a Raspberry Pi with a fresh Raspberry Pi OS Lite into the kiosk
 ## What you need
 
 - **A Raspberry Pi 5.** It runs on one with 4 GB, on Raspberry Pi OS Lite 64-bit, Trixie. A Pi 4 and the older Bookworm should work.
-- **A touchscreen**, 1920×1080 in landscape. The page is drawn for that size.
+- **A touchscreen**, 1920×1080 in landscape. The page is drawn for that size. The [build kit](../build-kit/README.md) has the one we use, and a case to print for it.
 - **A speaker**, for the alarm: USB, or one plugged into the screen's headphone socket.
 - **The address of your kiosk's page**, from [deploying Otto](../README.md#first-steps-after-deploying).
 
