@@ -74,6 +74,7 @@ If you just want to ask “When did I last water the tomatoes?”, a [chat tool]
 | Set up a child's kiosk | [Otto](agents/otto/README.md) and [its computer](agents/otto/pi/README.md) |
 | Choose how it reaches a model | [Models](docs/models.md) |
 | Know which keys it needs | [Credentials](docs/credentials.md) |
+| Know what it costs | [Costs](docs/costs.md) |
 | Make it yours, and keep it private | [Private extensions](docs/private-extensions.md) |
 | Build an agent or extend one | [Add an agent](agents/exchange/README.md#add-an-agent) or [choose an extension](docs/extending.md) |
 | Change the code | [Contributing](CONTRIBUTING.md) and [Testing](docs/testing.md) |
@@ -83,9 +84,12 @@ Explore the included components in detail — [Life](agents/life/README.md), [PM
 ## Common questions
 
 - **Which models can he use?** With your own Anthropic key, Claude. Through a [lens](docs/models.md), a gateway that carries his calls, each feature can use a model from Anthropic, OpenAI, Google or xAI. In mine, Claude does most of the work and Grok scores how PM sorts mail.
-- **What does he cost?** There's no fixed price. It depends on what you connect, how sensitive you make his thresholds and which models you pick. Expect about $30 a month in model calls for one that's fully set up, which is what mine uses, and more if you give him a lot of transcripts. With little mail and strict thresholds, most of his checks find nothing and call no model. Google Cloud is billed separately. I can't give a fair figure for it, because I redeploy mine all the time while I build him.
+- **What does he cost?** There's no subscription. You pay for what your own installation uses. Mine used $27 in model calls in 30 days, with four agents running. About $11 of that was PM, which depends on how much you work, and my work pays for it. That's one workload, not a minimum: idle, he calls almost no model, and long chats, research and transcripts cost more. Google Cloud is billed separately. [What idle, typical and intensive use cost](docs/costs.md)
 - **Where does my data go?** Each agent keeps its own data, in your own Google Cloud project. What a feature needs for an answer, such as an email or last night's sleep, goes to the model provider you chose. PM also sends mail text to Google's Vertex AI, to find past replies like the one he's drafting. [Who can see what](docs/architecture.md#who-can-see-what)
 - **Does he run locally?** The demo does. Your own swarm runs on Firebase and Google Cloud, and the [house](surfaces/README.md) part runs on a Raspberry Pi at home.
+- **Am I locked in to Google Cloud?** The agents that ship here are built on it, and moving one means rewriting its storage, schedules and sign-in. I chose it on purpose: every agent gets a project of its own, with its own data, keys and permissions, and nothing has to run while there's no work. Talking to each other doesn't depend on it. The Exchange takes a web request and a key, so [an agent of yours](agents/exchange/README.md#add-an-agent) can run anywhere. [What is tied to Google](docs/google-cloud.md#what-is-tied-to-google)
+- **Do I need to be an engineer?** To run your own, yes, or be happy to learn. You'll use a terminal, Google Cloud, API keys and permissions, and you'll look after it. Rupert is a framework to build on, not an app you install. The [demo](#try-it) takes one command.
+- **What if you stop working on it?** One person maintains Rupert, in spare time, so that's a fair worry. Yours runs in your accounts and never calls back to me, so it would keep running. The [licence](LICENSE) lets you change it and carry on without me. The [setup](docs/deploy.md), the [tests](docs/testing.md) and [how it fits together](docs/architecture.md) are written down so that someone else can.
 - **Can I use Ollama?** Not without some code. Life takes [a model caller of your own](docs/extending.md). In PM, Home and Otto you would change the caller.
 - **Will he send email by himself?** Not unless you turn it on. PM writes drafts, and you send them.
 - **Do I need every agent?** No. Any one of them [works alone](docs/architecture.md#choose-your-agents).
@@ -94,7 +98,7 @@ Explore the included components in detail — [Life](agents/life/README.md), [PM
 
 ## Running your own swarm
 
-The included setup is designed around one person. Life serves one operator, PM works from one mailbox and Otto's kiosk serves one child. The [deployment guide](docs/deploy.md) uses Firebase and Google Cloud, with a separate project and service account for each agent you choose. A different hosting environment would require porting those integrations.
+The included setup is designed around one person. Life serves one operator, PM works from one mailbox and Otto's kiosk serves one child. The [deployment guide](docs/deploy.md) uses Firebase and Google Cloud, with a separate project and service account for each agent you choose. Another host would mean [porting them](docs/google-cloud.md#what-is-tied-to-google).
 
 ## Before connecting real accounts and devices
 - Test sign-in, permissions and delivery with your own accounts before relying on the swarm. The local run uses stand-ins for outside services by default.

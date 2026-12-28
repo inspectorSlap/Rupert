@@ -100,3 +100,25 @@ PM reads your work mail and calendar, and Life your personal ones, through an OA
    Life's can only read. It saves the token in Secret Manager without showing it. [PM's page](../agents/pm/README.md#settings) says what its command needs first.
 
 If Life also learns your writing voice, [store](credentials.md#store-a-key) copies of PM's three `GMAIL_*` values in Life's project.
+
+## What is tied to Google
+
+The agents that ship here run on Google Cloud, and nobody has run them anywhere else. To move one, you would replace these:
+
+| Part | Google service |
+| --- | --- |
+| Code that runs on a request, a schedule or a database change | Cloud Functions, Cloud Scheduler, Pub/Sub, Eventarc |
+| Data, and the web apps' live updates | Firestore, with its rules and indexes |
+| Queued work, in Life and PM | Cloud Tasks |
+| Keys | Secret Manager |
+| Sign-in and the web apps' hosting | Firebase |
+| Purchase history in Home, and optional data stores in Life and PM | BigQuery |
+| Finding similar past replies, in PM | Vertex AI |
+
+Life's and PM's mail and calendars are Google's too, and PM's chat runs in Google Chat.
+
+These don't depend on it:
+
+- **An agent of your own.** It sends the [Exchange](../agents/exchange/README.md#add-an-agent) a web request with its key, and can receive messages at any web address you register. It can run on any host, in any language. The Exchange itself runs on Google Cloud.
+- **The model.** [Choose the provider](models.md#other-providers) through a lens, or call Anthropic directly.
+- **[The house side](../surfaces/README.md)**, which runs on a Raspberry Pi and the tablets.
