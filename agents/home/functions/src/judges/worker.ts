@@ -29,9 +29,11 @@ function judgeOn(client: any, job: JudgeJob) {
           messages: toCanonicalMessages(p.messages),
           correlationId: job.correlationId,
           tools: p.tools, toolChoice: p.tool_choice, maxOutputTokens: p.max_tokens,
+          vendorOptions: { thinking: p.thinking },
         });
         const lr = handle?.result?.result ?? handle?.result;
         if (lr?.ok === false) throw new Error(`lens call not ok: ${JSON.stringify(lr.error ?? {}).slice(0, 200)}`);
+        if (lr?.stopReason === 'refusal') throw new Error(`the judge's model refused: ${lr.rawResponse?.stop_details?.category ?? 'no reason given'}`);
         return {
           content: fromCanonicalContent(Array.isArray(lr?.content) ? lr.content : []),
           usage: { input_tokens: lr?.tokens?.input ?? 0, output_tokens: lr?.tokens?.output ?? 0 },

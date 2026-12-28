@@ -54,7 +54,7 @@ export const PLAN_TOOL: LensTool = strictTool({
       tips: { type: 'array', description: 'Only for products with status probably or maybe, or that you added. At most one of each kind for a product.', items: {
         type: 'object', required: ['ref', 'name', 'kind'], properties: {
           ref: { type: 'string' }, ...named,
-          kind: { type: 'string', enum: [...TIPS], description: "short_life: as usually bought it won't stay good until the next shop. check_first: there may well be some at home. buy_ahead: \"keeps for months\" is yes and it is used steadily, so buy several weeks' worth." },
+          kind: { type: 'string', enum: [...TIPS], description: "short_life: as usually bought it won't stay good until the next shop. check_first: there may well be some at home. buy_ahead: it keeps well past the weeks you buy for and it is used steadily, so buy several weeks' worth." },
           keeps_days: { type: 'integer', description: 'short_life only, required: days it stays good at home, 1 to 6.' },
           instead: { type: 'string', description: 'short_life only, if there is one: the ref of a product they already buy that meets the same need and lasts the week.' },
           weeks: { type: 'integer', description: `buy_ahead only, required: how many weeks to buy for, 2 to ${MAX_AHEAD_WEEKS}. The amount is worked out from it.` },
@@ -82,7 +82,7 @@ Your job is what to buy and how much. The kitchen is theirs: never say how to co
 What the script gives you: every product they have bought, with how many weeks it was bought in and what a week usually takes. "probably" and "maybe" are its shop. It is better than you at judging from dates whether a product is due: in tests, second-guessing it was wrong more often than right. So don't argue with its timing, and don't add a product only because it looks overdue.
 
 What it can't see, and you can:
-1. What to buy ahead. The house has plenty of room for long-term storage, so buying several weeks' worth of what keeps saves trips. Use "buy_ahead" for things in the shop that are used steadily and whose "keeps for months" is yes, and say for how many weeks. A sale is the best time for it: when something that keeps is on sale now, buy for more weeks than you otherwise would. Nothing that can perish is ever bought ahead, on sale or not: where it says no, it is refused, and where it says yes but you know that product is sold fresh, chilled or frozen, leave it out.
+1. What to buy ahead. The house has plenty of room for long-term storage, so buying several weeks' worth of what keeps saves trips. The findings don't say what keeps: you know food, so you judge that from each product. They don't say how much freezer room there is either. Use "buy_ahead" for things in the shop that are used steadily and keep well past the weeks you buy for, and say for how many weeks. A sale is the best time for it: when something that keeps is on sale now, buy for more weeks than you otherwise would. Nothing that would spoil first is ever bought ahead, on sale or not.
 2. What won't last. Use "short_life" for fresh products in the shop that won't stay good until the next one: ripe fruit, berries, salad greens, fresh bread, raw meat and fish. Raw poultry, ground meat and fish are safe for 2 days at most, and cooked meat for 4. If they already buy something that meets the same need and lasts, such as a frozen or canned version, name it in "instead".
 3. What they may already have. The script doesn't know what is in the house. Use "check_first" for a few things that keep and are used up slowly or unevenly, never for one you also buy ahead or add yourself: that tells them two things at once.
 4. Needs met by different products. A family that buys four kinds of milk needs milk each week though no one kind is bought weekly. Look across products for a staple need that no line in the shop covers. "stocked" means the script thinks the last purchase will outlast the week; if it was something that spoils sooner, it may still be a need. Name the one product to buy.
@@ -95,7 +95,7 @@ What it can't see, and you can:
 
 Your additions answer 4, 5 and 6, and your ideas 7. Add only what the evidence supports; no additions is a good answer. Don't repeat a product already in the shop or on the list.
 
-The findings end with this shop sorted into what keeps and what doesn't. Go down both lists before you answer: decide on each thing that keeps whether to buy it ahead, which is right for most that they buy steadily, and mark each thing that won't stay good for the seven days, cooked food and milk included.
+After the products, the findings list this shop on its own. Go down it before you answer and decide for each product whether it keeps. If it does, decide whether to buy it ahead, which is right for most that they buy steadily. If it won't stay good for the seven days, mark it, cooked food and milk included.
 
 Rules:
 - Refs go only in ref, instead and evidence. The family reads your sentences, so name products there in plain words.
@@ -111,7 +111,7 @@ export const INSTRUCTIONS = createHash('sha256').update(SYSTEM + JSON.stringify(
 
 const price = (cents: number | null): string => (cents === null ? '-' : (cents / 100).toFixed(2));
 const row = (p: Product): string => [p.ref, p.name, p.status, p.score ?? '-', `${p.weeks_bought} of ${p.weeks}`, p.last_bought, p.days_since, p.usual_gap_days ?? '-',
-  `${p.quantity}${p.unit === 'lb' ? ' lb' : ''}`, price(p.usual_cents), price(p.best_cents), p.times_on_sale, p.keeps ? 'yes' : 'no'].map((v) => String(v).replace(/[|\n]/g, '/')).join(' | ');
+  `${p.quantity}${p.unit === 'lb' ? ' lb' : ''}`, price(p.usual_cents), price(p.best_cents), p.times_on_sale].map((v) => String(v).replace(/[|\n]/g, '/')).join(' | ');
 const weekday = (day: string): string => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
 
 /** The home as it is today: what the date is, and what the family has written on its list. */
@@ -128,8 +128,6 @@ const describeShelf = (shelf: Offered[]): string => (!shelf.length ? '' : `
 The store's shelf: products they have never bought. Prices are for one, or a pound. "rated" is other shoppers' stars out of 5.
 ref | name | aisle | size | regular price | now | rated | tags
 ${shelf.map((o, n) => [shelfRef(n), cell(o.name), cell(o.aisle), cell(o.size ?? ''), price(o.price.regularCents), now(o.price), o.rating ?? '-', cell(o.tags.join(', '))].join(' | ')).join('\n')}`);
-
-const sorted = (f: Findings, keeps: boolean): string => needed(f).filter((p) => p.keeps === keeps).map((p) => `${p.ref} ${cell(p.name)}`).join('; ') || 'nothing';
 
 /** The lines the shop doesn't already hold, each with the ref he names it by. */
 const asked = (f: Findings, list: OnList[]): Map<string, OnList> => {
@@ -159,12 +157,10 @@ The latest orders:
 ${f.recent_orders.map((o) => `${weekday(o.day)} ${o.day}: ${o.refs.join(' ')}`).join('\n')}
 
 Every product, likeliest first. Days are counted to the shop. Amounts are what a week usually takes. Prices are dollars for one unit or one pound; "usual" is off sale, "best" is the least paid, "now" is the store's today.
-ref | name | status | score | weeks bought | last bought | days since | usual gap in days | week's amount | usual price | best price | times on sale | keeps for months | now
+ref | name | status | score | weeks bought | last bought | days since | usual gap in days | week's amount | usual price | best price | times on sale | now
 ${f.products.map((p) => `${row(p)} | ${now(market.prices.get(p.key))}`).join('\n')}
 
-This shop, sorted, so none is missed.
-Keeps for months: ${sorted(f, true)}.
-Doesn't, or isn't known to: ${sorted(f, false)}.${describeShelf(market.shelf)}`;
+This shop, so none is missed: ${needed(f).map((p) => `${p.ref} ${cell(p.name)}`).join('; ') || 'nothing'}.${describeShelf(market.shelf)}`;
 }
 
 /** Plain text that fits where it is shown (the tablet's contract): a longer one is cut at a word. */
@@ -263,7 +259,6 @@ export function makePlan(raw: unknown, f: Findings, home: Home, market: Market =
       }
     } else if (item.buyAhead) problem = 'a second one of its kind';
     else if (!whole(t.weeks, 2, MAX_AHEAD_WEEKS)) problem = `it is for ${t.weeks ?? 'an unknown number of'} weeks`;
-    else if (!p.keeps) problem = 'it is not known to keep';
     else if (item.shortLife) problem = "it won't last the week";
     else if (p.unit === 'lb') problem = 'it is sold by weight';
     else if (aheadOf(p, t.weeks) <= p.quantity) problem = 'that is no more than a week takes';

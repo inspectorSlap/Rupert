@@ -60,6 +60,26 @@ describe('a thread that asked for work and a meeting', () => {
   });
 });
 
+describe('the ticket status the judge is given', () => {
+  const answer = { type: 'text', text: 'Hey Dana- Hello' };
+  const booked = { meetingStart: '2027-01-07T15:30:00Z', meetingLabel: 'Zoom' };
+  it.each([
+    ['times offered', { offerTimesContext: { slotLabels: ['Thursday, Jan 7 at 10:30 AM'] } }, 'none'],
+    ['a meeting booked', booked, 'none'],
+    ['a meeting booked, the work answered elsewhere', { ...booked, hasTicket: false, workHandledSeparately: true }, 'none'],
+    ['a meeting booked that also covers a ticket', { ...booked, hasTicket: true }, 'unknown'],
+    ['a receipt', { isReceiptAck: true }, 'receipt_ack'],
+    ['a ticket whose status could not be read', { ticketStatusAtCallTime: 'unknown' }, 'unknown'],
+    ['a ticket under way', { ticketStatusAtCallTime: 'in progress' }, 'in progress'],
+  ])('%s: %#', async (_name, more, status) => {
+    await write(undefined as any, answer, more);
+    expect((vi.mocked(swarmLLM).mock.calls.at(-1)![0] as any).substrate['draft.ticket_status_at_call_time']).toBe(status);
+  });
+  it('changes nothing the writer reads', async () => {
+    expect((await write(undefined as any, answer, booked)).asked).toBe((await write('unknown', answer, booked)).asked);
+  });
+});
+
 describe('the greeting', () => {
   it.each([
     ['Hey Dana- The page is live.', 'Dana', 'Hey Dana-\n\nThe page is live.'],

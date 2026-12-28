@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 import { strictTool } from '../platform/strict-tools';
 
 export const JUDGE_MODEL_ANTHROPIC = 'claude-haiku-5-5';
-export const JUDGE_MAX_TOKENS = 768;
+/** Room to think, which counts toward it. */
+export const JUDGE_MAX_TOKENS = 8192;
 
 export interface JudgeResult {
   ok: boolean;
@@ -43,16 +44,18 @@ export function extractChatResponseText(content: any[]): string {
     .trim();
 }
 
+// The judge thinks before it answers, and a model asked for one tool by name skips that. So it is told to call this one, not
+// made to. Never ask for its reasoning in a field: Claude refuses the whole call (`reasoning_extraction`, 2026-12-27).
 export const QUALITY_JUDGE_TOOL = strictTool({
   name: 'report_quality',
   description: 'Report the continuous (0-10) quality score for this surface output.',
   input_schema: {
     type: 'object' as const,
     properties: {
+      rationale: { type: 'string', description: 'One sentence: what decided the score (persisted on the DimensionResult).' },
       score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
-      rationale: { type: 'string', description: 'One-sentence rationale (persisted on the DimensionResult).' },
     },
-    required: ['score', 'rationale'],
+    required: ['rationale', 'score'],
   },
 });
 
@@ -104,7 +107,7 @@ export async function runQualityJudge(
     `[SYSTEM]\n${shown(surfaceSystem, MAX_SYSTEM)}\n\n` +
     `[INPUT]\n${shown(surfaceInput, MAX_INPUT)}\n\n` +
     `─── SURFACE OUTPUT ───\n\n${shown(judgeableOutput, MAX_OUTPUT)}\n\n` +
-    `Rate this output per the rubric. Return a single tool call.`;
+    `Rate this output per the rubric. Answer only by calling report_quality, once.`;
   try {
     const judgeResp = await client.messages.create({
       model:       JUDGE_MODEL_ANTHROPIC,
@@ -112,7 +115,8 @@ export async function runQualityJudge(
       system:      rubric,
       messages:    [{ role: 'user', content: judgeUser }],
       tools:       [QUALITY_JUDGE_TOOL as any],
-      tool_choice: { type: 'tool', name: 'report_quality' } as any,
+      tool_choice: { type: 'auto' },
+      thinking:    { type: 'adaptive' },
     });
     const latencyMs = Date.now() - start;
     const toolUse = (judgeResp.content as any[]).find((b: any) => b?.type === 'tool_use');
