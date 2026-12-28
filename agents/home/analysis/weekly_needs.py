@@ -40,8 +40,9 @@ SOON = 5            # a trip this many days after another is a second trip of th
 STALE_HOURS = 36    # the copy is nightly
 RECENT_ORDERS = 4   # whole orders handed to Rupert
 
-# What keeps for months in a cupboard, by words in its name. Anything not recognized is taken to perish, and so is anything
-# that also matches PERISHES: a wrong "perishes" costs a trip, a wrong "keeps" costs food.
+# What keeps for months in a cupboard, by words in its name. Only this script's own count of stock uses it: Rupert isn't told,
+# and judges what keeps himself. Anything not recognized is taken to perish, and so is anything that also matches PERISHES: a
+# wrong "perishes" costs a trip, a wrong "keeps" costs food.
 KEEPS = re.compile(r"""\b(
     broth | (chicken|beef|vegetable)\ stock | canned | chunk\ chicken.*\ in\ water | tuna.*\ in\ (water|oil)
   | pasta | spaghetti | linguine | fettuccine | penne | rotini | ditalini | farfalle | macaroni | (white|brown|jasmine|basmati|wild|arborio)\ rice | quinoa | lentils
@@ -160,7 +161,6 @@ def assess(rows, shop):
             "quantity": round(amount, 1) if last["unit"] == "lb" else max(1, int(amount + 0.5)), "unit": last["unit"],
             "usual_cents": round(median((r["regular"] or r["paid"]) / r["quantity"] for r in priced)) if priced else None,
             "best_cents": round(min(r["paid"] / r["quantity"] for r in priced)) if priced else None,
-            "keeps": keeps(last["name"]),
             "times_on_sale": len({r["day"] for r in same_unit if r["regular"] is not None}),
         })
     return sorted(out, key=lambda x: (-(x["score"] or 0), -x["weeks_bought"], x["name"]))

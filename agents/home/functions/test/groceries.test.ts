@@ -23,7 +23,7 @@ import { fakeLens, httpFailure, lensClient, lensTypes, toolReply, type FakeLens 
 
 const product = (n: number, name: string, status: Product['status'], over: Partial<Product> = {}): Product => ({
   ref: `p${n}`, name, key: name.toLowerCase(), status, score: status === 'few' ? null : 0.5, weeks_bought: 5, weeks: 9, last_bought: '2026-12-01', days_since: 7, usual_gap_days: 7,
-  quantity: 2, unit: 'each', usual_cents: 450, best_cents: 399, times_on_sale: 1, keeps: name === 'Rice', ...over,
+  quantity: 2, unit: 'each', usual_cents: 450, best_cents: 399, times_on_sale: 1, ...over,
 });
 const tally = { planned: 10, bought: 6 };
 const FINDINGS: Findings = FindingsSchema.parse({
@@ -68,7 +68,7 @@ describe('findings', () => {
     const text = describeFindings(FINDINGS, { today: '2026-12-04', list: [listed('Birthday | candles', { quantity: 2 }), listed('Rice')] });
     expect(text).toContain('Today is Friday 2026-12-04. The shop is on Tuesday 2026-12-08. The next one is on Tuesday 2026-12-15,');
     expect(text).toContain('ref | what | how many | added\nl1 | Birthday / candles | 2 | Thursday 2026-12-03\nAlso on it, and already in the shop: Rice.');
-    expect(text).toContain('p3 | Oat / Milk | unlikely | 0.5 | 5 of 9 | 2026-12-01 | 7 | 7 | 2 | 4.50 | 3.99 | 1 | no');
+    expect(text).toContain('p3 | Oat / Milk | unlikely | 0.5 | 5 of 9 | 2026-12-01 | 7 | 7 | 2 | 4.50 | 3.99 | 1 | ');
     expect(text).toContain('p4 | Figs | few | - | 5 of 9 | 2026-12-01 | 7 | - | 2 |');
     expect(describeFindings(FINDINGS, HOME)).toContain("The family's list is empty.\n");
     expect(describeFindings(FINDINGS, { ...HOME, list: [listed('Rice')] })).toContain("The family's list: nothing more than the shop holds.\nAlso on it, and already in the shop: Rice.\n");
@@ -80,7 +80,7 @@ describe('findings', () => {
     expect(text).toMatch(/^p1 \| Pears .* \| 1\.50$/m);
     expect(text).toMatch(/^p2 \| Rice .* \| 3\.00 sale to 2026-12-10$/m);
     expect(text).toMatch(/^p4 \| Figs .* \| 4\.50\*$/m);
-    expect(text).toContain('Keeps for months: p2 Rice.\nDoesn\'t, or isn\'t known to: p1 Pears.');
+    expect(text).toContain('This shop, so none is missed: p1 Pears; p2 Rice.');
     expect(text).toContain('n2 | Kiwis / Gold | Fruit | 12 ounce | 5.00 | 5.00 | 4.5 | Organic');
   });
 
@@ -127,20 +127,20 @@ describe('the plan', () => {
     const tips = (...list: object[]) => plan({ additions: [], ideas: [], notes: [], tips: list });
     expect(tips({ ...SHORT, ref: 'p4', name: 'Figs' }, { ...SHORT, keeps_days: 7 }, { ...SHORT, keeps_days: undefined }, { ...SHORT, keeps_days: 2.5 }, { ...SHORT, instead: 'p1' }, { ...SHORT, instead: 'p9' }, SHORT, SHORT, { ...AHEAD, ref: 'p1', name: 'Pears' }).leftOut).toEqual([
       'a short_life tip for Figs: it is not in the shop', 'a short_life tip for Pears: it keeps 7 days', 'a short_life tip for Pears: it keeps an unknown number of days', 'a short_life tip for Pears: it keeps 2.5 days',
-      'a short_life tip for Pears: its replacement is unknown', 'a short_life tip for Pears: its replacement is unknown', 'a short_life tip for Pears: a second one of its kind', 'a buy_ahead tip for Pears: it is not known to keep',
+      'a short_life tip for Pears: its replacement is unknown', 'a short_life tip for Pears: its replacement is unknown', 'a short_life tip for Pears: a second one of its kind', "a buy_ahead tip for Pears: it won't last the week",
     ]);
     expect(tips({ ...AHEAD, weeks: 1 }, { ...AHEAD, weeks: 13 }, { ...AHEAD, weeks: undefined }, AHEAD, AHEAD, { ...SHORT, ref: 'p2', name: 'Rice' }, CHECK, CHECK, { ...AHEAD, ref: 'p1', name: 'Pears' }).leftOut).toEqual([
       'a buy_ahead tip for Rice: it is for 1 weeks', 'a buy_ahead tip for Rice: it is for 13 weeks', 'a buy_ahead tip for Rice: it is for an unknown number of weeks', 'a buy_ahead tip for Rice: a second one of its kind',
-      'a short_life tip for Rice: it is also to be bought ahead', 'a check_first tip for Rice: a second one of its kind', 'a buy_ahead tip for Pears: it is not known to keep', 'a check_first tip for Rice: it is also to be bought ahead',
+      'a short_life tip for Rice: it is also to be bought ahead', 'a check_first tip for Rice: a second one of its kind', 'a buy_ahead tip for Pears: it is sold by weight', 'a check_first tip for Rice: it is also to be bought ahead',
     ]);
   });
 
-  it('never buys ahead what can perish, whatever Rupert says', () => {
-    for (const p of FINDINGS.products.filter((x) => !x.keeps)) {
-      const all = { ...FINDINGS, products: FINDINGS.products.map((x) => ({ ...x, status: 'probably' as const })) };
-      const { items } = makePlan({ ...ANSWER, additions: [], ideas: [], notes: [], tips: [{ ref: p.ref, name: p.name, kind: 'buy_ahead', weeks: 12 }] }, all, HOME);
-      expect(items.filter((i) => i.buyAhead)).toEqual([]);
-    }
+  it('leaves what keeps to Rupert: no list of ours says it, to him or over him', () => {
+    const named = { ...FINDINGS, products: FINDINGS.products.map((p) => (p.ref === 'p2' ? { ...p, name: 'Pretzel Sticks', key: 'pretzel sticks', keeps: false } : p)) };
+    const { items, leftOut } = makePlan({ ...ANSWER, additions: [], ideas: [], notes: [], tips: [{ ...AHEAD, name: 'Pretzel Sticks' }] }, named, HOME);
+    expect([items[1]!.buyAhead, leftOut]).toEqual([{ quantity: 5, weeks: 4 }, []]);
+    expect(describeFindings(named, HOME)).toBe(describeFindings({ ...named, products: named.products.map(({ keeps: _, ...p }) => p) }, HOME));
+    expect(describeFindings(named, HOME)).not.toMatch(/keeps/i);
   });
 
   it('never gives raw poultry, ground meat or fish more than two days, or cooked meat more than four', () => {

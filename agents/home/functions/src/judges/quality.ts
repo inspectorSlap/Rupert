@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 import { strictTool } from '../platform/strict-tools';
 
 export const JUDGE_MODEL_ANTHROPIC = 'claude-haiku-5-5';
-export const JUDGE_MAX_TOKENS = 768;
+/** Room for the reasoning, which comes before the score. */
+export const JUDGE_MAX_TOKENS = 8192;
 
 export interface JudgeResult {
   ok: boolean;
@@ -43,16 +44,18 @@ export function extractChatResponseText(content: any[]): string {
     .trim();
 }
 
+// A model writes the fields in this order. The score is last, so it is given on the reasoning and not explained afterwards.
 export const QUALITY_JUDGE_TOOL = strictTool({
   name: 'report_quality',
-  description: 'Report the continuous (0-10) quality score for this surface output.',
+  description: 'Work the judgment out, then report the continuous (0-10) quality score for this surface output.',
   input_schema: {
     type: 'object' as const,
     properties: {
-      score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
-      rationale: { type: 'string', description: 'One-sentence rationale (persisted on the DimensionResult).' },
+      reasoning: { type: 'string', description: 'Written first. Take the output claim by claim: what the input says about it, and whether the claim holds. Then weigh what you found against the rubric.' },
+      rationale: { type: 'string', description: 'One sentence from that reasoning: what decided the score (persisted on the DimensionResult).' },
+      score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors, as the reasoning supports it.' },
     },
-    required: ['score', 'rationale'],
+    required: ['reasoning', 'rationale', 'score'],
   },
 });
 

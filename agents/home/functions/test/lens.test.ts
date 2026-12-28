@@ -121,6 +121,9 @@ describe('our own tools', () => {
   it('are strict', async () => {
     const { QUALITY_JUDGE_TOOL } = await import('../src/judges/quality');
     expect(strictToolProblems(QUALITY_JUDGE_TOOL)).toEqual([]);
+    // A model fills these in order, so a score that isn't last is given before the reasoning.
+    expect(Object.keys(QUALITY_JUDGE_TOOL.input_schema.properties)).toEqual(['reasoning', 'rationale', 'score']);
+    expect(QUALITY_JUDGE_TOOL.input_schema.required).toEqual(['reasoning', 'rationale', 'score']);
     expect(vi.isMockFunction(fetch)).toBe(true);
   });
 });

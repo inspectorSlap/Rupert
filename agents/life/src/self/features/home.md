@@ -78,7 +78,8 @@ What `agents/home` does and doesn't do, one topic at a time.
 - **Does:** Advises what to buy at the next main shop, and how much.
   - A script first works out, by arithmetic alone, what the household is likely to need: how often each thing is bought, when it was last bought, and whether there is still stock.
   - The model then reviews that and may add a few things (needed, goes with something, in season, on sale), offer ideas from the store's shelf, say what to buy ahead or check first, and suggest another day when something can't wait.
-  - Code has the last word. The script's own items stay, with its amounts and prices. An addition or a buy-ahead that breaks a rule is left out and the reason is kept.
+  - The model judges what keeps from what it knows of food. No list tells it.
+  - Code has the last word on the rest. The script's own items stay, with its amounts and prices. An addition or a buy-ahead that breaks a rule is left out and the reason is kept.
   - The shop is set for a week after the last main one until a person moves it.
 - **Triggers:** Every night at 06:15, home time, or when a person moves the shopping day. The model is called only if the findings, the list, the sales or its instructions have changed.
 - **Inputs:** The BigQuery copy of past purchases, the shopping list, store prices and the store's shelf.
