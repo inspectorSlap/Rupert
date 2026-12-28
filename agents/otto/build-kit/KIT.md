@@ -25,6 +25,7 @@
 | 4 | Wall screws with fixings suited to the wall and load | 5.5 mm through holes, approximately 10.4 mm countersinks. Heads must sit flush. |
 | 2 | Narrow reusable straps or cable ties | Pass through the spine's 4 × 18 mm slots |
 | 1 run | 30 × 15 mm surface raceway with cover | Measure from the adapter to the outlet. Check the actual cover profile against the 32 × 17 mm opening. |
+| A few strips | 3M tape or sticky foam | Padding between the screen and the frame, for a tight fit. The frame's lips hold the screen, not the tape. |
 | As needed | PETG, masking tape, abrasives, compatible primer and paint | See the [finishing sequence](PAINTING.md). Check each sliced job against remaining filament. |
 
 Have a matching hex key, level, pencil, drill and appropriate bits, small pliers, flush cutters and a soft clean work mat available. The printed spine provides the docking hardware. No proprietary display hook is needed.
