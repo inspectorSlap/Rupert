@@ -186,7 +186,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
       const cwd = join(packages, name, 'functions');
       const credentials = join(folder, `${name}-google.json`);
       writeFileSync(credentials, JSON.stringify({ type: 'service_account', project_id: project(name), private_key_id: 'local', private_key: privateKey, client_email: account(name), client_id: '1', token_uri: 'https://oauth2.googleapis.com/token' }), { mode: 0o600 });
-      symlinkSync([`agents/${name}/functions/node_modules`, `agents/${name}/node_modules`, 'node_modules'].map((p) => join(root, p)).find(existsSync), join(cwd, 'node_modules'));
+      symlinkSync([`agents/${name}/functions/node_modules`, `agents/${name}/node_modules`, 'node_modules'].map((p) => join(root, p)).find((p) => existsSync(join(p, 'firebase-functions'))), join(cwd, 'node_modules'));
       const process_ = child(name, fork(join(__dirname, 'agent.cjs'), [], {
         cwd, silent: true, execArgv: ['--enable-source-maps', '--require', join(__dirname, 'wall.cjs'), `--env-file=.env.${project(name)}`],
         env: {
