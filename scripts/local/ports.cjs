@@ -9,6 +9,6 @@ const free = async (port) => { const s = net.createServer(); try { await listen(
 async function claim(ports) {
   const all = Object.values(ports), taken = [];
   for (const port of all) if (!(await free(port))) taken.push(port);
-  if (taken.length) throw new Error(`Something else is using port ${taken.join(', ')}. If that is another local run, stop it. Or start this one elsewhere: add --port ${Math.min(...all) + 600}`);
+  if (taken.length) throw new Error(`Something else is using ${taken.length > 3 ? `${taken.length} of the ports from ${Math.min(...all)} to ${Math.max(...all)}` : `port ${taken.join(', ')}`}. If that is another local run, stop it. Or start this one elsewhere: add --port ${Math.min(...all) + 600}`);
 }
 module.exports = { claim, listen };

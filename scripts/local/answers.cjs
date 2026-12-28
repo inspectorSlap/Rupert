@@ -47,9 +47,9 @@ function card(system, now) {
   const sky = /"today":\{"highF":(-?\d+),"lowF":(-?\d+)/.exec(system), steps = /Higher yesterday's steps goes with lower nightly HRV the next night \(rho -[\d.]+, n=(\d+)/.exec(system);
   const first = tomorrow[0] && `${tomorrow[0].summary} is at ${clock(tomorrow[0].start)} tomorrow`;
   const parts = [
-    `**Your day**\n\n${today.length ? `${named(today)}.` : 'Your own calendar is clear today.'}${first ? ` ${first}.` : ''}${sky ? ` It gets to ${sky[1]}°F and drops to ${sky[2]}°F.` : ''}`,
-    n && `**Your body**\n\n${sleptAnswer(now).split('\n\n').join(' ')}`,
-    `**Worth knowing**\n\n${steps ? `- Over ${steps[1]} nights, your HRV has run lower after the days you walked most. I worked that out from the invented readings.\n` : ''}- This card is scripted, so no model wrote it. The numbers come from the invented data. With a model, I look into what changed before I write.`,
+    `**Your day**\n${today.length ? `${named(today)}.` : 'Your own calendar is clear today.'}${first ? ` ${first}.` : ''}${sky ? ` It gets to ${sky[1]}°F and drops to ${sky[2]}°F.` : ''}`,
+    n && `**Your body**\n${sleptAnswer(now).split('\n\n').join(' ')}`,
+    `**Worth knowing**\n${steps ? `- Over ${steps[1]} nights, your HRV has run lower after the days you walked most. I worked that out from the invented readings.\n` : ''}- This card is scripted, so no model wrote it. The numbers come from the invented data. With a model, I look into what changed before I write.`,
   ];
   return { opening_line: `${n ? `You slept ${length(n.slept)}` : 'Good morning'}${first ? `, and ${first}` : ''}.`, body_markdown: parts.filter(Boolean).join('\n\n'), questions: [] };
 }

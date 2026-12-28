@@ -101,6 +101,8 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
     await eventually('The morning push', async () => (await local.pushes()).find((p) => /Morning brief/.test(p.title)));
     assert.equal((await local.wake()).wakeupDetected, false, 'the second sync is not another wake-up');
     assert.equal((await local.pushes()).filter((p) => /Morning brief/.test(p.title)).length, 1);
+    await local.job('life', 'lifeStatusHeartbeat');
+    assert.doesNotMatch(JSON.stringify(await local.store('life', 'signalOutputs/workload')), /No wake for|no step records/, 'the health page no longer waits for a wake-up');
   });
 
   await t.test('every scheduled job runs', async () => {

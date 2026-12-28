@@ -251,8 +251,8 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
       for (const fn of ['seedSignals', 'seedScripts', 'seedTickConfigFn', 'seedProfileData', 'seedResearchProgram', 'seedResearchProjectsFn']) await must('life', fn, {}, bridge);
       await must('life', 'ultrahumanBackfill', { start: day.localDate(Date.now() - 34 * day.DAY), end: day.localDate(Date.now()) }, bridge);
       await must('life', 'registerDevice', { fcmToken: 'local-phone', deviceModel: 'Local phone' }, bridge);
-      // The phone was carried yesterday, so Rupert knows its step count works.
-      await must('life', 'ingestHealth', steps(Date.now() - day.DAY, 3200), bridge);
+      // The phone's step count is known to work: a few steps yesterday, too few to be a wake-up.
+      await must('life', 'ingestHealth', steps(Date.now() - day.DAY, 5), bridge);
     }
 
     // Otto's own commands, run from his package as his README says, on this database.

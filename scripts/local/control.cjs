@@ -13,7 +13,7 @@ details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer;ov
 .k{display:inline-block;min-width:112px;color:var(--soft)}.t{margin-left:12px;white-space:nowrap;color:var(--soft)}[hidden]{display:none!important}.bad{color:light-dark(#b3261e,#ff8a80)}#said{min-height:22px}
 </style>
 <h1>Rupert, running on this computer</h1><p id="about"></p>
-<h2>Start here</h2><ol data-for="life"><li>Press <b>Wake up</b>. The invented phone reports steps, Rupert sees the night is over, and the morning card goes out.</li><li>Open Rupert's app from the line above to read it. His health page is red until you wake up, because he hasn't heard from the phone.</li><li>Ask him: <span id="ask"></span></li></ol><p data-for="pm">Send <b>a bug report</b> and it becomes a ticket. Move that ticket to "complete", and PM drafts the reply to the client.</p>
+<h2>Start here</h2><ol data-for="life"><li>Press <b>Wake up</b>. The invented phone reports steps, Rupert sees the night is over, and the morning card goes out.</li><li>Open Rupert's app from the line above to read it. Its sign-in button needs no Google account here. The health light is red until just after you wake up: until then he has a night with no morning.</li><li>Ask him: <span id="ask"></span></li></ol><p data-for="pm">Send <b>a bug report</b> and it becomes a ticket. Move that ticket to "complete", and PM drafts the reply to the client.</p>
 <h2>Make something happen</h2>
 <div class="row"><button data-do="wake" data-for="life">Wake up</button><button data-do="mail" data-n="0" data-for="pm">Email: a bug report</button><button data-do="mail" data-n="1" data-for="pm">Email: a meeting request</button><button data-do="kiosk" data-for="otto">Get a setup code for the kiosk</button></div>
 <details data-for="pm"><summary>Write your own email to the work mailbox</summary><div class="row"><input id="from" value="Maya Lin <maya.lin@harbor.example>" aria-label="From"><input id="subject" placeholder="Subject" aria-label="Subject"></div><textarea id="body" placeholder="Message" aria-label="Message"></textarea><div class="row"><button data-do="write">Deliver it</button></div></details>
@@ -62,7 +62,7 @@ module.exports.serve = (local, port) => {
     };
   }
   async function act({ what, n, job, ticket, status, from, subject, body }) {
-    if (what === 'wake') { const { wakeupDetected } = await local.wake(); return wakeupDetected ? 'Rupert saw you wake up. The morning card takes a few seconds.' : 'Rupert already saw you wake up today, or has no sleep on record for last night.'; }
+    if (what === 'wake') { const { wakeupDetected } = await local.wake(); if (wakeupDetected) setTimeout(() => local.job('life', 'lifeStatusHeartbeat').catch(() => {}), 12_000); return wakeupDetected ? 'Rupert saw you wake up. The morning card takes a few seconds.' : 'Rupert already saw you wake up today, or has no sleep on record for last night.'; }
     if (what === 'kiosk') return `Type ${await local.kioskCode()} on the kiosk. It works once, for half an hour.`;
     if (what === 'mail') { await local.receive(local.day.mail[Number(n)]); return 'PM has read the email.'; }
     if (what === 'write') { if (!subject || !body) return 'Add a subject and a message first.'; await local.receive({ from, subject, body }); return 'PM has read the email.'; }
