@@ -1,5 +1,6 @@
 // Chat exchanges PM once answered badly, with invented names. The real chat code,
 // history, booking consent and lens client run on an in-memory Firestore; only the model, Google and Gmail are faked.
+import { getGmailApi } from '../src/gmail/auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const lens = vi.hoisted(() => ({ deps: null as any }));
@@ -386,6 +387,26 @@ describe('the Attention list', () => {
     const seen = sentAll();
     for (const part of ['ID:a1 | Dropped ball', 'robin@client.test', "I'll get the signed brief to Sam", 'Tue, Dec 22, 4:38 PM', 'you cleared it', 'The invoice went out with this email.']) expect(seen).toContain(part);
     expect(seen).not.toContain('Old one');
+  });
+
+  it('he sees what the operator has sent since the item was flagged, to anyone, and is told when it cannot be read', async () => {
+    item('a1', { threadId: 't-robin' });
+    const list = vi.fn(async () => ({ data: { messages: [{ id: 's1' }, { id: 's2' }] } }));
+    const sent: Record<string, any> = {
+      s1: { id: 's1', threadId: 't-new', internalDate: String(Date.parse('2026-12-28T13:20:00Z')), snippet: 'Here is the signed brief', payload: { headers: [{ name: 'To', value: 'sam@client.test' }, { name: 'Subject', value: 'Signed brief' }] } },
+      s2: { id: 's2', threadId: 't-robin', internalDate: String(Date.parse('2026-12-23T15:00:00Z')), snippet: 'On it', payload: { headers: [{ name: 'To', value: 'robin@client.test' }, { name: 'Subject', value: 'Re: Spring launch' }] } },
+    };
+    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list, get: async ({ id }: any) => ({ data: sent[id] }) } } } as any);
+    fake.reply(text('It went to Sam this morning.'));
+    await say('Is the dropped ball still open?');
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T21:38:00Z') / 1000}` }));
+    for (const part of ['Mon, Dec 28, 8:20 AM | To: sam@client.test', 'Here is the signed brief', 'same thread as item a1']) expect(sentAll()).toContain(part);
+
+    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list: async () => { throw new Error('Gmail is down'); } } } } as any);
+    fake.reply(text('I could not check.'));
+    await say('And now?');
+    expect(sentAll()).toContain('They could not be read just now');
+    vi.mocked(getGmailApi).mockReset();
   });
 
   it('he closes one on the operator\'s word, and brings it back', async () => {
