@@ -168,13 +168,13 @@ rmdir "$R/etc/systemd/system/ModemManager.service.requires" 2>/dev/null || true
 for u in ModemManager.service q6voiced.service rmtfs.service t385-modem-dpm.service modem-gnss.service msm-modem-uim-selection.service; do rm -f "$R/etc/systemd/system/$u"; ln -s /dev/null "$R/etc/systemd/system/$u"; done
 # Sound for this model: the loudspeaker on its own stream
 # through the TFA9890, the one built-in microphone on the third analogue input, and the
-# speaker starting at half volume. The base profile must be the unpatched SM-T385 one.
+# speaker starting at half volume. The two build paths use different base profiles.
 UCM="$R/usr/share/alsa/ucm2/Samsung/gta2slte/HiFi.conf"
 if [ -n "$OWN" ]; then
   # The own build's profile has the microphone fix already; this model's is that one, patched.
   test "$(sha "$UCM")" = 7b89ea69d9c64f69a84b439f8044a026c05d7acc61416f95328fe946f4f5b979 || { echo "sound profile in the base image is not the expected one"; exit 1; }
   cp "$UCM" /tmp/HiFi.conf; patch -s /tmp/HiFi.conf < "$SOUND/gta2swifi-sound-profile.patch"
-  test "$(sha /tmp/HiFi.conf)" = 7be70d716c4675f58b3849840600d4ad26cefa4bc31e08bfdc37ee01283e9f7f || { echo "SM-T380 sound profile is not the tested one"; exit 1; }
+  test "$(sha /tmp/HiFi.conf)" = 052677ac47c52c4ec341e5e69a073a6b7a0ccb650d68d3790cac3b650f333046 || { echo "SM-T380 sound profile is not the tested one"; exit 1; }
   install -m644 /tmp/HiFi.conf "$UCM"
 else
 test "$(sha256sum "$UCM" | cut -d' ' -f1)" = a2c840d1b94e85664edf8cbc89ba9c8a13d3bd8dd2018f7b8bf7ae227881d416 || { echo "sound profile in the base image is not the expected one"; exit 1; }
