@@ -284,6 +284,8 @@ computer$ $P kitchen --through 4 --approve-write userdata --image-sha256 $SUM
 
 The write takes about four minutes, in nine pieces. **The screen often looks scrambled while it writes:** coloured horizontal lines over the whole screen, changing every half minute or so. That's normal: leave the cable in, touch no key, and wait for the script.
 
+<img src="pictures/scrambled-screen.jpg" alt="The tablet's screen during the write: bands of grey, green, purple and yellow lines over what looks like static" width="250">
+
 Then the tablet starts Linux, which takes some minutes the first time. A Mac may ask once more to allow an accessory. **You should see** a login screen on
 the tablet, a list of checks that each say `pass`, the charging guard among them, and `phase 4: done`.
 
