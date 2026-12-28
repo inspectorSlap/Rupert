@@ -25,6 +25,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
   - The lens is the default. `RUPERT_PM_MODEL=direct` calls Claude with PM's own Anthropic key instead.
   - The second failed call in a row sends an outage alert to Life, and PM announces the recovery. This works both ways.
   - On a lens, a judge scores some answers from 0 to 10 afterwards: every classification, client draft, finished chat answer and scheduling decision, plus unsure and sampled spam decisions.
+  - The chat judge sees the whole turn: the conversation, each tool PM called and what came back, and the latest message on its own. It checks what the answer rests on before it scores, and whether that could settle the question.
   - The judge of a client draft sees the draft and the ticket's status. An email that isn't about a ticket's work, such as one offering meeting times, is marked "none" and scored on how it reads.
   - A judging job that fails is retried. After its last attempt PM gives up on it and keeps the reason. An attempt that answers after a newer one has taken over changes nothing.
 - **Code:** `agents/pm/functions/src/platform/swarm-llm.ts`, `agents/pm/functions/src/platform/lens-call.ts`, `agents/pm/functions/src/judges/plan.ts`, `agents/pm/functions/src/judges/queue.ts`, `agents/pm/functions/src/judges/rubrics.ts`

@@ -49,6 +49,18 @@ describe('chat', () => {
     expect(answer.judges[0]).toMatchObject({ kind: 'chat', judgeSurfaceId: 'pm.gchat-chat.quality-v1', dimensionIds: ['chat_quality_judged'], rubric: PM_GCHAT_QUALITY_RUBRIC });
   });
 
+  it('gives the judge the message the reply answers, not a tool result or a nudge from the server after it', async () => {
+    const messages = [
+      { role: 'user', content: 'An older question' }, { role: 'assistant', content: 'An older answer' },
+      { role: 'user', content: 'Is the audit thread settled?\n[Current date/time: Mon]' },
+      { role: 'assistant', content: tool('search_gmail', {}) },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 't1', content: 'a long email' }] },
+      { role: 'user', content: 'That reply was not sent: nothing was booked.' },
+    ];
+    expect((await planJudges(input({ ...gchat, content: text('done'), messages }))).judges[0].question).toContain('Is the audit thread settled?');
+    expect((await planJudges(input({ ...gchat, content: text('done') }))).judges[0]).not.toHaveProperty('question');
+  });
+
   it('solicits the tool-not-invoked claim on gchat only, under its kill switch', async () => {
     expect((await planJudges(input({ ...gchat, content: text('done') }))).judges[0].claim?.kinds).toEqual(['tool-not-invoked']);
     const dash = await planJudges(input({ intent: 'pm-dashboard-chat', surfaceId: 'pm.dashboard-chat-v1', content: text('done') }));

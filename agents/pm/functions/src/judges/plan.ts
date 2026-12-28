@@ -42,6 +42,13 @@ function planClassify(p: PlanInput): JudgePlan {
   };
 }
 
+/** The message the reply answers: the last one a person sent. Tool results and the server's own nudges come after it, and the
+ *  chat stamps the time on a person's message only. Pure. */
+export function latestQuestion(messages: unknown[] | undefined): string | undefined {
+  const said = (messages ?? []).filter((m: any) => m?.role === 'user' && typeof m.content === 'string').map((m: any) => m.content as string);
+  return said.filter((s) => s.includes('\n[Current date/time: ')).at(-1) ?? said.at(-1);
+}
+
 function planChat(p: PlanInput): JudgePlan {
   const cfg = CHAT_JUDGE_REGISTRY[p.intent];
   const hasToolUse = p.content.some((b) => b?.type === 'tool_use');
@@ -51,11 +58,13 @@ function planChat(p: PlanInput): JudgePlan {
   };
   const output = extractChatResponseText(p.content);
   if (!output || hasToolUse) return { output: '', judges: [], subjectColumns };
+  const question = latestQuestion(p.messages);
   return {
     output, subjectColumns,
     judges: [{
       kind: 'chat', judgeSurfaceId: qualityJudgeSurface(p.surfaceId), dimensionIds: [cfg.dimensionId], rubric: cfg.rubric,
       ...(cfg.claim && !claimHarnessDisabled() ? { claim: cfg.claim } : {}),
+      ...(question ? { question } : {}),
     }],
   };
 }

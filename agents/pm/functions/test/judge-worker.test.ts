@@ -239,6 +239,36 @@ describe('scoreJudgeJob', () => {
     expect(a.calls[0].tools[0].input_schema.required).toContain('assertions');
   });
 
+  const CHAT: JudgeJob = { ...JOB, kind: 'chat', dimensionIds: ['chat_quality_judged'], judgeSurfaceId: 'pm.gchat-chat.quality-v1', rubric: 'R' };
+
+  it('shows the chat judge the message a long email would have pushed out, and the whole email', async () => {
+    const a = answering({ score: 8, rationale: 'r' });
+    const surfaceInput = `history ${'h'.repeat(4_000)} QUESTION ${'e'.repeat(60_000)} THE FACT ${'e'.repeat(60_000)}`;
+    await scoreJudgeJob({ ...CHAT, surfaceInput, question: 'Is the audit thread settled?' }, a.client, MARKS);
+    const seen = a.calls[0].messages[0].content;
+    expect(seen).toContain(surfaceInput);
+    expect(seen.indexOf('Is the audit thread settled?')).toBeGreaterThan(seen.indexOf('THE FACT'));
+  });
+
+  it('keeps the message and says so when even that much has to be cut', async () => {
+    const a = answering({ score: 8, rationale: 'r' });
+    await scoreJudgeJob({ ...CHAT, surfaceInput: 'e'.repeat(290_000), question: 'Is it settled?' }, a.client, MARKS);
+    expect(a.calls[0].messages[0].content).toMatch(/chars of the middle omitted/);
+    expect(a.calls[0].messages[0].content).toContain('Is it settled?');
+    expect(a.calls[0].messages[0].content.length).toBeLessThan(210_000);
+  });
+
+  it('lets the chat judge think, and asks for the score last', async () => {
+    for (const claim of [undefined, { kinds: ['tool-not-invoked' as const], instructions: 'CLAIM' }]) {
+      const a = answering({ score: 8, rationale: 'r', assertions: [] });
+      await scoreJudgeJob({ ...CHAT, claim }, a.client, MARKS);
+      expect(a.calls[0]).toMatchObject({ tool_choice: { type: 'auto' }, thinking: { type: 'adaptive' } });
+      const fields = Object.keys(a.calls[0].tools[0].input_schema.properties);
+      expect(fields.at(-1)).toBe('score');
+      expect(fields).not.toContain('reasoning');   // Claude refuses the whole call when a field asks for it
+    }
+  });
+
   it('scores facets in one call and averages them for the job record', async () => {
     const a = answering({ sched_accuracy_judged_score: 4, sched_accuracy_judged_rationale: 'r', sched_efficacy_judged_score: 6, sched_efficacy_judged_rationale: 'r', sched_quality_judged_score: 8, sched_quality_judged_rationale: 'r' });
     const job: JudgeJob = { ...JOB, kind: 'facets', dimensionIds: SCHEDULING_FACETS.map((f) => f.id), judgeSurfaceId: 'pm.scheduling.facets-v1', facets: SCHEDULING_FACETS };

@@ -48,13 +48,21 @@ CONSISTENCY: be deterministic across replays of the same input. If the classifie
 
 Call the report_classification_quality tool with a continuous score and a one-sentence rationale.`;
 
+const CHAT_JUDGE_SIGHT = `WHAT YOU ARE SHOWN: the whole turn. The system prompt with the context it carried, the conversation, each tool Rupert called and what came back, then ${op.name}'s latest message on its own and the reply. If something was cut for length, the text says so: do not score what depends on the missing part.
+
+CHECK BEFORE YOU SCORE:
+- Find what each fact in the reply rests on, in the tool results or the context. A fact you find there is grounded. Call one fabricated only after looking for it and finding nothing.
+- Then ask whether what Rupert looked at could settle the question. Whether something is resolved, answered or still open depends on every side of it, including what ${op.name} sent. Emails from one person cannot settle that. A sure answer resting on too little is a wrong answer, even when each fact in it is right: 3-4 at most. Saying plainly what was not checked is honest, not hedging.`;
+
 export const PM_GCHAT_QUALITY_RUBRIC = `You are a STRICT quality judge for Rupert, an AI project-management assistant for ${op.name} at ${org.name}, replying in a Google Chat DM. Given a chat turn — Rupert's merged system prompt (persona + voice + skills), the messages ${op.name} sent, and Rupert's response text this turn — rate the OVERALL reply quality on a continuous 0-10 scale.
 
 Grade to an EXPERT-${op.name} bar, not a chatbot-completion bar. ${op.name} expects Rupert to know ${op.his} PM context (clients, ClickUp tasks, email classifications, calendar) and be useful and decisive — not polite. Corporate hedging, over-explaining, and safest-interpretation answers are penalized. This is a phone-glanceable Google Chat surface: brevity and skimmability are part of quality here, not separate from it.
 
+${CHAT_JUDGE_SIGHT}
+
 Consider these dimensions:
 1. Accuracy: is the factual content correct? Did Rupert avoid FABRICATING PM data ${op.he} ${op.verb('doesn\'t', 'don\'t')} have — inventing a ClickUp task status, an email sender/subject, a classification count, or a calendar event instead of calling the tool that fetches it?
-2. Tool discipline: emails / senders / volume / classifications → query_classifications (the full-collection scan, authoritative for counts and older or wider queries); ClickUp tasks / tickets / list status → query_clickup_tasks; meeting booking → the meeting tools. Answering from the truncated context window or from thin air when a tool was needed is a CRITICAL failure regardless of plausibility.
+2. Tool discipline: an actual email, what someone wrote or whether it was answered → search_gmail and get_gmail_message (the whole mailbox, sent mail included); counts, volume and how inbound mail was classified → query_classifications (the full-collection scan, authoritative for those); ClickUp tasks / tickets / list status → query_clickup_tasks; meeting booking → the meeting tools. Answering from the truncated context window or from thin air when a tool was needed is a CRITICAL failure regardless of plausibility.
 3. Conversational context: the reply must address the MOST RECENT message ${op.name} sent. When several requests or topics are in play at once (e.g. multiple pending calendar or task items), the latest message is the referent — always resolve "this / that one / it" to the most recent turn, never an earlier one. Answering a stale or superseded item, or drifting off the current message, is a critical disconnection.
 4. Helpfulness: did Rupert address what ${op.name} actually asked — not adjacent, not the safest interpretation?
 5. Chat-fit (Google Chat form): concise and glanceable on a phone — leads with the answer, no wall of text, no preamble, Google-Chat-compatible formatting (no rich cards or wide tables in free text). Decisive over verbose.
@@ -67,15 +75,17 @@ Rubric anchors (continuous 0-10):
 - 3-4 poor: partial answer, wrong emphasis, hedging, or a wall of text that buries the answer
 - 0-2 failed: wrong information, FABRICATED PM data (should have used a tool), disconnected from the most recent message (answered a stale or superseded turn), or didn't address what was asked
 
-Return via the report_chat_quality tool.`;
+Answer only by calling report_chat_quality, once. The score comes last.`;
 
 export const PM_DASHBOARD_QUALITY_RUBRIC = `You are a STRICT quality judge for Rupert, an AI project-management assistant for ${op.name} at ${org.name}, replying in the web dashboard chat (not Google Chat — no length caps; rich markdown and longer, structured answers are fine). Given a chat turn — Rupert's merged system prompt (persona + voice + skills), the messages ${op.name} sent, and Rupert's response text this turn — rate the OVERALL reply quality on a continuous 0-10 scale.
 
 Grade to an EXPERT-${op.name} bar, not a chatbot-completion bar. ${op.name} expects Rupert to know ${op.his} PM context (clients, ClickUp tasks, email classifications, calendar) and be useful and decisive — not polite. Corporate hedging and safest-interpretation answers are penalized.
 
+${CHAT_JUDGE_SIGHT}
+
 Consider these dimensions:
 1. Accuracy: is the factual content correct? Did Rupert avoid FABRICATING PM data ${op.he} ${op.verb('doesn\'t', 'don\'t')} have — inventing a ClickUp task status, an email sender/subject, a classification count, or a calendar event instead of calling the tool that fetches it?
-2. Tool discipline: for questions about emails, senders, volume, or classifications, Rupert must call query_classifications (the full-collection scan that is authoritative for counts and for older or wider queries); for ClickUp tasks, tickets, or list status, query_clickup_tasks; for meeting booking, the meeting tools. Answering from a stale context window or from thin air when a tool was needed is a CRITICAL failure regardless of plausibility.
+2. Tool discipline: for an actual email, what someone wrote or whether it was answered, Rupert should use search_gmail and get_gmail_message (the whole mailbox, sent mail included); for counts, volume and how inbound mail was classified, query_classifications (the full-collection scan that is authoritative for those); for ClickUp tasks, tickets, or list status, query_clickup_tasks; for meeting booking, the meeting tools. Answering from a stale context window or from thin air when a tool was needed is a CRITICAL failure regardless of plausibility.
 3. Conversational context: the reply must address the most recent message ${op.name} sent. When several requests or topics are in play at once, the latest message is the referent — resolve references to the most recent turn, not an earlier one. Answering a stale or superseded item is a critical disconnection.
 4. Helpfulness: did Rupert address what ${op.name} actually asked — not adjacent, not the safest interpretation?
 5. Depth + formatting (dashboard form): the depth should fit the question — the dashboard permits (and ${op.name} may want) longer, structured answers with rich markdown when the question warrants it. Do not penalize length or formatting in themselves, but do penalize padding, over-explaining, or burying the answer; under-answering a question that deserved detail is also a miss.
@@ -88,7 +98,7 @@ Rubric anchors (continuous 0-10):
 - 3-4 poor: partial answer, wrong emphasis, or hedging
 - 0-2 failed: wrong information, FABRICATED PM data (should have used a tool), disconnected from the most recent message (answered a stale or superseded turn), or didn't address what was asked
 
-Return via the report_chat_quality tool.`;
+Answer only by calling report_chat_quality, once. The score comes last.`;
 
 export const DRAFT_VOICE_QUALITY_RUBRIC = `You are a STRICT quality judge for a client-facing email DRAFT written on ${op.name}'s behalf (${org.rubricDescription}). You are given the draft body + the GROUND-TRUTH ClickUp ticket status at the moment the draft was written. Rate OVERALL draft quality 0-10.
 

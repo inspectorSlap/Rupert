@@ -14,6 +14,7 @@ export interface PlannedJudge {
   claim?: ClaimSpec;
   facets?: FacetSpec[];
   ticketStatus?: string;
+  question?: string;             // a chat's latest message, so a long tool result can't hide it
 }
 
 export interface JudgeJobInput extends PlannedJudge {
