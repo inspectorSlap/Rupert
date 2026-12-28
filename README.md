@@ -67,6 +67,7 @@ The default run uses scripted answers. [Install](docs/install.md) shows how to t
 | Set up my own | [Install](docs/install.md), then [Deploy](docs/deploy.md) |
 | Put it on my phone and in my car | [The phone app](phone/README.md) |
 | Put a panel on the wall that controls a room | [Surfaces](surfaces/README.md), starting with its [guide](surfaces/docs/build/README.md) |
+| Build Otto's wall kiosk: a touchscreen, a Raspberry Pi and a printed case | [Otto's build kit](agents/otto/build-kit/README.md) |
 | Print a stand for the tablet, or a case for a presence sensor | [Stands](surfaces/hardware/stands/README.md), [sensor case](surfaces/hardware/presence-sensor/README.md) |
 | Set up a child's kiosk | [Otto](agents/otto/README.md) and [its computer](agents/otto/pi/README.md) |
 | Choose how it reaches a model | [Models](docs/models.md) |

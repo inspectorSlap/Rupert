@@ -1,0 +1,59 @@
+OTTO PLUG BOX v01 — millimeters
+
+PRINT FILES
+exports/plug_box_tray.3mf
+exports/plug_box_lid.3mf
+Equivalent STL files are included. Import either format, not both.
+3MFs are geometry-only: choose your CORE One / 0.4 mm nozzle / PETG presets.
+No printer-ready G-code is supplied.
+
+PRINT
+Use your successful PETG profile: 0.15 mm layers, 0.20 mm first layer,
+4 perimeters, 15% infill. Supports OFF.
+Keep the supplied orientation and 100% scale:
+- Tray: flat floor down; 140.6 x 107.1 x 42.4 mm.
+- Lid: outside top down; 140.6 x 69.5 x 16.8 mm.
+Print separately. Both fit the CORE One bed.
+The tray's small vent roofs bridge 3 mm. The lid needs no supports.
+
+ASSEMBLY
+1. Place the intact strip in the front pocket. Nominal strip: 135 x 50 x 40 mm.
+   The pocket is 135.8 x 50.8 mm. Two low floor stops locate its rear edge.
+2. Route its fixed cord through the appropriate open end notch. Notches are
+   provided at both ends since the cord-exit position has not been confirmed.
+   Each is 18 mm wide, beginning 8 mm above the floor.
+3. Put the side plugs in the rear cable bay. It provides 50 mm clear depth
+   behind the strip with the lid installed; the lid underside is 37.6 mm
+   above the inside floor. Check your actual adapters fit without pressure.
+4. Bring outgoing cables through the central rear outlet (32 mm wide).
+5. Lower the cover vertically onto the tray. Broad locating ribs have
+   0.30 mm side clearance; this is a lift-off lid, not a locking snap lid.
+6. Slide the assembled box toward the molding. The rear extension is
+   recessed 15.6 mm for the first 25.6 mm above the floor, allowing 0.6 mm
+   clearance around a 15 x 25 mm molding hump.
+
+DIMENSIONS
+Overall assembled: 140.6 W x 122.7 front-to-back x 42.4 H mm.
+The strip's nominal 40 mm height plus the 2.4 mm tray floor makes its top
+flush with the cover. The cavity fits the dimensions above;
+actual plug shape, cord exit and molding profile still need a physical fit.
+The box rests on the floor; it is not fastened to the molding.
+
+PREVIEWS / EDITING
+Gray block = power-strip dimensional reference, not a printed cover.
+Orange = removable lid, colored only to clarify assembly.
+Brown = simplified molding clearance reference, not the full molding profile.
+The editable Blender assembly is in millimeters. Reference objects are
+in 'REFERENCE ONLY - DO NOT PRINT'. Use the exports for printing.
+Source generator: design/build_plug_box.py.
+
+CHECKS COMPLETED
+Each printable mesh is a single closed component with positive volume.
+Core One build-volume check passed for both parts.
+Assembly overlap and nominal strip-envelope checks passed within numerical
+contact tolerance. Both exported 3MFs sliced in PrusaSlicer 2.9.2 with
+supports disabled at 0.15 mm / 4 perimeters / 15% infill. These were geometry
+checks, not physical print tests or thermal testing of enclosed adapters.
+Keep ventilation slots clear and retain any spacing required by your strip
+and adapter manufacturers. This is an external cable organizer; the intact
+power strip remains the electrical enclosure.
