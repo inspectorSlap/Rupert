@@ -16,7 +16,7 @@ These figures come from the author's own installation: Life, PM, Home and Otto i
 
 | Agent | In those 30 days | What drives it |
 | --- | --- | --- |
-| **Life** | $15 | The morning card and its investigations, and how much you chat |
+| **Life** | $15 | The morning card and its investigations ($7), and how much you chat ($4) |
 | **PM** | $11 | How much you work: mail, meetings, transcripts and drafts. It averaged 51 cents on a weekday and 8 cents on a weekend day |
 | **Home** | $1 | The weekly shop |
 | **Otto** | Under 1 cent | Checking riddle answers |
