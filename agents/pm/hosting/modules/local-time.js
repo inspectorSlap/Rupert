@@ -57,7 +57,7 @@ export function isZone(name         )                 {
   try { reader(name); return true; } catch { return false; }
 }
 
-/** What people call the zone at that moment, "ET". */
+/** What people call the zone at that moment, such as "Germany Time". */
 export function zoneName(zone        , at       = new Date())         {
   return new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortGeneric' })
     .formatToParts(instantOf(at, zone) ?? new Date()).find((p) => p.type === 'timeZoneName')?.value ?? zone;
