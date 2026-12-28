@@ -8,7 +8,9 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { JUDGE } from '../judges/rubrics/home.grocery-shopping.quality-v1';
+import { HOME_ZONE } from '../platform/home';
 import { lensCall, LIVE, toolResult, type LensCallDeps, type LensTool, type RunMode } from '../platform/lens-call';
+import { sayWhen } from '../platform/local-time';
 import { strictTool } from '../platform/strict-tools';
 import type { Price } from '../prices/price';
 import type { Offered } from '../prices/shelf';
@@ -112,7 +114,7 @@ export const INSTRUCTIONS = createHash('sha256').update(SYSTEM + JSON.stringify(
 const price = (cents: number | null): string => (cents === null ? '-' : (cents / 100).toFixed(2));
 const row = (p: Product): string => [p.ref, p.name, p.status, p.score ?? '-', `${p.weeks_bought} of ${p.weeks}`, p.last_bought, p.days_since, p.usual_gap_days ?? '-',
   `${p.quantity}${p.unit === 'lb' ? ' lb' : ''}`, price(p.usual_cents), price(p.best_cents), p.times_on_sale].map((v) => String(v).replace(/[|\n]/g, '/')).join(' | ');
-const weekday = (day: string): string => new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+const weekday = (day: string): string => sayWhen(day, HOME_ZONE, 'weekday');
 
 /** The home as it is today: what the date is, and what the family has written on its list. */
 export interface Home { today: string; list: OnList[] }

@@ -1,10 +1,11 @@
-import { settings as installation } from '../profile/settings';
+import { settings as installation, settings } from '../profile/settings';
 
 /** One block of a compiled day, as the kiosk renders it. */
 export type Phase = { id: string; label: string; kind: string; start: string; end?: string; [k: string]: any };
 
 // The stored shapes are Otto's own: one copy, in his folder.
 import type { Block, Effect, Occurrence, OneOff, TargetRef } from '../../../otto/schedule';
+import { sayWhen } from '../platform/local-time';
 export type { Effect, FrameId, Occurrence, OneOff, TargetRef } from '../../../otto/schedule';
 export type BlockV2 = Block;
 
@@ -134,7 +135,7 @@ interface ScheduleV2 {
 export function withWeekday(date: unknown): string {
   const d = String(date ?? '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
-  return `${d} (${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })})`;
+  return `${d} (${sayWhen(d, settings.static.timezone, 'weekday').slice(0, 3)})`;
 }
 
 export function summarizeV2(s: ScheduleV2): string {

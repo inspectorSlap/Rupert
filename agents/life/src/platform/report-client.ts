@@ -1,5 +1,6 @@
 import { settings as installation } from '../profile/settings';
 import { admin } from '../firestore/admin';
+import { localDate } from '../utils/date';
 
 const REPORTS_BUCKET = installation.reportsBucket;
 
@@ -7,7 +8,7 @@ const SIGNED_URL_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000 - 60 * 1000;
 
 export async function saveReport(html: string, title: string): Promise<string> {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
-  const date = new Date().toISOString().slice(0, 10);
+  const date = localDate(Date.now());
   const filename = `${date}-${slug}-${Date.now()}.html`;
 
   const file = admin.storage().bucket(REPORTS_BUCKET).file(filename);

@@ -6,7 +6,8 @@ import { GMAIL_USER } from '../config';
 import { ReconciliationResult } from './types';
 import { AUTO_ACTION_CONFIDENCE_THRESHOLD } from './analyzer';
 import * as logger from 'firebase-functions/logger';
-import { op } from '../profile/settings';
+import { op, zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 export async function executeReconciliation(
   result:       ReconciliationResult,
@@ -187,7 +188,7 @@ function buildUpdatedDescription(
   existingTask: ExistingThreadTask,
 ): string {
   return [
-    `[Scope updated by ${op.name} on ${email.date}]`,
+    `[Scope updated by ${op.name} on ${sayWhen(email.date, zone, 'full', email.date)}]`,
     '',
     result.contextNote ?? result.reasoning,
   ].join('\n');

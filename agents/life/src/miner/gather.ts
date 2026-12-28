@@ -17,15 +17,16 @@ import { summarizeRecentVisits, RECENT_LOOKBACK_DAYS, type RecentStop, type Rece
 import { getLocationSettings } from '../location/settings';
 import { readHouseholdForBrief, type HouseholdForBrief } from '../household/read';
 import { pastClasses, type HouseholdDayRecord, type HouseholdNote, type PastClass } from '../household/brief-block';
+import { addDays, localDay, sayWhen } from '../platform/local-time';
 
 const TZ = settings.static.timezone;
 
 export const HRV_CLEAN_FROM = settings.cleanStart;
-export const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const etDay = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
-const etTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+export { addDays };
+const etDay = (iso: string) => localDay(iso, TZ);
+const etTime = (iso: string) => sayWhen(iso, TZ, 'time');
 
-export const weekdayLabel = (date: string): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`));
+export const weekdayLabel = (date: string): string => `${sayWhen(date, TZ, 'weekday')}, ${sayWhen(date, TZ, 'day').split(', ')[1]}`;
 
 export interface RuleView { id: string; dataPoint: string; fireWhen: string; fireValue: unknown; clearWhen: string | null; clearValue: unknown; state: string; since: string | null; tier: number | null }
 export interface ScriptView { script: string; signal: string; rules: RuleView[]; values: Record<string, unknown>; config: Record<string, unknown>; health: { ok: boolean; lastError: string | null } | null }
@@ -128,7 +129,7 @@ async function weatherNow(scripts: ScriptView[]): Promise<Gathered['weather']> {
     today: d0 ? { highF: typeof d0.tempMax === 'number' ? Math.round(d0.tempMax) : null, lowF: typeof d0.tempMin === 'number' ? Math.round(d0.tempMin) : null, uv: d0.uvi ?? null } : null,
     hourly: (Array.isArray(m.hourlyForecast) ? m.hourlyForecast : []).map((h: any) => ({
       at: typeof h.dt === 'number' ? new Date(h.dt * 1000).toISOString() : null,
-      when: typeof h.dt === 'number' ? new Date(h.dt * 1000).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric' }) : String(h.timeET ?? ''),
+      when: typeof h.dt === 'number' ? sayWhen(h.dt, TZ, 'weekday-hour') : String(h.timeET ?? ''),
       chanceOfRainPct: Math.round((h.precipProbability ?? 0) * 100), sky: h.description ?? null,
       tempF: typeof h.temp === 'number' ? Math.round(h.temp) : null, rainMm: typeof h.precipAmountMm === 'number' ? h.precipAmountMm : null })),
     rain: { intensityTier: (check.rainIntensity as number) ?? null, nowMmH: (check.rainNowMmH as number) ?? null, next3hMm: (check.rain3hMm as number) ?? null, next6hMm: (check.rain6hMm as number) ?? null },
@@ -236,7 +237,7 @@ export async function gather(date: string, opts: { runWakeAnalyses?: boolean } =
     work: day?.work ?? null, workload: day?.workload ?? null, claudePlan: day?.claudePlan ?? null,
     location: loc ? {
       current: loc.value.device ?? null,
-      yesterdayStops: loc.value.stops.filter((x: any) => x.date === yday || String(x.arrivedAt ?? '').slice(0, 10) === yday)
+      yesterdayStops: loc.value.stops.filter((x: any) => (x.date ?? localDay(x.arrivedAt, TZ)) === yday)
         .map((x: any) => ({ place: placeLabel(x), confirmed: x.placeSource === 'confirmed', arrived: String(x.arrivedAt), left: x.leftAt ?? null, dwellMin: x.signal?.dwellMin ?? null }))
         .sort((a: any, b: any) => a.arrived.localeCompare(b.arrived)),
     } : null,

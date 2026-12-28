@@ -1,9 +1,10 @@
-import { settings as installation } from '../profile/settings';
+import { settings as installation, settings } from '../profile/settings';
 import { his, kid } from '../profile/pronouns';
 import { fmtDay, planEdit, type Edit, type EditRequest } from './edits';
 import { slugify, type OneOff } from './schedule-ops-v2';
 import type { SchoolMailAttachment } from '../signals/value';
 import { strictTool } from '../platform/strict-tools';
+import { addDays, sayWhen } from '../platform/local-time';
 
 export const ITEM_KINDS = ['dress_up', 'bring_item', 'no_school', 'early_dismissal', 'event', 'none'] as const;
 export type ItemKind = typeof ITEM_KINDS[number];
@@ -173,17 +174,11 @@ export function betterRead(first: Extraction, second: Extraction): Extraction {
   return second.items.length > first.items.length ? second : first;
 }
 
-function addDays(day: string, n: number): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 export function calendarLines(from: string, days = 42): string {
   const out: string[] = [];
   for (let i = 0; i < days; i++) {
     const d = addDays(from, i);
-    out.push(`${new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' })} ${d}`);
+    out.push(`${sayWhen(d, settings.static.timezone, 'weekday').slice(0, 3)} ${d}`);
   }
   return out.join(', ');
 }
@@ -192,7 +187,7 @@ export const PAST_SEND_DAYS = 60;
 export function yearAfterSend(date: string, sentDay: string): string {
   if (!DAY.test(date) || !DAY.test(sentDay) || date >= addDays(sentDay, -PAST_SEND_DAYS)) return date;
   const next = `${Number(date.slice(0, 4)) + 1}${date.slice(4)}`;
-  return next.endsWith('-02-29') && new Date(`${next}T12:00:00Z`).getUTCMonth() !== 1 ? date : next;
+  return next.endsWith('-02-29') && addDays(next, 0) !== next ? date : next;
 }
 
 export interface GateContext {

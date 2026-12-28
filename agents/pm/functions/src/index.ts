@@ -70,6 +70,7 @@ import { buildAndPostWorkWeekUpdate } from './swarm/exchange-client';
 import { emitAgentStatusSummary } from './exchange/emitter';
 import { EXCHANGE_KEY, hasExchange } from './exchange/url';
 import { readWorkDayReport, computeAndCacheWorkDay } from './swarm/work-day';
+import { addDays, localDay } from './platform/local-time';
 import { runAttentionScan, readAttentionReport } from './attention/registry';
 import { db } from './firestore/admin';
 import { handleSwarmWebhook } from './swarm/webhook';
@@ -711,7 +712,7 @@ export const manageDigest = onCall(
     requireOperator(req);
     const { action, date } = req.data as { action: string; date?: string };
 
-    const targetDate = date ?? new Date().toISOString().slice(0, 10);
+    const targetDate = date ?? localDay(new Date(), zone);
 
     if (action === 'get') {
       const digest = await getDigestForDate(targetDate);
@@ -2092,7 +2093,7 @@ export const pmStatusHeartbeat = scheduledJob(
       const health: 'green' | 'yellow' | 'red' = 'green';
       const healthReason: string | undefined = undefined;
       const dayMs = 24 * 60 * 60 * 1000;
-      const todayKey = now.toISOString().slice(0, 10), ydayKey = new Date(now.getTime() - dayMs).toISOString().slice(0, 10);
+      const todayKey = localDay(now, zone), ydayKey = addDays(todayKey, -1);
       const recentDigests = (await Promise.all([getDigestForDate(ydayKey), getDigestForDate(todayKey)]).catch(() => [])) as any[];
       const recentAutoActions = recentDigests.filter(Boolean)
         .flatMap((d: any) => (d.actions ?? []) as any[])

@@ -9,6 +9,7 @@ import { writeCard, type Card } from './writer';
 import type { Investigation } from './investigate';
 import type { PhaseRecord } from './record';
 import { childFromStored } from '../household/stored';
+import { localDay } from '../platform/local-time';
 
 const savedGather = (g: Gathered): Gathered => (g.household
   ? { ...g, household: { ...g.household, today: childFromStored(g.household.today), tomorrow: childFromStored(g.household.tomorrow) } } : g);
@@ -29,7 +30,7 @@ export async function replayFrom(date: string, from: ReplayFrom, opts: { leads?:
     usedSaved.push(phase);
     return rec.data as T;
   };
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: settings.static.timezone });
+  const today = localDay(new Date(), settings.static.timezone);
 
   const g0: Gathered = from === 'gather' ? await gather(date) : savedGather(need<Gathered>('gather'));
   const g: Gathered = opts.workDay === undefined ? g0 : { ...g0, workload: { health: null, pendingItems: null, escalations: null, qualityFailures: null, components: null, attention: null, ...(g0.workload ?? {}), workDay: opts.workDay } };

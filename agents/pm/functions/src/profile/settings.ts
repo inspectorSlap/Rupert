@@ -1,3 +1,4 @@
+import { isZone } from '../platform/local-time';
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import defaults from './defaults.json';
@@ -70,8 +71,7 @@ const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 
 /** Names only: an offset such as "+02:00" doesn't follow the clock changes. */
 export function isValidTimeZone(name: unknown): name is string {
-  if (typeof name !== 'string' || !/^[A-Za-z]/.test(name)) return false;
-  try { new Intl.DateTimeFormat('en-US', { timeZone: name }); return true; } catch { return false; }
+  return isZone(name) && /^[A-Za-z]/.test(name);
 }
 
 function missingKeys(expected: unknown, actual: unknown, path = ''): string[] {

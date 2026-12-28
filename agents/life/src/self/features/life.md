@@ -666,9 +666,10 @@
 ### Installation settings and add-ons
 - **Does:** Holds what makes this Rupert {{operator}}'s: names, home location, time zone, accounts, buckets, feeds and wording. They live in a private settings file outside the code, so the repository holds none of them.
   - Life won't start with settings that are missing or wrong; the error names the fields.
+  - Every date Rupert reads, says or counts by is in that time zone, for all the agents: one converter, `agents/local-time.ts`, does it, including for everything a model reads.
   - An add-on is private server code, and optionally dashboard pages, installed beside Life. It can add chat tools, judges, card types, health checks and cloud functions, or supply its own model provider or feature notes.
   - Day-to-day settings don't need a release: signals, feed intervals, location, skills, analyses, the brain's limits and school email.
-- **Code:** `agents/life/src/profile/settings.ts`, `agents/life/src/profile/defaults.json`, `agents/life/src/profile/validate.ts`, `agents/life/src/addon.ts`, `agents/life/scripts/package-profile.cjs`, `agents/life/scripts/package-addon.cjs`
+- **Code:** `agents/local-time.ts`, `agents/life/src/profile/settings.ts`, `agents/life/src/profile/defaults.json`, `agents/life/src/profile/validate.ts`, `agents/life/src/addon.ts`, `agents/life/scripts/package-profile.cjs`, `agents/life/scripts/package-addon.cjs`
 - **Settings:** `RUPERT_LIFE_PROFILE` points at the file and `RUPERT_LIFE_ADDON` at the add-on. Keys and passwords are in Secret Manager; the file only names them.
 - **Depends on:** lens, pwa-pages, data-stores
 - **Limits:** a change to the file takes effect at the next release.

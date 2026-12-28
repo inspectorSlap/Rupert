@@ -7,6 +7,7 @@
 // uses) and returns data or HTML. Nothing here touches the page, so functions/test/place-chip.test.ts loads it
 // without a browser. The wiring is in app.js (watchPlace).
 
+import { addDays, localDay, sayWhen } from './local-time.js';
 export function esc(s) { return s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
 const TZ = 'America/New_York';
@@ -20,13 +21,13 @@ export function ms(x) {
   const t = Date.parse(String(x));
   return Number.isNaN(t) ? null : t;
 }
-export const clock = (t) => new Date(t).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-const dayKey = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: TZ });
+export const clock = (t) => sayWhen(t, TZ, 'time');
+const dayKey = (t) => localDay(t, TZ);
 /** "Today · 5:37 PM", "Yesterday · 5:37 PM", "Dec 8 · 5:37 PM". Pure. */
 export function when(t, nowMs) {
   if (t == null) return '';
-  const day = dayKey(t) === dayKey(nowMs) ? 'Today' : dayKey(t) === dayKey(nowMs - 864e5) ? 'Yesterday'
-    : new Date(t).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  const day = dayKey(t) === dayKey(nowMs) ? 'Today' : dayKey(t) === addDays(dayKey(nowMs), -1) ? 'Yesterday'
+    : sayWhen(t, TZ, 'short-date');
   return `${day} · ${clock(t)}`;
 }
 /** "24 min", "1h 5m". Pure. */

@@ -4,6 +4,7 @@ import { RAW } from './raw-collections';
 import type { BodyReading } from '../ingest/body';
 import { deriveReading } from './derive/environment';
 import type { SignalOutputs } from './value';
+import { localDate } from '../utils/date';
 
 export interface SleepSessionDoc {
   id:                    string;
@@ -104,7 +105,7 @@ export async function getLatestBodyReading(): Promise<BodyReading & { weight_lb?
 }
 
 export async function getBodyReadings(since: Date, limit = 30): Promise<any[]> {
-  const sinceDate = since.toISOString().slice(0, 10);
+  const sinceDate = localDate(since);
   const snap = await db.collection(RAW.bodyReadings)
     .where('date', '>=', sinceDate)
     .orderBy('date', 'desc')

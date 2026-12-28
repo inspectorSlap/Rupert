@@ -1,5 +1,9 @@
 import * as logger from 'firebase-functions/logger';
 import { db } from '../firestore/admin';
+import { atClock, instantOf, isDay } from '../platform/local-time';
+import { zone } from '../profile/settings';
+
+const momentOf = (value: string | null | undefined): number | null => instantOf(value, zone)?.getTime() ?? null;
 
 const MAX_MATCHES_DEFAULT = 50;
 const MAX_MATCHES_HARD_CAP = 200;
@@ -114,12 +118,11 @@ async function _filterCachedTasks(filter: QueryFilter): Promise<any[]> {
   const asgNeedle   = filter.assigneeContains?.toLowerCase().trim();
   const statusSet   = filter.statusIn?.length ? new Set(filter.statusIn.map(s => s.toLowerCase())) : null;
 
-  const createdAfterMs  = filter.createdAfter  ? Date.parse(filter.createdAfter)  : null;
-  const createdBeforeMs = filter.createdBefore ? Date.parse(filter.createdBefore) : null;
-  const closedAfterMs   = filter.closedAfter   ? Date.parse(filter.closedAfter)   : null;
-  const closedBeforeMs  = filter.closedBefore  ? Date.parse(filter.closedBefore)  : null;
+  const createdAfterMs  = momentOf(filter.createdAfter);
+  const createdBeforeMs = momentOf(filter.createdBefore);
+  const closedAfterMs   = momentOf(filter.closedAfter);
+  const closedBeforeMs  = momentOf(filter.closedBefore);
 
-  const _toMs = (v: any) => v ? (/^\d+$/.test(String(v)) ? parseInt(v) : Date.parse(v)) : null;
 
   return all.filter(t => {
     if (listNeedle  && !(t.listName?.toLowerCase().includes(listNeedle) || t.listKey?.toLowerCase().includes(listNeedle))) return false;
@@ -132,13 +135,13 @@ async function _filterCachedTasks(filter: QueryFilter): Promise<any[]> {
     if (filter.openOrClosed === 'open'   && t.dateClosed)  return false;
     if (filter.openOrClosed === 'closed' && !t.dateClosed) return false;
     if (createdAfterMs != null || createdBeforeMs != null) {
-      const created = _toMs(t.dateCreated);
+      const created = momentOf(t.dateCreated);
       if (created == null) return false;
       if (createdAfterMs  != null && created <  createdAfterMs)  return false;
       if (createdBeforeMs != null && created >= createdBeforeMs) return false;
     }
     if (closedAfterMs != null || closedBeforeMs != null) {
-      const closed = _toMs(t.dateClosed);
+      const closed = momentOf(t.dateClosed);
       if (closed == null) return false;
       if (closedAfterMs  != null && closed <  closedAfterMs)  return false;
       if (closedBeforeMs != null && closed >= closedBeforeMs) return false;
@@ -152,8 +155,8 @@ export async function queryClickupTasks(filter: QueryFilter): Promise<QueryResul
   const matched = await _filterCachedTasks(filter);
   const matchedCount = matched.length;
   matched.sort((a, b) => {
-    const aMs = a.dateCreated ? (/^\d+$/.test(String(a.dateCreated)) ? parseInt(a.dateCreated) : Date.parse(a.dateCreated)) : (a.lastUpdated?.toMillis?.() ?? 0);
-    const bMs = b.dateCreated ? (/^\d+$/.test(String(b.dateCreated)) ? parseInt(b.dateCreated) : Date.parse(b.dateCreated)) : (b.lastUpdated?.toMillis?.() ?? 0);
+    const aMs = momentOf(a.dateCreated) ?? a.lastUpdated?.toMillis?.() ?? 0;
+    const bMs = momentOf(b.dateCreated) ?? b.lastUpdated?.toMillis?.() ?? 0;
     return bMs - aMs;
   });
   const tasks = matched.slice(0, cap).map(t => ({
@@ -253,7 +256,14 @@ export async function bulkUpdateTasks(
   if (changes.status        != null) body.status   = changes.status;
   if (changes.priority      != null) body.priority = changes.priority;
   if (changes.dueDate === null)      body.due_date = null;
-  else if (changes.dueDate != null)  body.due_date = Date.parse(changes.dueDate);
+  else if (changes.dueDate != null) {
+    // ClickUp keeps only the day, on its own workspace's clock, unless it is told there is a time. Noon is the same day on every clock here.
+    const wholeDay = isDay(changes.dueDate);
+    const due = wholeDay ? atClock(changes.dueDate, '12:00', zone) : instantOf(changes.dueDate, zone);
+    if (!due) throw new Error(`"${changes.dueDate}" is not a date. Send YYYY-MM-DD, or YYYY-MM-DDTHH:mm:ss for a time.`);
+    body.due_date = due.getTime();
+    body.due_date_time = !wholeDay;
+  }
   if (addAssigneeIds.length || removeAssigneeIds.length) {
     body.assignees = { add: addAssigneeIds, rem: removeAssigneeIds };
   }

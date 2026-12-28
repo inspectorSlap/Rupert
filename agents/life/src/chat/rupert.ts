@@ -10,7 +10,7 @@ import { agentInUse } from '../swarm/in-use';
 import { updateProgram } from '../research/programs';
 import { SignalReader } from '../signals/reader';
 import { saveTrace } from '../firestore/traces';
-import { fmtNowET, fmtDate, fmtDateTime } from '../utils/date';
+import { daysAgo, fmtDate, fmtDateTime, fmtNowET, localDate, fmtTime } from '../utils/date';
 import { addAnnotation } from '../research/annotations';
 import { createSignal, updateSignal, pauseSignal, archiveSignal, listAllSignals } from '../signals/store';
 import { runSignal } from '../signals/processor';
@@ -54,12 +54,13 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import { COL } from '../firestore/collections';
 import { ruleLabelForStorage } from '../scripts/threshold-render';
-import { solarRulesForReasoner } from '../signals/solar-view';
+import { solarRulesForReasoner, kpSlotTime } from '../signals/solar-view';
 import { recentSolarTransitions } from '../research/solar-overnight-store';
 import { kpForecastPeak } from '../signals/solar-view';
 import { householdNote } from '../household/notes';
 import { SELF_AGENTS, selfSpec } from '../self/lookup';
 import { openChatTools, type ChatTurnContext, type ChatOutcome } from './extensions';
+import { localIso, toLocal } from '../platform/local-time';
 const DIRECTOR_SOURCE = 'director';
 function childMessageTool(parents: OttoParent[]): Anthropic.Tool {
   const words = parentWords(parents);
@@ -499,6 +500,7 @@ export const TOOLS: Anthropic.Tool[] = [
       'Use when a calculation, data transformation, or analysis is better done in Python than described in text.',
       'Use only supplied inputs. Network access is prohibited. Available libraries include numpy, scipy, pandas, matplotlib, scikit-learn, and more.',
       'Set `result = <value>` in your code — that value is returned as JSON.',
+      'Times in inputs are local, each with its offset. inputs["today"] is the local date and inputs["time_zone"] the zone: use them, because the sandbox\'s own clock is UTC. In pandas, read times with utc=True and then tz_convert(inputs["time_zone"]), since the offset changes with the clocks.',
       'The code is ephemeral: it runs once and is discarded (but logged for audit).',
       'Do NOT use for persistent operations: an analysis that should keep running is proposed with propose_analysis, and runs only once it is built and released.',
       'Life retrieves data_sources before execution — never call get_location/get_health first and pass the result as inputs. data_sources fetches server-side before the sandbox runs; raw data never passes through the LLM context.',
@@ -821,41 +823,12 @@ export const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
-function utcIsoToET(iso: string): string {
-  try {
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return iso;
-    return d.toLocaleTimeString('en-US', {
-      timeZone: installation.static.timezone,
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    }) + ' ' + installation.timeZoneLabel;
-  } catch {
-    return iso;
-  }
-}
-
-function normalizeSleepTimesToET(sleep: any): any {
-  if (!sleep) return sleep;
-  const out = { ...sleep };
-  if (out.startTime) out.startTime = utcIsoToET(out.startTime);
-  if (out.endTime)   out.endTime   = utcIsoToET(out.endTime);
-  if (Array.isArray(out.stages)) {
-    out.stages = out.stages.map((stage: any) => ({
-      ...stage,
-      startTime: stage.startTime ? utcIsoToET(stage.startTime) : stage.startTime,
-      endTime:   stage.endTime   ? utcIsoToET(stage.endTime)   : stage.endTime,
-    }));
-  }
-  return out;
-}
+const localClock = (iso: string): string => `${fmtTime(iso)} ${installation.timeZoneLabel}`;
 
 async function handleGetHealth(include?: string[]): Promise<string> {
   const all = !include || include.length === 0;
   const want = (k: string) => all || include!.includes(k);
 
-  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
   const today = daysAgo(-1);
   const safe = <T>(p: Promise<T>) => p.catch(() => null);
   const [sleepV, hrvV, hrvWeek, bodySeries, stepsV, hrV, recoveryV] = await Promise.all([
@@ -883,11 +856,10 @@ async function handleGetHealth(include?: string[]): Promise<string> {
     date:  stepsV?.value.date ?? hrV?.value.date ?? recoveryV?.value.date ?? null,
     steps: stepsV?.value.steps ?? null, stepsBySource: stepsV?.value.stepsBySource,
     restingHeartRate: hrV?.value.restingHeartRate ?? null, currentHeartRate: hrV?.value.currentHeartRate ?? null,
-    currentHeartRateAt: hrV?.value.currentHeartRateAt ?? null,
+    currentHeartRateAt: localIso(hrV?.value.currentHeartRateAt, installation.static.timezone) || null,
     ...(recoveryV?.value ?? {}),
   } : null;
-  const sleepET = normalizeSleepTimesToET(sleep);
-  return JSON.stringify({ sleep: sleepET, hrv: hrvSummary, bodyLatest, bodyHistory: bodyReadings, daily }, null, 0);
+  return JSON.stringify({ sleep, hrv: hrvSummary, bodyLatest, bodyHistory: bodyReadings, daily }, null, 0);
 }
 
 function groupOutings(allStops: any[]): any[] {
@@ -940,13 +912,12 @@ function groupOutings(allStops: any[]): any[] {
 }
 
 async function handleGetLocation(days: number = 7): Promise<string> {
-  const etFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: installation.static.timezone });
-  const todayET = etFormatter.format(new Date());
+  const todayET = localDate(Date.now());
 
   const clampedDays = Math.min(Math.max(days, 1), 30);
   const sinceMs = Date.now() - clampedDays * 24 * 60 * 60 * 1000;
   const sinceTimestamp = new Date(sinceMs).toISOString();
-  const windowStart = etFormatter.format(new Date(sinceMs));
+  const windowStart = localDate(sinceMs);
 
   const loc = await SignalReader.locationWindow(sinceTimestamp, 200).catch(() => null);
   const current = loc?.value.device ?? null;
@@ -956,7 +927,7 @@ async function handleGetLocation(days: number = 7): Promise<string> {
 
   const outingsByDate: Record<string, any[]> = {};
   for (const o of allOutings) {
-    const d = etFormatter.format(new Date(o.departedHomeAt));
+    const d = localDate(o.departedHomeAt);
     if (!outingsByDate[d]) outingsByDate[d] = [];
     outingsByDate[d].push(o);
   }
@@ -965,7 +936,7 @@ async function handleGetLocation(days: number = 7): Promise<string> {
   for (const s of allStopsRaw) {
     if (s.atHome) continue;
     const d = s.arrivedAt
-      ? etFormatter.format(new Date(s.arrivedAt))
+      ? localDate(s.arrivedAt)
       : (s.date ?? null);
     if (!d) continue;
     if (!stopsByDate[d]) stopsByDate[d] = [];
@@ -979,12 +950,12 @@ async function handleGetLocation(days: number = 7): Promise<string> {
     .map(date => {
       const outings = (outingsByDate[date] ?? []).map((o: any) => ({
         ...o,
-        departedHomeAt: utcIsoToET(o.departedHomeAt),
-        returnedHomeAt: o.returnedHomeAt ? utcIsoToET(o.returnedHomeAt) : null,
+        departedHomeAt: localClock(o.departedHomeAt),
+        returnedHomeAt: o.returnedHomeAt ? localClock(o.returnedHomeAt) : null,
         stops: o.stops.map((st: any) => ({
           ...st,
-          arrivedAt: st.arrivedAt ? utcIsoToET(st.arrivedAt) : null,
-          leftAt:    st.leftAt    ? utcIsoToET(st.leftAt)    : null,
+          arrivedAt: st.arrivedAt ? localClock(st.arrivedAt) : null,
+          leftAt:    st.leftAt    ? localClock(st.leftAt)    : null,
         })),
       }));
       const outingArrivals = new Set(
@@ -1001,8 +972,8 @@ async function handleGetLocation(days: number = 7): Promise<string> {
           atHome:        false,
           geocodeFailed: !s.placeName && !s.placeAddress,
           nameTentative: s.placeConfident === false,
-          arrivedAt:     s.arrivedAt ? utcIsoToET(s.arrivedAt) : null,
-          leftAt:        s.leftAt    ? utcIsoToET(s.leftAt)    : null,
+          arrivedAt:     s.arrivedAt ? localClock(s.arrivedAt) : null,
+          leftAt:        s.leftAt    ? localClock(s.leftAt)    : null,
         }));
       return { date, outings, stops };
     })
@@ -1011,16 +982,16 @@ async function handleGetLocation(days: number = 7): Promise<string> {
   const openTransit = current?.status === 'in_transit'
     ? {
         status:           'in_transit',
-        departedAt:       current.departedAt       ? utcIsoToET(current.departedAt)       : null,
-        lastWaypointAt:   current.lastWaypointAt   ? utcIsoToET(current.lastWaypointAt)   : null,
+        departedAt:       current.departedAt       ? localClock(current.departedAt)       : null,
+        lastWaypointAt:   current.lastWaypointAt   ? localClock(current.lastWaypointAt)   : null,
       }
     : null;
 
   const currentET = current ? {
     ...current,
-    arrivedAt:  current.arrivedAt  ? utcIsoToET(current.arrivedAt)  : current.arrivedAt,
-    departedAt: current.departedAt ? utcIsoToET(current.departedAt) : current.departedAt,
-    updatedAt:  current.updatedAt  ? utcIsoToET(current.updatedAt)  : current.updatedAt,
+    arrivedAt:  current.arrivedAt  ? localClock(current.arrivedAt)  : current.arrivedAt,
+    departedAt: current.departedAt ? localClock(current.departedAt) : current.departedAt,
+    updatedAt:  current.updatedAt  ? localClock(current.updatedAt)  : current.updatedAt,
   } : null;
 
   return JSON.stringify({
@@ -1095,14 +1066,14 @@ async function handleGetEnvironment(): Promise<string> {
       at: fmtDateTime(t.at), rule: t.name, change: `${t.from ?? '?'} → ${t.to}`, value: t.value,
     })),
     last48hNote: 'Each rule change the signal recorded: armed → sustaining (condition met, waiting out its sustain time) → firing (the alert) → cooling → armed. A firing row is an alert that fired, at that time and value.',
-    kpForecast: fcSlots.length ? { peakNext24h: kpForecastPeak(fcSlots, nowIso, 24), slots: fcSlots.slice(0, 8).map(f => ({ utc: f.time, kp: f.kp })) } : null,
+    kpForecast: fcSlots.length ? { peakNext24h: kpForecastPeak(fcSlots, nowIso, 24), slots: fcSlots.slice(0, 8).map(f => ({ at: fmtDateTime(kpSlotTime(f.time)), kp: f.kp })) } : null,
   } : null;
   const trimmed: any[] = readings.map((r: any) => {
     const meta = r.metadata ? { ...r.metadata } : {};
     delete meta.history7d;
     if (meta.hourlyForecast) meta.hourlyForecast = meta.hourlyForecast.slice(0, 3);
     if (meta.dailyForecast)  meta.dailyForecast  = meta.dailyForecast.slice(0, 3);
-    if (meta.forecast72h)    meta.forecast72h     = meta.forecast72h.slice(0, 4);
+    if (meta.forecast72h)    meta.forecast72h     = meta.forecast72h.slice(0, 4).map((f: { time: string }) => ({ ...f, time: fmtDateTime(kpSlotTime(f.time)) }));
     return { adapterId: r.adapterId, value: r.value, unit: r.unit, label: r.label, readingAt: r.readingAt, metadata: meta };
   });
   if (solarStates) trimmed.push(solarStates);
@@ -1126,7 +1097,7 @@ async function handleGetResearch(): Promise<string> {
 async function handleSetReminder(message: string, dueMinutes: number): Promise<string> {
   const dueAt = new Date(Date.now() + dueMinutes * 60_000);
   await createReminder(message, dueAt, 'chat', 'sms');
-  return JSON.stringify({ ok: true, message, dueAt: dueAt.toISOString() });
+  return JSON.stringify({ ok: true, message, dueAt: fmtDateTime(dueAt) });
 }
 
 async function handleAnnotateResearch(
@@ -1367,7 +1338,8 @@ async function handleRunInlinePython(turn: string,
     logger.info('run_inline_python: data_sources fetched server-side (not in LLM context)', { sourceSummary });
   }
 
-  const mergedInputs = { ...sourceData, ...(inputs ?? {}) };
+  // The sandbox's own clock is UTC, so the local day and zone go in with the data.
+  const mergedInputs = toLocal({ today: localDate(Date.now()), time_zone: installation.static.timezone, ...sourceData, ...(inputs ?? {}) }, installation.static.timezone);
   const result = await runInlinePython(code, mergedInputs, timeoutSec ?? 60, {surface:'life.chat-response-v1',turn});
   logger.info('run_inline_python: sandbox complete', { ok: result.ok, durationMs: result.durationMs, hasError: !!result.error });
   return JSON.stringify(result, null, 0);

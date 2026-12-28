@@ -14,6 +14,7 @@
 // registry split (compat is loaded via <script> tags, not ES modules).
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { sayWhen } from './local-time.js';
 const KNOWN_VOICES = [__PROFESSIONAL__, __PERSONAL__];
 
 // ─── State ────────────────────────────────────────────────────────────────────
@@ -367,7 +368,7 @@ function _history(history) {
   if (!history.length) return `<p class="empty-state">No history yet.</p>`;
   return history.slice(-8).reverse().map(h => `
     <div style="padding:4px 0;border-bottom:1px solid var(--border);color:var(--text-muted)">
-      <strong style="color:var(--text)">${h.modified_by}</strong> · ${(h.timestamp??'').slice(0,16).replace('T',' ')} — ${esc(h.summary)}
+      <strong style="color:var(--text)">${h.modified_by}</strong> · ${sayWhen(h.timestamp, 'America/New_York', 'date-time', '')} — ${esc(h.summary)}
     </div>
   `).join('');
 }

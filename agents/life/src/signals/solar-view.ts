@@ -20,9 +20,12 @@ export function scrubLegacySolarOutput(value: SignalOutputs['solar']): SignalOut
   };
 }
 
+/** NOAA writes its forecast times in UTC and leaves the zone off. */
+export const kpSlotTime = (t: string): string => (/Z$|[+-]\d\d:\d\d$/.test(t) ? t : `${t.trim().replace(' ', 'T')}Z`);
+
 export function kpForecastPeak(slots: readonly { time: string; kp: number }[], issuedAt: string, hours: number): number | null {
   const from = Date.parse(issuedAt), to = from + hours * 3_600_000;
-  const utc = (t: string) => Date.parse(/Z$|[+-]\d\d:\d\d$/.test(t) ? t : t + 'Z');
+  const utc = (t: string) => Date.parse(kpSlotTime(t));
   const inside = slots.filter(s => Number.isFinite(s.kp) && utc(s.time) + 3 * 3_600_000 > from && utc(s.time) < to).map(s => s.kp);
   return inside.length ? Math.max(...inside) : null;
 }

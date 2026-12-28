@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { sayWhen } from './local-time.js';
 
 export function esc(str) {
   if (str == null) return '';
@@ -10,18 +11,7 @@ export function esc(str) {
 }
 
 export function fmtTimestamp(ts, tz = false) {
-  let d;
-  if (ts?.toDate)        d = ts.toDate();
-  else if (ts?._seconds) d = new Date(ts._seconds * 1000);
-  else if (ts?.seconds)  d = new Date(ts.seconds  * 1000);
-  else                   d = new Date(ts);
-  if (!d || isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit',
-    ...(tz ? { timeZoneName: 'short' } : {}),
-  });
+  return sayWhen(ts, 'America/New_York', tz ? 'stamp-zone' : 'stamp', '—');
 }
 
 export function brandChip(brandId) {
@@ -60,9 +50,5 @@ export function emailSentDate(classification, asDate = false) {
 
   if (asDate) return d;
   if (!d || isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit',
-  });
+  return sayWhen(d, 'America/New_York', 'stamp');
 }

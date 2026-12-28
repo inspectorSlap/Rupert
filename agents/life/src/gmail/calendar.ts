@@ -2,6 +2,7 @@ import { settings } from '../profile/settings';
 import { getPersonalCalendarApi } from './auth';
 import * as logger from 'firebase-functions/logger';
 import { humanCalendarTitle } from '../otto/person-title';
+import { sayWhen } from '../platform/local-time';
 
 export interface PersonalCalendarEvent {
   id:       string;
@@ -52,18 +53,9 @@ export function buildPersonalCalendarContext(events: PersonalCalendarEvent[]): s
 
   const lines = events.map(e => {
     if (e.isAllDay) {
-      const d = new Date(e.start).toLocaleDateString('en-US', {
-        timeZone: settings.static.timezone, weekday: 'short', month: 'short', day: 'numeric',
-      });
-      return `- ${d} (all day): "${humanCalendarTitle(e.title)}"`;
+      return `- ${sayWhen(e.start.slice(0, 10), settings.static.timezone, 'day')} (all day): "${humanCalendarTitle(e.title)}"`;
     }
-    const startD = new Date(e.start);
-    const endD   = new Date(e.end);
-    const opts   = { timeZone: settings.static.timezone } as const;
-    const date   = startD.toLocaleDateString('en-US', { ...opts, weekday: 'short', month: 'short', day: 'numeric' });
-    const sTime  = startD.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
-    const eTime  = endD.toLocaleTimeString(  'en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
-    return `- ${date}, ${sTime}–${eTime}: "${humanCalendarTitle(e.title)}"${e.location ? ` @ ${e.location}` : ''}`;
+    return `- ${sayWhen(e.start, settings.static.timezone, 'day-time')}–${sayWhen(e.end, settings.static.timezone, 'time')}: "${humanCalendarTitle(e.title)}"${e.location ? ` @ ${e.location}` : ''}`;
   });
 
   return ['=== PERSONAL CALENDAR (next 7 days) ===', ...lines].join('\n');

@@ -11,12 +11,12 @@ import { listRoutinePlaces } from '../location/routine-places';
 import { HOME_LAT, HOME_LNG } from '../utils/constants';
 import { buildStopDoc, LOCATION_SIGNAL_SCRIPT_ID } from './location';
 import { refreshLocation } from './refresh';
+import { addDays, localIso } from '../platform/local-time';
+import { localDate, startOfDay } from '../utils/date';
 
 
-const DAY_MS = 86_400_000;
 const isDate = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-const shiftDate = (d: string, days: number) => new Date(Date.parse(`${d}T12:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-const etClock = (ms: number) => new Intl.DateTimeFormat('en-US', { timeZone: settings.static.timezone, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
+const etClock = (ms: number) => localIso(ms, settings.static.timezone).slice(11, 16);
 
 async function loadFixes(from: string, to: string): Promise<Fix[]> {
   const snap = await db.collection(RAW.rawHealthIngests).where('sessionDate', '>=', from).where('sessionDate', '<=', to)
@@ -50,13 +50,13 @@ export async function repairLocationStops(req: RepairRequest): Promise<Record<st
 
   const cfgSnap = await db.collection(COL.scripts).doc(LOCATION_SIGNAL_SCRIPT_ID).get();
   const cfg = resolveConfig(cfgSnap.exists ? (cfgSnap.data()?.config as Record<string, number>) : undefined);
-  const fixes = await loadFixes(shiftDate(req.from, -1), shiftDate(req.to, 1));
+  const fixes = await loadFixes(addDays(req.from, -1), addDays(req.to, 1));
   if (HOME_LAT == null || HOME_LNG == null) throw new Error('Configure home coordinates before location repair');
   const HOME = { lat: HOME_LAT, lng: HOME_LNG };
   const periods = runLocationEngine(fixes, cfg, HOME).periods;
 
   const storedSnap = await db.collection(RAW.locationHistory).where('type', '==', 'stop')
-    .where('arrivedAt', '>=', `${shiftDate(req.from, -1)}T00:00:00Z`).where('arrivedAt', '<', `${shiftDate(req.to, 2)}T00:00:00Z`)
+    .where('arrivedAt', '>=', new Date(startOfDay(addDays(req.from, -1))).toISOString()).where('arrivedAt', '<', new Date(startOfDay(addDays(req.to, 2))).toISOString())
     .orderBy('arrivedAt', 'desc').get();
   const stored: StoredStop[] = storedSnap.docs.map(d => ({ id: d.id, ...(d.data() as any) }))
     .filter(s => s.date >= req.from && s.date <= req.to);
@@ -116,7 +116,7 @@ export async function repairLocationStops(req: RepairRequest): Promise<Record<st
     return { dryRun: false, applied: false, error: `plan changed or not approved: approvedPlanHash ${req.approvedPlanHash ?? '(none)'} != ${hash}`, ...summary };
   }
 
-  const repairId = `loc-repair-${new Date().toISOString().slice(0, 10)}-${hash}`;
+  const repairId = `loc-repair-${localDate(Date.now())}-${hash}`;
   const at = admin.firestore.Timestamp.now();
   const written: { old: string[]; new: string[] }[] = [];
   for (const { group, parts } of built) {

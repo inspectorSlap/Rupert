@@ -1,9 +1,9 @@
 import { randomUUID, webcrypto } from 'node:crypto';
 import { createContext, runInContext } from 'node:vm';
 import { expect, it, vi } from 'vitest';
-import { hostingFile } from './helpers/installation';
+import { hostingScript } from './helpers/installation';
 
-const script = hostingFile('modules/transcript.js');
+const script = hostingScript(['transcript']);
 
 it('restores the submitted IDs and files in a new tab and completes only the confirmed item', async () => {
   const rows = new Map<string, unknown>();

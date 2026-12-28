@@ -1,5 +1,6 @@
 import statistics as st
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 CLEAN_START = "__CLEAN_START__"
 MAX_DAYS = 90
@@ -17,8 +18,9 @@ def pct(xs, p):
     return xs[f] + (xs[c] - xs[f]) * (k - f)
 
 def run(inputs, ctx):
-    today = date.today().isoformat()
-    start = max(CLEAN_START, (date.today() - timedelta(days=MAX_DAYS)).isoformat())
+    now = datetime.now(ZoneInfo("__ZONE__")).date()
+    today = now.isoformat()
+    start = max(CLEAN_START, (now - timedelta(days=MAX_DAYS)).isoformat())
     out, thin = {}, []
     for sig, field, label, unit in METRICS:
         rows = [r for r in inputs.get(sig, []) if start <= str(r.get("date", "")) < today]

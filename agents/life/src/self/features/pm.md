@@ -120,7 +120,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
 ### ClickUp tickets
 - **Does:** Keeps a copy of every configured list, updated by ClickUp's events and a full sync every 30 minutes.
   - In chat, {{operator}} can search tickets, read one or several in full with comments, create one, link two, or change many at once.
-  - A bulk change shows a preview first and is applied after {{operator}} agrees. It covers status, assignees, priority and due date.
+  - A bulk change shows a preview first and is applied after {{operator}} agrees. It covers status, assignees, priority and due date. A due date is a whole day unless a time is given.
   - Life can ask PM about tickets and have PM create one.
   - Each list's statuses can be given a meaning under Configure, Ticket statuses: waiting, being worked on, being checked by the team, ready for the client to check, live, or closed. PM uses them to find an open ticket again, to close one, to count finished work and to decide when to draft. A list without them goes by status names.
 - **Triggers:** ClickUp events, the sync, chat, requests from Life
@@ -220,7 +220,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
   - It sends a chat message with choices: draft an email offering the times, send an invite, or skip.
   - If nothing is free in the window, it says so and gives alternatives from the next two weeks.
   - It learns from past choices on earlier requests, and follows saved working days, working hours, blocked times, day preferences and per-client preferences.
-  - Everything is in one time zone, `schedule.timezone` in the profile: the search, the times shown, and the booking. Without it, PM uses New York time.
+  - Everything is in one time zone, `schedule.timezone` in the profile: the search, the times shown, and the booking. Without it, PM uses New York time. The same goes for every date PM reads, says or counts by: emails, tickets, alerts, the digest's days and searches.
   - Working days are Monday to Friday until {{operator}} ticks others on the Scheduling page. "Next week" means the next of those weeks.
   - Requests also show on the dashboard, with a Book button for each time.
   - In chat, {{operator}} can ask for free times or for more options on a request.
@@ -463,7 +463,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
 
 <!-- spec id=quality aliases="quality failures|quality scans|quality signals|missed tickets|daily digest|auto actions|digest page|what did pm do today" -->
 ### PM checking its own work
-- **Does:** The Digest page lists the changes PM made to tickets and drafts because of {{operator}}'s own replies, day by day, with a button to mark them reviewed.
+- **Does:** The Digest page lists the changes PM made to tickets and drafts because of {{operator}}'s own replies, day by day, with a button to mark them reviewed. A day is the local one.
   - Below it are quality signals: heavily edited drafts, alerts that should have been tickets, and doubtful tickets {{operator}} closed soon after.
   - Two of these come from daily scans. The other two are recorded as {{operator}} replies.
   - {{operator}} can filter and dismiss them.

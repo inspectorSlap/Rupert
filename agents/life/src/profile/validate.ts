@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import defaults from './defaults.json';
+import { isZone } from '../platform/local-time';
 
 // Defaults give the required field names and primitive types. Empty collections,
 // installation-defined keys and nullable coordinates need explicit schemas.
@@ -15,9 +16,7 @@ const fields: Record<string, z.ZodType> = {
   placeKeywords:z.object({pattern:str,tier:z.enum(['like','neutral','avoid']),note:str.optional()}).array(),
   'schedule.hardBlocks':block.array(), 'schedule.softBlocks':block.array(),
   'static.familyMembers':z.object({name:str,relation:str}).array(),
-  'static.timezone':str.refine(t => {
-    try { new Intl.DateTimeFormat('en',{timeZone:t}); return true; } catch { return false; }
-  }),
+  'static.timezone':str.refine(isZone),
   'work.currentRoles':role.array(), 'work.previousRoles':role.array(),
   'work.ventures':z.object({name:str,key:str,role:str,description:str,status:z.enum(['active','past','building'])}).array(),
   'work.projects':z.object({name:str,key:str,description:str,status:z.enum(['active','past','building','shipped'])}).array(),

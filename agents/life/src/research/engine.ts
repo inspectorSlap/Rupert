@@ -15,6 +15,8 @@ import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
 import { scrubStoredRuleText, resolveRuleTokens } from '../scripts/threshold-render';
 import { loadSolarRules } from './solar-overnight-store';
+import { localIso } from '../platform/local-time';
+import { daysAgo, localDate } from '../utils/date';
 export interface AiFindings {
   summary:        string;
   hypothesisResults: { label: string; verdict: 'supports' | 'contradicts' | 'inconclusive'; reasoning: string }[];
@@ -101,9 +103,7 @@ export function extractContextValue(path: string, context: any): number | null {
 }
 
 async function getHistoricalSnapshots(programId: string, windowDays: number): Promise<ResearchSnapshot[]> {
-  const since = new Date();
-  since.setDate(since.getDate() - windowDays);
-  const sinceStr = since.toISOString().slice(0, 10);
+  const sinceStr = daysAgo(windowDays);
 
   const snap = await db
     .collection(COL.researchSnapshots)
@@ -139,7 +139,7 @@ async function getRecentSignalEvents(windowHours: number): Promise<any[]> {
     return {
       signalName:  data.signalName,
       triggered:   data.triggered,
-      firedAt:     data.createdAt?.toDate?.()?.toISOString() ?? null,
+      firedAt:     localIso(data.createdAt, installation.static.timezone) || null,
     };
   });
 }
@@ -361,7 +361,7 @@ async function applyVerdictsToCardProject(
 ): Promise<number> {
   const hyps = await listHypotheses(projectId);
   const byLabel = new Map((results ?? []).map(r => [r.label, r]));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDate(Date.now());
   let written = 0;
   for (const h of hyps) {
     const r = byLabel.get(h.label);
@@ -376,7 +376,7 @@ async function applyVerdictsToCardProject(
 }
 
 export async function runProgram(program: any, context: any): Promise<ResearchSnapshot> {
-  const today = String(context?.sleep?.sessionDate ?? new Date().toISOString().slice(0, 10));
+  const today = String(context?.sleep?.sessionDate ?? localDate(Date.now()));
   const programId: string = program.id ?? program.title;
 
   const primaryPath: string = program.variables.primary;

@@ -21,9 +21,10 @@ import {
   classDaysOf, planNotHisDays, planStrayDays, yearAfterSend, mailForPrompt, withStatedTimes, knownSameAs,
   type Extraction, type ItemOutcome, type KioskEntry, type SchoolItem, type ItemPlan, type GateContext,
 } from './school-mail-interpret';
+import { localDay, sayWhen } from '../platform/local-time';
 
-const ET = installation.static.timezone;
-const etDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: ET });
+const TZ = installation.static.timezone;
+const etDay = (d: Date) => localDay(d, TZ);
 
 const SYSTEM = `You read ONE email from ${installation.childName}'s school or its PTA and list every dated thing in it that changes or adds to a student's school day. ${installation.childName} is in grade {GRADE}{TEACHER}; Otto is the kiosk agent that runs ${kid.his} day.
 
@@ -55,7 +56,7 @@ export function readerSystem(grade: number, teacher: string): string {
 export async function extract(m: SchoolMailMessage, grade: number, onKiosk: KioskEntry[], rules: string, teacher = ''): Promise<Extraction> {
   const sent = new Date(m.sentAt);
   const sentDay = etDay(sent);
-  const sentStr = sent.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: ET });
+  const sentStr = `${sayWhen(sent, TZ, 'full-date')} at ${sayWhen(sent, TZ, 'time')}`;
   const user = readerInput({ from: m.from, subject: m.subject, sentStr, sentDay, text: m.text, attachments: m.attachments, onKiosk, rules });
   const tool = extractToolFor(onKiosk);
 
@@ -248,6 +249,6 @@ export async function listSchoolMailLedger(limit = 15): Promise<string> {
     const x = d.data();
     const items = (x.outcomes ?? []).map((o: ItemOutcome) => `   - ${o.outcome}: ${o.label} ${o.date}${o.oneoffId ? ` (id:${o.oneoffId})` : ''}${o.outcome !== 'applied' ? ` — ${o.reason}` : ''}`).join('\n');
     const flyers = (x.flyers ?? []).map((f: any) => `   - flyer "${f.filename}": ${f.status === 'read' ? `read (${f.chars} chars)` : `NOT read, ${f.reason ?? f.status}`}`).join('\n');
-    return `• ${x.sentAt?.slice(0, 10)} ${x.from}: "${x.subject}"\n${items || '   (nothing for the school day)'}${flyers ? `\n${flyers}` : ''}`;
+    return `• ${localDay(x.sentAt, TZ)} ${x.from}: "${x.subject}"\n${items || '   (nothing for the school day)'}${flyers ? `\n${flyers}` : ''}`;
   }).join('\n');
 }

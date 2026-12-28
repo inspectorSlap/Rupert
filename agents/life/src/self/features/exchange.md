@@ -221,7 +221,7 @@ What `agents/exchange` does and doesn't do, one topic at a time.
   - A finished message is kept for a week, one that never finished for a month, and a booking result until a month after the meeting.
   - Dead letters and alerts are kept for a month, sealed-item records for three months, and a client-data receipt for a week.
   - Each night it writes a short summary of the day: message counts by type and result, leads passed and held back, which agents were active, and how much is stored.
-- **Triggers:** The end date is set when a record is written. The summary runs at 02:00 New York time.
+- **Triggers:** The end date is set when a record is written. The summary runs at 02:00 New York time, for the New York day before.
 - **Code:** `agents/exchange/functions/src/retention.ts`, `agents/exchange/functions/src/summarizer.ts`, `agents/exchange/firestore.indexes.json`
 - **Data:** `summaries`, which are kept for good.
 - **Limits:** The periods are in `RETENTION` in `retention.ts`. The delete rules must be deployed with `firestore.indexes.json`, and Firestore may take a day or so after the date.

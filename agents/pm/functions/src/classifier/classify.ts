@@ -12,7 +12,8 @@ import { parseJsonFromClaude } from '../utils/parse-json';
 import { getConfig } from '../firestore/config';
 import type Anthropic from '@anthropic-ai/sdk';
 import type { ModeId } from '../modes/schema';
-import { org, ex } from '../profile/settings';
+import { org, ex, zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 const MeetingRequestSchema = z.object({
   durationMinutes: z.number().int().positive(),
@@ -342,7 +343,7 @@ Return only JSON — no explanation, no markdown fences:
 ${guidance ? `\nTeam guidance: "${guidance}"\n` : ''}
 **Subject:** ${email.subject}
 **From:** ${email.from}
-**Date:** ${email.date}
+**Date:** ${sayWhen(email.date, zone, 'full', email.date)}
 **Body (most recent message only):**
 ${recentBody}
 ${existingContext ? `\n${existingContext}\n` : ''}

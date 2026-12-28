@@ -8,6 +8,8 @@ import { getConfig } from '../firestore/config';
 import { isOperatorEmail } from '../platform/state-conditional-substrate';
 import { createAttachmentForm } from './attachment-form';
 import { closingStatus, getStatusMaps, openStatusNames } from './statuses';
+import { sayWhen } from '../platform/local-time';
+import { zone } from '../profile/settings';
 
 const BASE_URL = 'https://api.clickup.com/api/v2';
 
@@ -216,7 +218,7 @@ function buildDescription(email: ParsedEmail, aiDescription: string): string {
     '---',
     `**Source email:** ${email.subject}`,
     `**From:** ${email.from}`,
-    `**Date:** ${email.date}`,
+    `**Date:** ${sayWhen(email.date, zone, 'full', email.date)}`,
   ].join('\n');
 }
 
@@ -230,7 +232,7 @@ function buildUpdateComment(email: ParsedEmail, aiDescription: string, senderIsO
     `---`,
     `**Subject:** ${email.subject}`,
     `**From:** ${email.from}`,
-    `**Date:** ${email.date}`,
+    `**Date:** ${sayWhen(email.date, zone, 'full', email.date)}`,
   ].join('\n');
 }
 

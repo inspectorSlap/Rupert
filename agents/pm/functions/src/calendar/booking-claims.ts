@@ -11,6 +11,7 @@
 import { db } from '../firestore/admin';
 import { isPlainApproval } from './booking-consent';
 import { zone } from '../profile/settings';
+import { clockOf, sayWhen } from '../platform/local-time';
 
 export interface KnownEvent { title: string; start: string; end: string; timeZone: string; people: string[] }
 export interface ClaimContext {
@@ -116,14 +117,10 @@ function shapeOf(event: KnownEvent): { words: Set<string>; clocks: Set<number> }
   const clocks = new Set<number>();
   // PM writes his own confirmations in the installation's time zone, whatever zone the event was booked in.
   for (const [iso, timeZone] of [event.start, event.end].flatMap(t => [[t, event.timeZone], [t, zone]])) {
-    const at = new Date(iso);
-    if (Number.isNaN(at.getTime())) continue;
-    const part = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-      timeZone, weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-    }).formatToParts(at).map(p => [p.type, p.value]));
-    words.add(part.weekday.toLowerCase());
-    words.add(`${part.month.toLowerCase()} ${part.day}`);
-    clocks.add(Number(part.hour) * 60 + Number(part.minute));
+    const at = clockOf(iso, timeZone);
+    if (!at) continue;
+    for (const word of sayWhen(iso, timeZone, 'day').toLowerCase().split(', ')) words.add(word);
+    clocks.add(at.hour * 60 + at.minute);
   }
   return { words, clocks };
 }

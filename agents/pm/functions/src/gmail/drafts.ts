@@ -21,6 +21,7 @@ import admin from 'firebase-admin';
 import { op, org, ex, zone } from '../profile/settings';
 import { meetingService } from '../conference/services';
 import { DIRECT_RELEASE_TAG } from '../clickup/direct-release';
+import { clockOf, sayWhen } from '../platform/local-time';
 
 export interface DraftInput {
   toEmail:        string;
@@ -246,26 +247,11 @@ export function _firstName(toName: string): string {
 }
 
 function _fmtMeetingWeekday(iso: string): string {
-  try {
-    return new Date(iso).toLocaleString('en-US', { timeZone: zone, weekday: 'long' });
-  } catch { return 'our scheduled call'; }
+  return sayWhen(iso, zone, 'weekday', 'our scheduled call');
 }
 
 function _fmtMeetingTime(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString('en-US', {
-      timeZone:  zone,
-      weekday:   'long',
-      month:     'long',
-      day:       'numeric',
-      hour:      'numeric',
-      minute:    '2-digit',
-      timeZoneName: 'short',
-    });
-  } catch {
-    return iso;
-  }
+  return sayWhen(iso, zone, 'formal', iso);
 }
 
 function _buildPersonaSection(persona: PersonaDoc): string {
@@ -685,14 +671,8 @@ function _ordinalSuffix(n: number): string {
 }
 
 function _fallbackOutboundSubject(meetingTitle: string, meetingStartIso: string): string {
-  try {
-    const d = new Date(meetingStartIso);
-    const month = d.toLocaleString('en-US', { timeZone: zone, month: 'long' });
-    const day   = parseInt(d.toLocaleString('en-US', { timeZone: zone, day: 'numeric' }), 10);
-    return `${meetingTitle} on ${month} ${day}${_ordinalSuffix(day)}`;
-  } catch {
-    return meetingTitle;
-  }
+  const day = clockOf(meetingStartIso, zone)?.day;
+  return day ? `${meetingTitle} on ${sayWhen(meetingStartIso, zone, 'month-day')}${_ordinalSuffix(day)}` : meetingTitle;
 }
 
 async function generateDraftSubject(

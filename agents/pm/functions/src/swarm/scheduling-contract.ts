@@ -1,10 +1,8 @@
 import { z } from 'zod';
+import { daysBetween, isDay } from '../platform/local-time';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
-const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
-});
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isDay);
 const bookingFields = {
   requestId: id,
   attendeeEmail: z.union([z.literal(''), z.string().email().max(254)]),
@@ -20,7 +18,7 @@ export const SchedulingRequestSchema = z.object({
   windowEnd: date,
   requestedTime: z.string().max(100).optional(),
 }).refine(value => {
-  const days = (Date.parse(value.windowEnd) - Date.parse(value.windowStart)) / 86_400_000;
+  const days = daysBetween(value.windowStart, value.windowEnd);
   return days >= 0 && days <= 30;
 });
 

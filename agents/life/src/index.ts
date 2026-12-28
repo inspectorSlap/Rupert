@@ -93,6 +93,8 @@ import { workQuestion } from './platform/pm-analytics';
 
 configureLifeProvider();
 import { includePersonalWarehouse } from './platform/personal-warehouse';
+import { clockOf } from './platform/local-time';
+import { daysAgo } from './utils/date';
 includePersonalWarehouse();
 
 
@@ -264,8 +266,7 @@ export const ingestBodyData = onRequest(
 );
 
 function etDate(offsetDays = 0): string {
-  const now = new Date(Date.now() + offsetDays * 24 * 60 * 60 * 1000);
-  return new Intl.DateTimeFormat('en-CA', { timeZone: settings.static.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  return daysAgo(-offsetDays);
 }
 
 export const pollUltrahuman = scheduledJob(
@@ -278,7 +279,7 @@ export const pollUltrahuman = scheduledJob(
     timeoutSeconds: 120,
   },
   async () => {
-    const full = new Date().getMinutes() === 0;
+    const full = clockOf(new Date(), settings.static.timezone)!.minute === 0;
     const dates = full ? [etDate(-1), etDate(0)] : [etDate(0)];
     const results = await pollRing(dates, { lightOnly: !full });
     logger.info('pollUltrahuman: done', { full, results });

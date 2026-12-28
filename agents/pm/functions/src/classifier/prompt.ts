@@ -4,7 +4,8 @@ import { fmtNow } from '../utils/date';
 import { MODE_DEFINITIONS } from '../modes/definitions';
 import { getConfig } from '../firestore/config';
 import { stripQuotedTail, CompactionMode } from '../gmail/thread-compaction';
-import { settings, op, org, ex } from '../profile/settings';
+import { settings, op, org, ex, zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 export async function buildClassificationPrompt(
   email:            ParsedEmail,
@@ -268,7 +269,7 @@ ${existingTaskBlock}${priorThreadBlock}${listConstraintBlock}
 ## Email (CURRENT — this is the message to classify)
 
 **Subject:** ${email.subject}
-**Date:** ${email.date}
+**Date:** ${sayWhen(email.date, zone, 'full', email.date)}
 **Body:**
 ${compactedBody}`;
 

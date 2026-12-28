@@ -111,7 +111,7 @@ describe('what the tablet is told', () => {
   it("gives the store's price, sale and picture, and an old price as dated with no price beside it", () => {
     const { state } = taken(inputs()), of = (name: string) => state.products.find((p) => p.name === name);
     expect(of('Acme Rice, White')).toMatchObject({ nowCents: 300, regularCents: 450, saleEnds: '2026-12-26', dated: false, picture: picture('11'), size: '12 ounce', lastBought: '2026-12-09' });
-    expect(of('Pears')).toMatchObject({ nowCents: 400, nowAt: '2026-12-09T00:00:00Z', dated: true, regularCents: null, saleEnds: null, picture: null });
+    expect(of('Pears')).toMatchObject({ nowCents: 400, nowAt: '2026-12-09T05:00:00Z', dated: true, regularCents: null, saleEnds: null, picture: null });
     expect(of('Gold Kiwis')).toMatchObject({ nowCents: 400, regularCents: 500, lastBought: null, kin: [] });
     expect(of('Acme Rice, White')!.kin).toEqual([productId('acme rice brown')]);
   });

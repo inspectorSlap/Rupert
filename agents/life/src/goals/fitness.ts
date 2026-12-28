@@ -3,6 +3,7 @@ import { getGoalEvents } from './store';
 import type { GoalDefinition } from './store';
 
 import { COL } from '../firestore/collections';
+import { daysAgo, startOfDay } from '../utils/date';
 export interface GoalAdjustmentSuggestion {
   goalId: string;
   goalTitle: string;
@@ -51,8 +52,7 @@ export async function evaluateGoals(context: any): Promise<GoalAdjustmentSuggest
 export async function checkWeeklyProgress(
   goalId: string
 ): Promise<{ onTrack: boolean; completedThisWeek: number; targetThisWeek: number }> {
-  const since = new Date();
-  since.setDate(since.getDate() - 7);
+  const since = new Date(startOfDay(daysAgo(7)));
 
   const events = await getGoalEvents(goalId, since);
   const completedThisWeek = events.filter(e => e.type === 'completed').length;

@@ -3,6 +3,7 @@ import type { DailyOutputs } from '../value';
 import { summarizeByDay, workspaceOf } from '../../environment/adapters/github';
 import { kpForecastPeak } from '../solar-view';
 import { startOfDay } from '../../utils/date';
+import { addDays, localDay, localIso } from '../../platform/local-time';
 
 export const TZ = settings.static.timezone;
 
@@ -13,16 +14,15 @@ const max = (xs: number[]) => (xs.length ? Math.max(...xs) : null);
 const min = (xs: number[]) => (xs.length ? Math.min(...xs) : null);
 
 export function etDateOf(ms: number): string {
-  return new Date(ms).toLocaleDateString('en-CA', { timeZone: TZ });
+  return localDay(ms, TZ);
 }
 
 export function etTimeOf(ms: number): string {
-  return new Date(ms).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false });
+  return localIso(ms, TZ).slice(11, 16);
 }
 
 export function etDayBounds(date: string): { start: Date; end: Date } {
-  const next = new Date(`${date}T12:00:00Z`); next.setUTCDate(next.getUTCDate() + 1);
-  return { start: new Date(startOfDay(date)), end: new Date(startOfDay(next.toISOString().slice(0, 10))) };
+  return { start: new Date(startOfDay(date)), end: new Date(startOfDay(addDays(date, 1))) };
 }
 
 export function dailyWork(commits: { at: string; repo: string; account?: string }[], workDayKey: string): DailyOutputs['work-activity'] {

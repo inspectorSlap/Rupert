@@ -7,6 +7,7 @@ import { getLatestDailyMetrics as dbGetLatestDailyMetrics } from '../signals/raw
 
 import { COL } from '../firestore/collections';
 import { RAW } from '../signals/raw-collections';
+import { daysAgo } from '../utils/date';
 
 export async function getScriptsByOwner(ownerId: string): Promise<(ScriptDoc & { id: string })[]> {
   const snap = await db.collection(COL.scripts)
@@ -75,8 +76,7 @@ function buildContext(script: ScriptDoc & { id: string }): ScriptContext {
     },
 
     async getRecentSleepSessions(days: number): Promise<any[]> {
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
-        .toISOString().slice(0, 10);
+      const since = daysAgo(days);
       const snap = await db.collection(RAW.sleepSessions)
         .where('sessionDate', '>=', since)
         .orderBy('sessionDate', 'desc')
@@ -87,8 +87,7 @@ function buildContext(script: ScriptDoc & { id: string }): ScriptContext {
     getLatestDailyMetrics: dbGetLatestDailyMetrics,
 
     async getRecentDailyMetrics(days: number): Promise<any[]> {
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
-        .toISOString().slice(0, 10);
+      const since = daysAgo(days);
       const snap = await db.collection(RAW.dailyMetrics)
         .where('date', '>=', since)
         .orderBy('date', 'desc')
@@ -97,8 +96,7 @@ function buildContext(script: ScriptDoc & { id: string }): ScriptContext {
     },
 
     async getRecentHrvAverages(days: number): Promise<{ sessionDate: string; avgRmssd: number }[]> {
-      const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
-        .toISOString().slice(0, 10);
+      const since = daysAgo(days);
       const snap = await db.collection(RAW.hrvReadings)
         .where('sessionDate', '>=', since)
         .orderBy('sessionDate', 'desc')

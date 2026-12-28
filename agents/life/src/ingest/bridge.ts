@@ -12,6 +12,7 @@ import { reverseGeocode } from '../utils/geocoding';
 import { COL } from '../firestore/collections';
 import { replacing } from '../firestore/replace';
 import { RAW } from '../signals/raw-collections';
+import { localDay } from '../platform/local-time';
 const HrvReadingSchema = z.object({
   timestamp: z.string(),
   rmssd: z.number().min(0).max(300),
@@ -115,7 +116,7 @@ export async function handleHealthIngest(req: { body: any }): Promise<{ status: 
     const distMeters = haversineMeters(lat, lng, HOME_LAT!, HOME_LNG!);
     const atHome     = distMeters <= HOME_RADIUS_METERS;
     const now        = new Date().toISOString();
-    const todayDate  = new Intl.DateTimeFormat('en-CA', { timeZone: settings.static.timezone }).format(new Date());
+    const todayDate  = localDay(new Date(), settings.static.timezone);
 
     if (locationType === 'checkin') {
       const geo = atHome ? null : await reverseGeocode(lat, lng).catch(() => null);

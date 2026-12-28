@@ -1,6 +1,7 @@
 import * as logger from 'firebase-functions/logger';
 import { SignalReader } from '../signals/reader';
 import { DAILY_IDS, type DailyId } from '../signals/registry';
+import { daysAgo } from '../utils/date';
 
 const DATA_SOURCE_MAX_DAYS = 4000;
 const DATA_SOURCE_ALIASES: Record<string, string> = {
@@ -17,7 +18,7 @@ export async function fetchDataSources(
   await Promise.all(Object.entries(sources).map(async ([requested, rawDays]) => {
     const days  = Math.min(Math.max(Number(rawDays) || 30, 1), DATA_SOURCE_MAX_DAYS);
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    const window = { from: since.toISOString().slice(0, 10), to: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10) };
+    const window = { from: daysAgo(days), to: daysAgo(-1) };
     const source = DATA_SOURCE_ALIASES[requested] ?? requested;
     const newestFirst = <T>(xs: T[]) => [...xs].reverse();
 

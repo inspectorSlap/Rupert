@@ -1,4 +1,5 @@
 import { esc }  from './utils.js';
+import { sayWhen } from './local-time.js';
 import { ZONE } from './clock.js';
 
 let _chatHistory = [];
@@ -77,7 +78,7 @@ async function sendChatMessage() {
 function appendChatMessage(role, text) {
   const container = document.getElementById('chat-messages');
   const isUser = role === 'user';
-  const now = new Date().toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' });
+  const now = sayWhen(new Date(), ZONE, 'time');
 
   const div = document.createElement('div');
   div.className = `chat-msg chat-msg--${isUser ? 'user' : 'rupert'}`;

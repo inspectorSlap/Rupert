@@ -27,7 +27,7 @@ export function includePersonalWarehouse() {
       tools: [{
         definition: {
           name: 'query_personal_warehouse',
-          description: 'Explore authorized personal BigQuery data with Standard SQL. Start with ' + project + '.' + dataset + '.INFORMATION_SCHEMA.TABLES or COLUMNS. Use run_inline_python with data_sources.pm for work. Optionally run inline Python on the result using the rows input without sending the entire dataset to the model.',
+          description: 'Explore authorized personal BigQuery data with Standard SQL. Start with ' + project + '.' + dataset + '.INFORMATION_SCHEMA.TABLES or COLUMNS. Use run_inline_python with data_sources.pm for work. Timestamps are stored in UTC: to group or filter by day use DATE(column, "' + settings.static.timezone + '") and CURRENT_DATE("' + settings.static.timezone + '"). Optionally run inline Python on the result using the rows input without sending the entire dataset to the model.',
           input_schema: {
             type: 'object', properties: { query: {type: 'string'}, python: {type: 'string'} }, required: ['query'],
           },

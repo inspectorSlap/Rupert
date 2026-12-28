@@ -1,5 +1,9 @@
 // ─── Rupert Dashboard ─────────────────────────────────────────────────────────
 
+import { addDays, atClock, daysBetween, localDay, sayWhen, startOfDay } from './modules/local-time.js';
+
+const _TZ = 'America/New_York';
+
 const FIREBASE_CONFIG = __WEB_CONFIG__;
 
 firebase.initializeApp(FIREBASE_CONFIG);
@@ -276,16 +280,14 @@ function loadSignalsSurface() {
 function _r(v) { return (v == null || v === '' || isNaN(v)) ? null : Math.round(v); }
 function _fcDay(dt) {
   if (!dt) return '';
-  const d = new Date(dt * 1000);
-  return isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
+  return sayWhen(dt, _TZ, 'weekday-short', '');
 }
 function _stopTime(a, l) {
   const da = _tsToDate(a), dl = _tsToDate(l);
   if (!da) return '';
-  const opt = { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' };
-  const day = da.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
-  const at  = da.toLocaleTimeString('en-US', opt);
-  const lt  = dl ? dl.toLocaleTimeString('en-US', opt) : '';
+  const day = sayWhen(da, 'America/New_York', 'weekday-short');
+  const at  = _dTime(da);
+  const lt  = dl ? _dTime(dl) : '';
   return `${day} ${at}${lt ? `–${lt}` : ''}`;
 }
 
@@ -295,16 +297,15 @@ function _stopTime(a, l) {
 // before space weather), places, the calendar's actual agenda, work, the Claude plan, the printer; space
 // weather last and compact. Desktop: a grid; phone: one column in that order. Every number keeps its own
 // age, and a missing reading is "—" (null = no data, never 0). The page redraws itself (LIVE_PAGES).
-const _TZ = 'America/New_York';
-const _dKey = d => d.toLocaleDateString('en-CA', { timeZone: _TZ });
-const _dTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: _TZ });
-const _dShort = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: _TZ });
+const _dKey = d => localDay(d, _TZ);
+const _dTime = d => sayWhen(d, _TZ, 'time');
+const _dShort = d => sayWhen(d, _TZ, 'short-date');
 const _dDayLabel = key => {
-  const today = _dKey(new Date()), tom = _dKey(new Date(Date.now() + 864e5)), yest = _dKey(new Date(Date.now() - 864e5));
+  const today = _dKey(new Date()), tom = addDays(today, 1), yest = addDays(today, -1);
   if (key === today) return 'Today';
   if (key === tom) return 'Tomorrow';
   if (key === yest) return 'Yesterday';
-  return new Date(`${key}T10:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: _TZ });
+  return sayWhen(key, _TZ, 'day');
 };
 const _hm = m => (m == null || isNaN(m)) ? null : `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}m`;
 const _pctTxt = p => (p == null || isNaN(p)) ? '' : `${p > 0 ? '↑' : p < 0 ? '↓' : ''}${Math.abs(Math.round(p))}%`;
@@ -464,7 +465,7 @@ function _renderData() {
   const hourly = (Array.isArray(owm.hourlyForecast) ? owm.hourlyForecast : []).slice(0, 8).map(h => {
     const d = h.dt ? new Date(h.dt * 1000) : null;
     const p = h.precipProbability != null ? Math.round(h.precipProbability * (h.precipProbability <= 1 ? 100 : 1)) : null;
-    return `<div class="wx-h"><span class="wx-ht">${d ? esc(d.toLocaleTimeString('en-US', { hour: 'numeric', timeZone: _TZ })) : ''}</span><b>${h.temp != null ? Math.round(h.temp) + '°' : '—'}</b><span class="wx-hp">${p != null && p >= 20 ? p + '%' : ''}</span></div>`;
+    return `<div class="wx-h"><span class="wx-ht">${d ? esc(sayWhen(d, _TZ, 'hour')) : ''}</span><b>${h.temp != null ? Math.round(h.temp) + '°' : '—'}</b><span class="wx-hp">${p != null && p >= 20 ? p + '%' : ''}</span></div>`;
   }).join('');
   const daily = (Array.isArray(owm.dailyForecast) ? owm.dailyForecast : []).slice(0, 5).map(d => {
     const p = d.precipProbabilityDayMax != null ? Math.round(d.precipProbabilityDayMax * (d.precipProbabilityDayMax <= 1 ? 100 : 1)) : null;
@@ -671,13 +672,13 @@ const _feedCache   = { feed: [], feedOlder: [], insights: [], insightsOlder: [],
 // frozen October history, skipping everything between. Now every source loads everything since _feedFloor,
 // so whatever the feed shows is complete back to that date; "Load earlier" moves the floor back for all of them.
 const FEED_PAGE_DAYS = 14;
-const _dayStartMs = ms => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const _dayStartMs = ms => startOfDay(localDay(ms, _TZ), _TZ).getTime();
 let _feedFloor = 0;                // ms: the feed holds EVERY entry from every source at or after this
 const _floorTs   = ms => firebase.firestore.Timestamp.fromMillis(ms);
-const _floorDate = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const _floorDate = ms => localDay(ms, 'America/New_York');
 let _feedMoreExhausted = false;   // set once a "Load earlier" page finds nothing older in EITHER collection
 let _deepFeedId = null;           // a push deep-links to its own feed entry (?open=<feedId>) → scroll + flash
-const _todayET = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const _todayET = () => localDay(new Date(), 'America/New_York');
 
 function _feedTs(v) {
   if (!v) return 0;
@@ -713,7 +714,7 @@ function _toggleBrief() {
 
   for (const id of collapse ? ['home-scroll'] : ['home-body', 'pinned']) { const sc = document.getElementById(id); if (sc) sc.scrollTop = 0; }
 }
-const _briefDay = b => new Date(`${b.date}T10:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
+const _briefDay = b => sayWhen(b.date, _TZ, 'weekday');
 function _briefLead(b) {
   const m = b.meta || {};
   if (m.openingLine) return m.openingLine;
@@ -869,7 +870,7 @@ function _renderFeed() {
   const shown = [...sideFilter(scope.filter(t => !t.sys)), ...sideFilter(scope.filter(t => t.sys))].sort((a, b) => b.ts - a.ts);
   // Load-more: the feed IS the complete log. Page back through ALL of it on demand (every source),
 
-  const since = _feedFloor ? new Date(_feedFloor).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  const since = _feedFloor ? sayWhen(_feedFloor, _TZ, 'date') : '';
   const more = `<p class="feed-since">${_feedMoreExhausted ? "That's the whole log." : `Everything since ${esc(since)}.`}</p>`
     + (_feedMoreExhausted ? '' : '<button class="feed-more" data-feed-more>Load earlier</button>');
   const none = (_feedTypes.size || q) ? '<p class="empty-state">Nothing matches these filters.</p>' : '<p class="empty-state">Nothing here yet.</p>';
@@ -887,7 +888,7 @@ function _renderFeed() {
   feed.querySelectorAll('.fcol').forEach((el, i) => { if (keepCols[i] != null) el.scrollTop = keepCols[i]; });
   feed.querySelectorAll('[data-feed-more]').forEach(b => b.addEventListener('click', loadMoreFeed));
   const live = document.getElementById('feed-live');
-  if (live && _feedUpdatedAt) live.innerHTML = `<i></i>Live · updated ${esc(_feedUpdatedAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
+  if (live && _feedUpdatedAt) live.innerHTML = `<i></i>Live · updated ${esc(_dTime(_feedUpdatedAt))}`;
 }
 
 // Page back: move the floor back for EVERY source at once, so the feed stays complete down to the new floor.
@@ -903,7 +904,7 @@ async function loadMoreFeed() {
       db.collection('morningBrief').where('date', '<', _floorDate(floor)).orderBy('date', 'desc').limit(1).get(),
     ]);
     const next = Math.max(...nf.docs.map(d => _feedTs(d.get('createdAt'))), ...ni.docs.map(d => _feedTs(d.get('createdAt'))),
-      ...nb.docs.map(d => Date.parse(`${d.id}T12:00:00`)), 0);
+      ...nb.docs.map(d => atClock(d.id, '12:00', _TZ).getTime()), 0);
     if (!next) { _feedMoreExhausted = true; _renderFeed(); return; }
     const newFloor = _dayStartMs(Math.min(next, floor) - FEED_PAGE_DAYS * 864e5);
     const range = coll => db.collection(coll).where('createdAt', '>=', _floorTs(newFloor)).where('createdAt', '<', _floorTs(floor)).get();
@@ -1205,19 +1206,18 @@ function renderBriefHero(brief, opts = {}) {
   if (meta.version === 'v3') return renderBriefCardV3(brief, opts);
   const insights = meta.insights || [];
   // Label with the BRIEF's own date (its doc key), never "now" — a past brief must read as its day.
-  // 10:00 UTC keeps the YYYY-MM-DD on the same calendar day from Hawaii to New Zealand.
-  const bDate = brief && brief.date ? new Date(`${brief.date}T10:00:00Z`) : new Date();
+  const bDate = brief && brief.date ? brief.date : new Date();
   const isToday = !brief || !brief.date || brief.date === _todayET();
-  const day = bDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
+  const day = sayWhen(bDate, 'America/New_York', 'weekday');
   // Stamp the card with the brief's FROZEN GENERATION time (meta.at = when it was composed, ~your
 
   // 2026-09-15); meta.at is written once at compose, so it never creeps. (meta.eventAt = the wake it's
   // about, kept as a fallback for older briefs.)
   const ev = _tsToDate(meta.at || meta.eventAt);
-  const evStr = ev ? ev.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
+  const evStr = ev ? sayWhen(ev, 'America/New_York', 'time') : '';
   const dayShort = isToday
-    ? bDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' })
-    : bDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    ? sayWhen(bDate, 'America/New_York', 'weekday-short')
+    : sayWhen(bDate, 'America/New_York', 'day');
   const when = evStr ? `${dayShort} · ${evStr}` : dayShort;
 
   // with a fixed 62px label column — the composed titles are full sentences and cram/wrap in 62px
@@ -1243,13 +1243,13 @@ function renderBriefHero(brief, opts = {}) {
 // flows through the card-reply path like any card's chat.
 function renderBriefCardV3(brief, opts = {}) {
   const meta = brief.meta || {};
-  const bDate = new Date(`${brief.date}T10:00:00Z`);
+  const bDate = brief.date;
   const isToday = brief.date === _todayET();
-  const day = bDate.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'America/New_York' });
+  const day = sayWhen(bDate, 'America/New_York', 'weekday');
   const ev = _tsToDate(meta.at || meta.eventAt);
-  const evStr = ev ? ev.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
-  const dayShort = isToday ? bDate.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' })
-    : bDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+  const evStr = ev ? sayWhen(ev, 'America/New_York', 'time') : '';
+  const dayShort = isToday ? sayWhen(bDate, 'America/New_York', 'weekday-short')
+    : sayWhen(bDate, 'America/New_York', 'day');
   const when = evStr ? `${dayShort} · ${evStr}` : dayShort;
   const ref = `morningBrief/${brief.date}`;
   const cardText = `${meta.openingLine || ''}\n\n${meta.body || ''}`;
@@ -1294,10 +1294,10 @@ function _chatCls(key) {
 function _fmtWhen(d) {
   if (!d) return '';
   const tz = 'America/New_York';
-  const key = x => x.toLocaleDateString('en-CA', { timeZone: tz });
-  const today = key(new Date()), yest = key(new Date(Date.now() - 864e5)), k = key(d);
-  const day = k === today ? 'Today' : k === yest ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: tz });
-  return `${day} · ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz })}`;
+  const key = x => localDay(x, tz);
+  const today = key(new Date()), yest = addDays(today, -1), k = key(d);
+  const day = k === today ? 'Today' : k === yest ? 'Yesterday' : sayWhen(d, tz, 'short-date');
+  return `${day} · ${sayWhen(d, tz, 'time')}`;
 }
 
 // stamps every new entry: a model on the lens wrote its words, code built it, or it relays another agent's words.
@@ -1514,7 +1514,7 @@ async function loadInsights() {
     snap.docs.forEach(doc => {
       const item = doc.data();
       const d    = _tsToDate(item.createdAt);
-      const key  = d ? d.toLocaleDateString('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric' }) : 'Unknown';
+      const key  = d ? sayWhen(d, 'America/New_York', 'date') : 'Unknown';
       if (!keyMap[key]) { keyMap[key] = []; groups.push({ key, items: keyMap[key] }); }
       keyMap[key].push(item);
     });
@@ -1524,7 +1524,7 @@ async function loadInsights() {
         const channel = item.channel ?? '';
         const src     = item.sourceId ?? '';
         const d       = _tsToDate(item.createdAt);
-        const timeStr = d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '';
+        const timeStr = d ? sayWhen(d, 'America/New_York', 'time') : '';
         return `<div class="insight-row">
           <div class="insight-row-top">
             ${item.title ? `<span class="insight-title">${esc(item.title)}</span>` : ''}
@@ -1611,15 +1611,14 @@ function renderHomeForecasts(owState, kpState) {
   let fcHtml = '';
 
   if (daily.length) {
-    const today    = new Date();
-    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    const today = _todayET();
     // TODO: fcDayName is also copy-pasted into renderDataWeather. Consolidate
     // into utils.js once app.js is converted to an ES module.
     function fcDayName(dt) {
-      const d = new Date(dt * 1000);
-      if (d.toDateString() === today.toDateString())    return 'Today';
-      if (d.toDateString() === tomorrow.toDateString()) return 'Tmrw';
-      return d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
+      const day = localDay(dt, _TZ);
+      if (day === today)             return 'Today';
+      if (day === addDays(today, 1)) return 'Tmrw';
+      return sayWhen(dt, _TZ, 'weekday-short');
     }
     fcHtml += '<div class="fc-section"><div class="fc-label">Weather</div><div class="fc-row">';
     daily.slice(0, 5).forEach(day => {
@@ -1638,8 +1637,7 @@ function renderHomeForecasts(owState, kpState) {
   if (kpForecast.length) {
     fcHtml += '<div class="fc-section"><div class="fc-label">Kp Forecast</div><div class="fc-row">';
     kpForecast.slice(0, 9).forEach(pt => {
-      const d     = new Date(pt.time);
-      const label = d.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', timeZone: 'America/New_York' });
+      const label = sayWhen(/Z$|[+-]\d\d:\d\d$/.test(pt.time) ? pt.time : `${pt.time}Z`, _TZ, 'weekday-hour');
       const kp    = Number(pt.kp).toFixed(1);
       fcHtml += `<div class="fc-kp-cell">
         <div class="fc-dayname">${esc(label)}</div>
@@ -2086,10 +2084,7 @@ function renderDataWeather(owState) {
   // TODO: duplicate of the fcDayName inner function in renderHomeForecasts.
   // Consolidate into utils.js once app.js is converted to an ES module.
   function fcDayName(dt) {
-    const d = new Date(dt * 1000);
-    const today = new Date();
-    if (d.toDateString() === today.toDateString()) return 'Today';
-    return d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
+    return localDay(dt, _TZ) === _todayET() ? 'Today' : sayWhen(dt, _TZ, 'weekday-short');
   }
 
   const fcRows = daily.slice(0, 5).map(day => `
@@ -2176,7 +2171,7 @@ function renderDataGithub(githubState) {
 
   const commitRows = recentCommits.map(c => {
     const d = new Date(c.timestamp);
-    const dt = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    const dt = sayWhen(d, 'America/New_York', 'day');
     return `<div class="lm-commit"><span class="lm-commit-repo">${esc(c.repo)}</span> ${esc(c.message)}<span class="lm-commit-date">${dt}</span></div>`;
   }).join('');
 
@@ -2206,19 +2201,17 @@ function renderDataCalendar(calendarData) {
   _setAge('data-calendar-age', calendarData.syncedAt);
 
   const now   = Date.now();
-  const today = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+  const today = sayWhen(new Date(), 'America/New_York', 'day');
 
   const rows = calendarData.events.map(ev => {
     if (ev.isAllDay) {
-      const d = new Date(ev.start).toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric' });
+      const d = sayWhen(ev.start, 'America/New_York', 'day');
       return `<tr><td class="fc-td-day">${d === today ? 'Today' : d}</td><td class="fc-td-desc">${esc(ev.title)}</td><td class="fc-td-temp">all day</td></tr>`;
     }
     const s    = new Date(ev.start);
     const e    = new Date(ev.end);
-    const opts = { timeZone: 'America/New_York' };
-    const day  = s.toLocaleDateString('en-US', { ...opts, weekday: 'short', month: 'short', day: 'numeric' });
-    const t    = s.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true })
-               + '–' + e.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
+    const day  = sayWhen(s, _TZ, 'day');
+    const t    = `${_dTime(s)}–${_dTime(e)}`;
     return `<tr><td class="fc-td-day">${day === today ? 'Today' : day}</td><td class="fc-td-desc">${esc(ev.title)}</td><td class="fc-td-temp">${t}</td></tr>`;
   }).join('');
 
@@ -2266,7 +2259,7 @@ const _CFG_DEFAULTS = {
   'wake-detection': { wakeSource: 'sleep-and-steps', armSleepMinutes: 120, fireStepThreshold: 10, sleepEndedMinutes: 30, wakeEarliest: '05:00', wakeAt: '07:00' },
   'sleep-quality': { sleepSource: 'ultrahuman' },
 };
-const _cfgTime = v => { const [h, m] = String(v).split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+const _cfgTime = v => { const [h, m] = String(v).split(':').map(Number); return _dTime(atClock('2000-01-01', `${h}:${m}`, _TZ)); };
 const _cfgLabel = k => _CONFIG_LABELS[k] || k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
 // A config key in minutes shows as a duration (hours, days…); everything else keeps its unit.
 const _cfgIsDur = k => /Minutes$|_min$|WindowMin$/.test(k);
@@ -2588,8 +2581,8 @@ function _renderResearch() {
   }
 }
 
-const _rsDay = iso => Math.round(Date.parse(`${iso}T12:00:00Z`) / 864e5);
-const _rsDate = iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const _rsDay = iso => daysBetween('1970-01-01', iso);
+const _rsDate = iso => _dShort(iso);
 const _rsMean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 // A hypothesis names a rule's threshold as {fire:<ruleId>}: shown as that rule's configured fire condition
 // from the solar signal (never a typed number; threshold-render resolveRuleTokens is the server's twin).
@@ -2858,7 +2851,7 @@ async function loadSettingsAiTraining() {
     const snap = await db.collection('narrative').doc(__PROFESSIONAL__).get();
     if (snap.exists) {
       const d = snap.data();
-      const date = d.last_modified_at?.slice(0, 10) ?? '?';
+      const date = sayWhen(d.last_modified_at, _TZ, 'date', '?');
       if (statusEl) statusEl.textContent = `Last extracted ${date} · v${d.version ?? 1} · ${d.status ?? 'draft'}`;
     } else {
       if (statusEl) statusEl.textContent = 'Not yet extracted';
@@ -3286,9 +3279,5 @@ function fmtTs(ts) {
   else if (ts?.seconds) d = new Date(ts.seconds * 1000);
   else                  d = new Date(ts);
   if (isNaN(d.getTime())) return '—';
-  return d.toLocaleString('en-US', {
-    timeZone: 'America/New_York',
-    month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit',
-  });
+  return sayWhen(d, 'America/New_York', 'stamp');
 }

@@ -1,6 +1,8 @@
 import { settings } from '../../profile/settings';
 import * as logger from 'firebase-functions/logger';
 import { DataAdapter, NormalizedReading } from './base';
+import { addDays, localIso } from '../../platform/local-time';
+import { daysAgo } from '../../utils/date';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const ZERO_SHA = '0000000000000000000000000000000000000000';
@@ -46,10 +48,8 @@ function headersFor(pat: string): Record<string, string> {
 }
 
 export function localParts(iso: string): { date: string; hour: number; time: string } {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-    timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(new Date(iso)).map(p => [p.type, p.value]));
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour), time: `${parts.hour}:${parts.minute}` };
+  const wall = localIso(iso, TZ);
+  return { date: wall.slice(0, 10), hour: Number(wall.slice(11, 13)), time: wall.slice(11, 16) };
 }
 
 export function isLateNight(hour: number): boolean {
@@ -59,7 +59,7 @@ export function isLateNight(hour: number): boolean {
 export function workDay(iso: string): string {
   const { date, hour } = localParts(iso);
   if (hour >= LATE_NIGHT.toHour) return date;
-  const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10);
+  return addDays(date, -1);
 }
 
 export function summarizeByDay(commits: GitHubCommit[]): Record<string, {
@@ -82,9 +82,9 @@ export function summarizeByDay(commits: GitHubCommit[]): Record<string, {
 }
 
 export async function searchCommits(since: string, until?: string): Promise<GitHubCommit[]> {
-  const end = until ?? new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const end = until ?? daysAgo(-1);
   const windows: [string, string][] = [];
-  for (let a = since; a < end;) { const b = new Date(`${a}T00:00:00Z`); b.setUTCDate(b.getUTCDate() + 7); const bs = b.toISOString().slice(0, 10); windows.push([a, bs < end ? bs : end]); a = bs; }
+  for (let a = since; a < end;) { const bs = addDays(a, 7); windows.push([a, bs < end ? bs : end]); a = bs; }
   const perToken = await Promise.all(Object.entries(SEARCH_AUTHORS).map(async ([secret, authors]) => {
     const pat = process.env[secret];
     if (!pat) return [] as GitHubCommit[];
@@ -113,7 +113,7 @@ export function busyBaseline(commits: GitHubCommit[], today: string, days = HIST
   const byDay = new Map<string, number>();
   for (const c of commits) byDay.set(workDay(c.at), (byDay.get(workDay(c.at)) ?? 0) + 1);
   const dates: string[] = [];
-  for (let i = days; i >= 1; i--) { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - i); dates.push(d.toISOString().slice(0, 10)); }
+  for (let i = days; i >= 1; i--) dates.push(addDays(today, -i));
   const counts = dates.map(d => byDay.get(d) ?? 0);
   const sorted = [...counts].sort((a, b) => a - b);
   const q = (p: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(p * (sorted.length - 1)))] : 0;
@@ -248,7 +248,7 @@ export class GitHubAdapter implements DataAdapter {
       logger.warn('GitHub account skipped — PAT not bound', { user: a.user, secret: a.secret });
       return false;
     });
-    const since = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+    const since = daysAgo(2);
     const [perAccount, searched] = await Promise.all([
       Promise.all(polled.map(a => this.fetchAccountCommits(a.user, process.env[a.secret]!)
         .catch((err: any) => { logger.warn('GitHub account poll failed', { user: a.user, err: err?.message }); return []; }))),

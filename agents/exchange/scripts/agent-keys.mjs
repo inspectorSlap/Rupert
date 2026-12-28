@@ -54,6 +54,8 @@ export const BY_HAND_MAX_AGE_DAYS = CREDENTIALS.maxAgeDays.command;
 /** Running instances reuse a key they have read for five minutes; a replaced key may only be dropped well after that. */
 export const REVOKE_AFTER_MIN = 15;
 const DAY_MS = 86_400_000;
+/** The day it is on the clock of whoever runs this. */
+const day = (iso) => new Date(iso).toLocaleDateString('en-CA');
 
 // ── The installation ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -175,10 +177,10 @@ export async function status(d) {
       const next = agent.timer ? (found?.state === 'ENABLED' ? found.scheduleTime : undefined) : found?.rotation?.nextRotationTime;
       if (!found) { notes.push(`its ${agent.timer ? 'timer' : 'secret'} could not be read`); good = false; }
       else if (!next) { notes.push(agent.timer ? `its timer, ${agent.timer}, is off` : `NO SCHEDULE: schedule ${id}`); good = false; }
-      else notes.push(`next ${next.slice(0, 10)}`);
+      else notes.push(`next ${day(next)}`);
     }
-    if (r.pendingSince && d.now() - Date.parse(r.pendingSince) > DAY_MS) { notes.push(`a rotation from ${r.pendingSince.slice(0, 10)} was never confirmed`); good = false; }
-    if (r.previousUntil && Date.parse(r.previousUntil) > d.now()) notes.push(`the old key still works until ${r.previousUntil.slice(0, 16)}Z`);
+    if (r.pendingSince && d.now() - Date.parse(r.pendingSince) > DAY_MS) { notes.push(`a rotation from ${day(r.pendingSince)} was never confirmed`); good = false; }
+    if (r.previousUntil && Date.parse(r.previousUntil) > d.now()) notes.push(`the old key still works until ${new Date(r.previousUntil).toLocaleString()}`);
     d.log(`${good ? 'ok' : '!!'} ${id}: ${notes.join('; ')}`);
     fine &&= good;
   }

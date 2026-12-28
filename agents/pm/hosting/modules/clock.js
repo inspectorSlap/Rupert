@@ -1,3 +1,5 @@
+import { addDays, instantOf, localDay, localIso, weekdayOf } from './local-time.js';
+
 /** The one time zone PM works in, from his profile. It is written in when the pages are built. */
 export const ZONE       = '{{dashboard.timezone}}';
 export const ZONE_LABEL = '{{dashboard.zoneLabel}}';
@@ -7,27 +9,14 @@ export const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri:
 const BY_NUMBER = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 /** What a clock in PM's zone shows, "2026-12-26T09:30". */
-export function wallClock(date = new Date()) {
-  return new Intl.DateTimeFormat('sv-SE', {
-    timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-  }).format(date).replace(' ', 'T');
-}
+export const wallClock = (date = new Date()) => localIso(date, ZONE).slice(0, 16);
 
 /** The moment a clock in PM's zone shows this. */
-export function fromWallClock(text) {
-  const naive  = Date.parse(`${text}:00Z`);
-  const offset = at => Date.parse(`${wallClock(new Date(at))}:00Z`) - at;
-  const before = offset(naive - 86400000), after = offset(naive + 86400000);
-  return new Date(naive - ([before, after].find(o => offset(naive - o) === o) ?? before));
-}
+export const fromWallClock = (text) => instantOf(text, ZONE);
 
-export const today = () => wallClock().slice(0, 10);
+export const today = () => localDay(new Date(), ZONE);
 
-export function addDays(date, days) {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
+export { addDays };
 
 /** The first and last day of the work week `date` falls in. A week starts after its longest break. */
 export function workWeekOf(date, workingDays) {
@@ -38,6 +27,6 @@ export function workWeekOf(date, workingDays) {
     while (gap < 6 && !workingDays.includes(BY_NUMBER[(day + 6 - gap) % 7])) gap++;
     if (gap > longest) { start = day; longest = gap; }
   }
-  const first = addDays(date, -((new Date(`${date}T12:00:00Z`).getUTCDay() - start + 7) % 7));
+  const first = addDays(date, -((weekdayOf(date) - start + 7) % 7));
   return { first, last: addDays(first, 6 - Math.max(0, longest)) };
 }

@@ -1,3 +1,4 @@
+import { sayWhen } from './local-time.js';
 let _recommended      = [];
 let _nearMiss         = [];
 let _approved         = new Set();
@@ -733,7 +734,7 @@ window._pushTranscriptGroup = async function(groupKey) {
     const completed = new Set();
     const byId = new Map(toPush.map(item => [item.id, item]));
     const listName = _lists.find(list => list.id === listKey)?.displayName ?? listKey;
-    const pushedAt = new Date().toLocaleString('en-US', { timeZone: '{{dashboard.timezone}}', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const pushedAt = sayWhen(new Date(), '{{dashboard.timezone}}', 'stamp');
     for (const outcome of data.results) {
       const item = byId.get(outcome.itemId);
       if (!item) continue;
@@ -1013,7 +1014,7 @@ async function _loadRunList() {
     return;
   }
   if (!runs.length) { el.style.display = 'none'; return; }
-  const when = iso => iso ? new Date(iso).toLocaleString([], { timeZone: '{{dashboard.timezone}}', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const when = iso => iso ? sayWhen(iso, '{{dashboard.timezone}}', 'day-time') : '';
   const rows = runs.map(r => {
     const c = r.counts;
     const detail = r.status === 'ready' && c
@@ -1135,7 +1136,7 @@ window.loadTranscriptTab = async function () {
 function _renderSession({ trace: t, items }, _tsMs) {
   const tsMs    = t ? _tsMs(t.timestamp) : (items[0] ? _tsMs(items[0].pushedAt) : Date.now());
   const ts      = new Date(tsMs);
-  const dateStr = ts.toLocaleDateString('en-US', { timeZone: '{{dashboard.timezone}}', month: 'short', day: 'numeric', year: 'numeric' });
+  const dateStr = sayWhen(ts, '{{dashboard.timezone}}', 'date');
   const total   = t?.totalExtracted ?? items.length;
   const pushed  = items.length;
   const allPushed = pushed > 0 && pushed >= total;

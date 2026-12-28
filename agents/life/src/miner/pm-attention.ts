@@ -1,4 +1,5 @@
 import { settings } from '../profile/settings';
+import { isDay, sayWhen } from '../platform/local-time';
 export type Severity = 'low' | 'medium' | 'high';
 export interface AttentionItem {
   findingId: string;
@@ -67,11 +68,8 @@ export function parseAttention(raw: unknown, date: string): AttentionReport | nu
 
 export function etWhen(iso: string | null | undefined): string {
   if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso;
-  const allDay = /^\d{4}-\d{2}-\d{2}$/.test(iso);
-  const day = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: allDay ? 'UTC' : settings.static.timezone });
-  return allDay ? day : `${day} ${d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: settings.static.timezone })}`;
+  const day = sayWhen(iso, settings.static.timezone, 'day', iso);
+  return isDay(iso) || day === iso ? day : `${day} ${sayWhen(iso, settings.static.timezone, 'time')}`;
 }
 
 const line = (i: AttentionItem): string => {

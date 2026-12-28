@@ -1,4 +1,5 @@
 import type { SignalOutputs, NightlyHrv } from '../value';
+import { daysBetween } from '../../platform/local-time';
 
 type Doc = Record<string, any>;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -74,14 +75,12 @@ export function computeNightlyHrv(
   const nightlyHrvMs = typeof latest?.avgSleepHrv === 'number' ? latest.avgSleepHrv : null;
   const dataDate = latest?.date ?? null;
 
-  const anchorMs = dataDate ? Date.parse(`${dataDate}T00:00:00Z`) : NaN;
   const numericRecent = (recent ?? []).filter((d): d is { avgSleepHrv: number; date?: string } => typeof d?.avgSleepHrv === 'number');
-  const canWindow = !isNaN(anchorMs) && numericRecent.some(d => !!d.date);
+  const canWindow = !!dataDate && numericRecent.some(d => !!d.date);
   const priorInWindow = (days: number): number[] => {
     if (!canWindow) return numericRecent.map(d => d.avgSleepHrv);
-    const cutoff = anchorMs - days * 86_400_000;
     return numericRecent
-      .filter(d => { const t = d.date ? Date.parse(`${d.date}T00:00:00Z`) : NaN; return !isNaN(t) && t < anchorMs && t >= cutoff; })
+      .filter(d => { const ago = d.date ? daysBetween(d.date, dataDate!) : NaN; return ago > 0 && ago <= days; })
       .map(d => d.avgSleepHrv);
   };
 

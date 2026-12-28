@@ -1,7 +1,8 @@
 import * as logger from 'firebase-functions/logger';
-import { fmtNowET, fmtDate } from '../utils/date';
+import { daysAgo, fmtDate, fmtNowET } from '../utils/date';
 import { SignalReader } from '../signals/reader';
 import { loadSolarNight, sleepWindow, type SolarNightContext } from '../research/solar-overnight-store';
+import { addDays } from '../platform/local-time';
 
 export interface LifeContext {
   now:              string;
@@ -38,9 +39,6 @@ async function safe<T>(label: string, fn: () => Promise<T>, fallback: T): Promis
   }
 }
 
-const shiftDate = (date: string, n: number) => new Date(Date.parse(date + 'T12:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
-
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
 
 export async function assembleResearchContext(
   program: { dataSources?: string[] },
@@ -92,7 +90,7 @@ export async function assembleResearchContext(
 
   const window = want('solar-signal') ? sleepWindow(sleep) : null;
   const nightDate = date ?? (sleepV?.key && /^\d{4}-\d{2}-\d{2}$/.test(sleepV.key) ? sleepV.key : null);
-  const dayBefore = window && nightDate ? shiftDate(nightDate, -1) : null;
+  const dayBefore = window && nightDate ? addDays(nightDate, -1) : null;
   const [prevSleepV, solarDaily] = dayBefore ? await Promise.all([
     safe('solar-signal', () => SignalReader.day('sleep', dayBefore), null),
     safe('solar-signal', () => SignalReader.daily('solar', { from: dayBefore, to: dayBefore }), []),

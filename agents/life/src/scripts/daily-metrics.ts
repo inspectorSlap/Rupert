@@ -1,3 +1,4 @@
+import { clockOf, type When } from '../platform/local-time';
 import { settings } from '../profile/settings';
 import { ScriptContext, ScriptDoc } from './types';
 
@@ -5,15 +6,9 @@ function smoothStep(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function parseTimeToMinutes(isoStr: string): number {
-  const timePart = isoStr.includes('T') ? isoStr.split('T')[1] : isoStr;
-  const [h, m]   = timePart.slice(0, 5).split(':').map(Number);
-  return (h || 0) * 60 + (m || 0);
-}
-
-function getNowMinutesET(now: Date): number {
-  const etStr = now.toLocaleString('en-US', { timeZone: settings.static.timezone });
-  return new Date(etStr).getHours() * 60 + new Date(etStr).getMinutes();
+function localMinutes(at: When): number | null {
+  const c = clockOf(at, settings.static.timezone);
+  return c && c.hour * 60 + c.minute;
 }
 
 export function getSmartStepTarget(
@@ -110,9 +105,9 @@ export async function dailyMetricsScript(ctx: ScriptContext): Promise<DailyMetri
   const hrLowClear      = ctx.config.hrLowClearBpm         ?? 50;
 
   const sleep       = await ctx.getLatestSleepSession();
-  const wakeMinutes = sleep?.endTime ? parseTimeToMinutes(sleep.endTime) : 5 * 60;
+  const wakeMinutes = localMinutes(sleep?.endTime) ?? 5 * 60;
 
-  const nowMinutes = getNowMinutesET(ctx.now);
+  const nowMinutes = localMinutes(ctx.now)!;
   const pastWindow = nowMinutes >= activityEndHour * 60;
 
   let smartStepTarget: number | null = null;

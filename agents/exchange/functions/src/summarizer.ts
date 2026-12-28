@@ -1,34 +1,31 @@
 import { scheduledJob } from './jobs';
 import { getFirestore } from 'firebase-admin/firestore';
+import { addDays, localDay, startOfDay } from './platform/local-time';
 import { TTL_COLLECTIONS } from './retention';
+import { ZONE } from './zone';
 
 export const dailySummarizer = scheduledJob(
   'dailySummarizer',
   {
     schedule: '0 2 * * *', // 2:00 AM daily
-    timeZone: 'America/New_York',
+    timeZone: ZONE,
   },
   async () => {
     const db = getFirestore();
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const dateKey = yesterday.toISOString().split('T')[0] as string;
-
-    // Build day boundaries in ET (UTC-5 / UTC-4 depending on DST — close enough for log bucketing)
-    const startOfDay = new Date(`${dateKey}T00:00:00`).toISOString();
-    const endOfDay = new Date(`${dateKey}T23:59:59`).toISOString();
+    const today = localDay(new Date(), ZONE), dateKey = addDays(today, -1);
+    const from = startOfDay(dateKey, ZONE).toISOString(), until = startOfDay(today, ZONE).toISOString();
 
     const [commandsSnap, signalsSnap] = await Promise.all([
       db
         .collection('commands')
-        .where('createdAt', '>=', startOfDay)
-        .where('createdAt', '<=', endOfDay)
+        .where('createdAt', '>=', from)
+        .where('createdAt', '<', until)
         .get(),
       db
         .collection('signals')
-        .where('createdAt', '>=', startOfDay)
-        .where('createdAt', '<=', endOfDay)
+        .where('createdAt', '>=', from)
+        .where('createdAt', '<', until)
         .get(),
     ]);
 

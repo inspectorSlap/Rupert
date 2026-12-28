@@ -3,15 +3,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
+import { isZone } from '../lib/local-time';
 import type { Baseline, Fixture } from '../lib/scheduleV2/types';
 import example from './example.json';
 import { DEFAULT_PARENTS, PARENT_COLORS, RESERVED_IDS } from './parents';
 
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'a time like 07:00');
 const text = z.string().trim().min(1);
-const zone = text.refine((tz) => {
-  try { return !!new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch { return false; }
-}, 'a time zone like America/New_York');
+const zone = text.refine(isZone, 'a time zone like America/New_York');
 
 const RiddleSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9-]{1,40}$/),

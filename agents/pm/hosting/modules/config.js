@@ -1,4 +1,5 @@
 import { esc, brandChip } from './utils.js';
+import { sayWhen } from './local-time.js';
 import { store }          from './store.js';
 import { DAYS, DAY_LABELS, ZONE, ZONE_LABEL } from './clock.js';
 
@@ -1129,10 +1130,10 @@ async function _loadWisprPanel() {
   }
   const wispr = s.wispr ?? {};
   const label = { connected: '🟢 Connected', disconnected: '🔴 Signed out', pending: '⚪ Sign-in not finished', never: '⚪ Not connected' }[wispr.status] ?? esc(wispr.status);
-  const since = wispr.lastRefreshAtMs ? ` · token refreshed ${new Date(wispr.lastRefreshAtMs).toLocaleString(undefined, { timeZone: ZONE })}` : '';
+  const since = wispr.lastRefreshAtMs ? ` · token refreshed ${sayWhen(wispr.lastRefreshAtMs, ZONE)}` : '';
   const err = wispr.status === 'disconnected' && wispr.lastError ? `<div style="font-size:0.8rem;color:var(--red)">${esc(wispr.lastError)}</div>` : '';
   const watch = s.watch?.started
-    ? `🟢 Calendar watch live until ${new Date(s.watch.expirationMs).toLocaleString(undefined, { timeZone: ZONE })}`
+    ? `🟢 Calendar watch live until ${sayWhen(s.watch.expirationMs, ZONE)}`
     : '⚪ Calendar watch not started';
   el.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0">
@@ -1359,7 +1360,7 @@ async function loadTrainingCorpus() {
       return;
     }
 
-    const fmtDate = iso => iso ? iso.slice(0, 10) : '—';
+    const fmtDate = iso => sayWhen(iso, ZONE, 'date', '—');
     const ago = iso => {
       if (!iso) return '—';
       const min = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);

@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { db } from '../firestore/admin';
 import { zone } from '../profile/settings';
+import { localDay } from '../platform/local-time';
 
 export interface VersionSubstrate {
   'prompt_versions.classifier':      string;
@@ -28,7 +29,7 @@ export async function computeVersionSubstrate(
   const senders      = sendersSnap.docs.map(d => d.id).sort();
 
   const promptHash   = createHash('sha1').update(system + user).digest('hex');
-  const injectedDate = new Date().toLocaleDateString('en-CA', { timeZone: zone });
+  const injectedDate = localDay(new Date(), zone);
 
   return {
     'prompt_versions.classifier':      promptHash,

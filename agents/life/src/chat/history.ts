@@ -1,4 +1,5 @@
 import { settings as installation } from '../profile/settings';
+import { daysBetween, localDay, sayWhen } from '../platform/local-time';
 const TZ = installation.static.timezone;
 
 export interface ChatHistoryEntry {
@@ -10,16 +11,16 @@ export interface ChatHistoryEntry {
 }
 
 function etDay(d: Date): string {
-  return d.toLocaleDateString('en-CA', { timeZone: TZ });
+  return localDay(d, TZ);
 }
 
 export function sentStamp(sentAt: string | undefined, now: Date): string {
   const d = sentAt ? new Date(sentAt) : null;
   if (!d || isNaN(d.getTime())) return '[Sent: time not recorded]';
-  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+  const time = sayWhen(d, TZ, 'time');
   if (etDay(d) === etDay(now)) return `[Sent today, ${time} ${installation.timeZoneLabel}]`;
-  const day = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: TZ });
-  const days = Math.round((Date.parse(`${etDay(now)}T12:00:00Z`) - Date.parse(`${etDay(d)}T12:00:00Z`)) / 86_400_000);
+  const day = sayWhen(d, TZ, 'day');
+  const days = daysBetween(etDay(d), etDay(now));
   const ago = days === 1 ? 'yesterday' : days > 1 ? `${days} days ago` : 'later than now';
   return `[Sent ${day}, ${time} ${installation.timeZoneLabel}, ${ago}]`;
 }

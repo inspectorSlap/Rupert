@@ -5,8 +5,8 @@ import { ottoInUse } from '../otto/in-use';
 import { dryRunDay } from './state';
 import { activeHouseholdNotes } from './notes';
 import { CHILD_PAST_DAYS, type HouseholdDayRecord, type HouseholdNote } from './brief-block';
+import { addDays } from '../platform/local-time';
 
-const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export interface HouseholdForBrief { ottoInUse: boolean; today: HouseholdDayRecord | null; tomorrow: HouseholdDayRecord | null; history: HouseholdDayRecord[]; notes: HouseholdNote[]; readErrors: string[] }
 

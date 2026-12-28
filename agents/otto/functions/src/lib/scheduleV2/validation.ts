@@ -2,6 +2,7 @@ import { IANAZone } from 'luxon';
 import { z } from 'zod';
 import { ServiceError } from '../errors';
 import { insertedBlockId } from './compile';
+import { addDays, weekdayOf } from '../local-time';
 
 export { insertedBlockId };
 
@@ -20,10 +21,7 @@ const direction = z.enum(['before', 'after']);
 const phaseKind = z.enum(['getready', 'school', 'rec', 'hw', 'dinner', 'sport', 'evening', 'bed', 'free']);
 const zone = z.string().max(128).refine(IANAZone.isValidZone, 'Expected a valid IANA timezone.');
 
-export const scheduleDate = z.string().length(10).regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD.').refine(value => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}, 'Expected a real calendar date.');
+export const scheduleDate = z.string().length(10).regex(/^\d{4}-\d{2}-\d{2}$/, 'Expected YYYY-MM-DD.').refine(value => addDays(value, 0) === value, 'Expected a real calendar date.');
 
 function unique<T>(values: readonly T[]): boolean {
   return new Set(values).size === values.length;
@@ -213,7 +211,7 @@ function validateReferences(source: ScheduleSource): string | undefined {
   }
   for (const [date, change] of adjustments) {
     const schedule = source.baseline!;
-    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    const weekday = weekdayOf(date);
     const selected = schedule.frames[change.frame ?? schedule.dayFrame[String(weekday) as keyof typeof schedule.dayFrame]];
     const adjusted = change.school;
     if (!adjusted) continue;

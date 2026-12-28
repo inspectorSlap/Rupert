@@ -3,6 +3,8 @@
 // Nothing leaves RupertHome for the tablet, and no change from it is acted on, without passing these schemas. Pure.
 import { z } from 'zod';
 
+const isDay = (s: string): boolean => z.iso.date().safeParse(s).success;
+
 export const MAX_STATE_BYTES = 262_144;
 export const MAX_CHANGE_BYTES = 16_384;
 export const MAX_ITEMS = 80;
@@ -27,9 +29,8 @@ const text = (min: number, max: number) => z.string().refine(
   (s) => { const n = Array.from(s).length; return n >= min && n <= max && s === s.trim() && /^(?: |[^\p{C}\p{Z}])*$/u.test(s); },
   `plain text of ${min} to ${max} characters`,
 );
-const realDate = (s: string): boolean => { const d = new Date(`${s}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s); };
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(realDate, 'a real date');
-const moment = z.string().regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\dZ$/).refine((s) => realDate(s.slice(0, 10)), 'a real UTC time');
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isDay, 'a real date');
+const moment = z.string().regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\dZ$/).refine((s) => isDay(s.slice(0, 10)), 'a real UTC time');
 const id = z.string().regex(/^[a-z][a-z0-9]{3,40}$/);
 const uuid = z.string().regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
 const cents = z.int().min(0).max(1_000_000);

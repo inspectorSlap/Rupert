@@ -3,6 +3,7 @@ import { Storage } from '@google-cloud/storage';
 import { announceSkillUpdate } from '../voices/publisher';
 import * as logger from 'firebase-functions/logger';
 import type { NarrativeDoc } from './schema';
+import { localDate } from '../utils/date';
 
 const SKILLS_BUCKET    = settings.skillsBucket;
 const NARRATIVE_PREFIX = 'narrative';
@@ -18,7 +19,7 @@ export function narrativeDocToMarkdown(doc: NarrativeDoc): string {
     .join('\n');
 
   return `# Professional Context: ${doc.display_name}
-Version: ${doc.version} | Status: ${doc.status} | Updated: ${doc.last_modified_at.slice(0, 10)}
+Version: ${doc.version} | Status: ${doc.status} | Updated: ${localDate(doc.last_modified_at)}
 Corpus: ${doc.source_corpus_size} sent messages
 
 ## Who ${settings.operatorName} Is

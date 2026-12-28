@@ -19,7 +19,7 @@ import {
 
 import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
-import { localMoment } from '../utils/date';
+import { daysAgo, localMoment } from '../utils/date';
 import { strictTool } from '../platform/strict-tools';
 /* ─────────────────────────────── the on-lens interpreter ─────────────────────── */
 
@@ -273,7 +273,7 @@ export async function flushProbeOttoInterpret(): Promise<{ event: { title: strin
   const cal = await SignalReader.current('calendar');
   const tagged = selectTaggedEvents(((cal?.value.events ?? []) as PersonalCalendarEvent[]));
   const synthetic = tagged.length === 0;
-  const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const tomorrow = daysAgo(-1);
   const event: PersonalCalendarEvent = tagged[tagged.length - 1]
     ?? ({ id: 'flush-synthetic', title: 'Otto dentist #otto', start: new Date(localMoment(tomorrow, '15:30')).toISOString(), end: new Date(localMoment(tomorrow, '16:30')).toISOString() } as any);
   const when = parseEventWhen(event);

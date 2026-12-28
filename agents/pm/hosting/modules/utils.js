@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { sayWhen } from './local-time.js';
 import { ZONE }  from './clock.js';
 
 export function esc(str) {
@@ -7,17 +8,7 @@ export function esc(str) {
 }
 
 export function fmtTimestamp(ts, tz = false) {
-  let d;
-  if (ts?.toDate)    d = ts.toDate();
-  else if (ts?._seconds) d = new Date(ts._seconds * 1000);
-  else if (ts?.seconds)  d = new Date(ts.seconds  * 1000);
-  else                   d = new Date(ts);
-  return d.toLocaleString('en-US', {
-    timeZone: ZONE,
-    month: 'short', day: 'numeric',
-    hour: 'numeric', minute: '2-digit',
-    ...(tz ? { timeZoneName: 'short' } : {}),
-  });
+  return sayWhen(ts, ZONE, tz ? 'stamp-zone' : 'stamp', '—');
 }
 
 export function formatDate(tsOrStr) {
@@ -31,7 +22,7 @@ export function formatDate(tsOrStr) {
     date = new Date(tsOrStr);
   }
   if (isNaN(date.getTime())) return String(tsOrStr);
-  return date.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return sayWhen(date, ZONE, 'stamp');
 }
 
 export function emailSentDate(item, rawDate = false) {

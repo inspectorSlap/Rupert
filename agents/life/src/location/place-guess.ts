@@ -1,6 +1,7 @@
 import { settings } from '../profile/settings';
 import { localGeoFeatures, type GeoFeatures, type GeoFeaturesInput } from '../utils/geo';
 import type { ConfirmedPlace, PlaceCategory } from './place-corpus';
+import { clockOf, sayWhen } from '../platform/local-time';
 
 export interface StopObservation {
   lat:                number;
@@ -48,14 +49,11 @@ export interface GuessContext {
 
 export interface SpotPlace { place: ConfirmedPlace; distanceM: number; score: number; visits: number; similarVisits: number; rejections: number; similarRejections: number }
 
-const ET = settings.static.timezone;
+const TZ = settings.static.timezone;
 
 function weekHour(iso: string): { day: string; hour: number } | null {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return null;
-  const day = d.toLocaleDateString('en-US', { weekday: 'short', timeZone: ET });
-  const hour = Number(d.toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: ET })) % 24;
-  return { day, hour };
+  const at = clockOf(iso, TZ);
+  return at && { day: sayWhen(iso, TZ, 'weekday').slice(0, 3), hour: at.hour };
 }
 
 export function similarTime(a: string, b: string): boolean {

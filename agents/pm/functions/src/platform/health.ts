@@ -7,7 +7,8 @@ import { sendSystemAlert } from '../gchat/notify';
 import { DIRECT_RELEASE_LABEL } from '../clickup/direct-release';
 import { jobParts } from './jobs';
 import { hasExchange } from '../exchange/url';
-import { settings, op } from '../profile/settings';
+import { settings, op, zone } from '../profile/settings';
+import { sayWhen } from './local-time';
 
 export const CLICKUP_WEBHOOK_URL = settings.deployment.clickupWebhookUrl;
 
@@ -210,7 +211,7 @@ export async function checkMeetingWatch(): Promise<PmHealthComponent> {
     const state = (await db.doc(WATCH_DOC).get()).data() as { channelId?: string; expirationMs?: number } | undefined;
     if (!state?.channelId) return { ...base, status: 'yellow', detail: 'calendar watch not started: Start watch in dashboard Configure → Meetings (Wispr Flow)' };
     const left = (state.expirationMs ?? 0) - Date.now();
-    if (left <= 0) return { ...base, status: 'red', detail: `calendar watch expired ${new Date(state.expirationMs ?? 0).toISOString()}; renewWatch should have renewed it` };
+    if (left <= 0) return { ...base, status: 'red', detail: `calendar watch expired ${sayWhen(state.expirationMs, zone)}; renewWatch should have renewed it` };
     return { ...base, status: 'green', detail: `calendar watch live, ${Math.round(left / 3_600_000)}h left` };
   } catch (e: any) {
     return { ...base, status: 'yellow', detail: `meeting watch check error: ${String(e?.message ?? e).slice(0, 120)}` };
@@ -239,13 +240,13 @@ async function lastTimestamp(collection: string, field: string): Promise<string 
 export async function checkDraftPipeline(): Promise<PmHealthComponent> {
   const base = { id: 'draft_pipeline', category: 'service' as const, ownAlarm: false, checkedAt: nowIso() };
   const last = await lastTimestamp('emailDrafts', 'createdAt');
-  return { ...base, status: 'green', detail: last ? `last draft ${last}` : 'no drafts recorded' };
+  return { ...base, status: 'green', detail: last ? `last draft ${sayWhen(last, zone)}` : 'no drafts recorded' };
 }
 
 export async function checkClassificationPipeline(): Promise<PmHealthComponent> {
   const base = { id: 'classification_pipeline', category: 'service' as const, ownAlarm: false, checkedAt: nowIso() };
   const last = await lastTimestamp('classifications', 'timestamp');
-  return { ...base, status: 'green', detail: last ? `last classification ${last}` : 'none recorded' };
+  return { ...base, status: 'green', detail: last ? `last classification ${sayWhen(last, zone)}` : 'none recorded' };
 }
 
 export async function checkWorkDayAnalytics(): Promise<PmHealthComponent> {

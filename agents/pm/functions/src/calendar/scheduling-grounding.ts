@@ -5,6 +5,7 @@ import { ParsedEmail } from '../gmail/reader';
 import { MeetingRequest } from '../classifier/classify';
 import { org, zone } from '../profile/settings';
 import type { DayKey } from '../profile/working-days';
+import { localIso } from '../platform/local-time';
 
 export interface ResolvedDateWindow {
   searchFrom:    Date;
@@ -36,17 +37,7 @@ function j(v: unknown): string {
 
 export function toOperatorISO(iso: string | undefined | null, tz: string = zone): string {
   if (!iso) return iso ?? '';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso;
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
-      .formatToParts(d).map(p => [p.type, p.value]),
-  );
-  const hh = parts['hour'] === '24' ? '00' : parts['hour'];
-  const asUTC = Date.UTC(+parts['year'], +parts['month'] - 1, +parts['day'], +hh, +parts['minute'], +parts['second']);
-  const offMin = Math.round((asUTC - d.getTime()) / 60000);
-  const sign = offMin >= 0 ? '+' : '-', abs = Math.abs(offMin);
-  return `${parts['year']}-${parts['month']}-${parts['day']}T${hh}:${parts['minute']}:${parts['second']}${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+  return localIso(iso, tz) || iso;
 }
 
 export function assembleSchedulingGrounding(input: SchedulingGroundingInputs): Record<string, string> {

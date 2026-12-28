@@ -16,7 +16,7 @@ case "$1" in
     if command -v sshd >/dev/null; then PATH=$PATH:/usr/sbin bash agents/otto/scripts/test/ssh-policy.test.sh; else echo 'Skipped: the kiosk computer'"'"'s SSH settings need sshd'; fi ;;
   otto-kiosk) npm --prefix agents/otto/kiosk run verify ;;
   exchange) npm --prefix agents/exchange test -w functions ;;
-  shared) npm --prefix agents/life test -- test/swarm-contract.test.ts test/self-lookup.test.ts test/scheduled-jobs.test.ts ;; # read every agent's code
+  shared) npm --prefix agents/life test -- test/swarm-contract.test.ts test/self-lookup.test.ts test/scheduled-jobs.test.ts test/one-clock.test.ts ;; # read every agent's code
   phone)
     cd phone
     [ -f local.properties ] || cp local.properties.example local.properties # invented settings; git ignores the copy

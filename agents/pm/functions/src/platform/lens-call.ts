@@ -13,7 +13,8 @@ import { planJudges, type JudgePlan, type PlanInput } from '../judges/plan';
 import { formatGroundingFacts } from '../judges/quality';
 import { enqueueJudgeJob } from '../judges/queue';
 import { storeRawRequest, type RawRequestRecord } from '../lens/raw-requests';
-import { settings } from '../profile/settings';
+import { settings, zone } from '../profile/settings';
+import { modelInputInLocalTime } from './local-time';
 
 const LENS_URL = process.env['APERTURE_ENDPOINT']?.trim()
   || settings.deployment.lensUrl;
@@ -498,7 +499,8 @@ async function commit(surfaceId: string, req: LensRequest, d: Dispatched, deps: 
 }
 
 export async function lensCall(surfaceId: string, req: LensRequest, deps: LensCallDeps = LIVE): Promise<LensResponse> {
-  const sized: LensRequest = { ...req, maxTokens: req.maxTokens ?? DEFAULT_MAX_TOKENS };
+  // The servers run in UTC. Everything the model reads goes in on the local clock, whoever wrote it.
+  const sized: LensRequest = { ...modelInputInLocalTime(req, zone), maxTokens: req.maxTokens ?? DEFAULT_MAX_TOKENS };
   if (callsClaudeDirectly()) return directProducer(surfaceId, sized, req.correlationId);
   const d = await dispatch(surfaceId, sized, deps);
   try {

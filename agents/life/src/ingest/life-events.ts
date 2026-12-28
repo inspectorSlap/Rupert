@@ -7,6 +7,7 @@ import { runDailyRollups } from '../signals/daily';
 import { etDateOf } from '../signals/derive/daily';
 import type { LifeEvent } from '../signals/value';
 import { flush } from '../platform/flush-context';
+import { addDays } from '../platform/local-time';
 
 export const LIFE_EVENT_KINDS = ['pain', 'illness', 'injury', 'work-crunch', 'travel', 'alcohol', 'stress', 'medication', 'lifestyle', 'exercise', 'diet', 'milestone', 'other'] as const;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -32,7 +33,7 @@ export function parseLifeEvent(input: any, now = new Date()): Omit<LifeEvent, 'i
 export function daysCovered(e: Pick<LifeEvent, 'start' | 'end'>, now = new Date()): string[] {
   const out: string[] = [];
   const last = e.end ?? etDateOf(now.getTime());
-  for (const d = new Date(`${e.start}T12:00:00Z`); d.toISOString().slice(0, 10) <= last; d.setUTCDate(d.getUTCDate() + 1)) out.push(d.toISOString().slice(0, 10));
+  for (let day = e.start; day <= last; day = addDays(day, 1)) out.push(day);
   return out;
 }
 

@@ -13,6 +13,7 @@ import { getConfig } from '../firestore/config';
 import { PreferenceStore, getSchedulePreferences } from '../preferences/store';
 import { ClientMeetingPreferencesSchema } from '../preferences/schema';
 import { op, zone } from '../profile/settings';
+import { localDay, sayWhen } from '../platform/local-time';
 
 export async function handleMeetingRequest(
   email: ParsedEmail,
@@ -140,9 +141,8 @@ export async function handleMeetingRequest(
 
     const slotList = slotsInWindow.map((s, i) => `  ${i + 1}. ${s.label}`).join('\n');
 
-    const dayKey = (d: Date) => d.toLocaleDateString('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
-    const requestedDayStr = searchFrom.toLocaleDateString('en-US', { timeZone: zone, weekday: 'short', month: 'short', day: 'numeric' });
-    const dateMismatchLine = (searchDays === 1 && dayKey(new Date(slotsInWindow[0].start)) !== dayKey(searchFrom))
+    const requestedDayStr = sayWhen(searchFrom, zone, 'day');
+    const dateMismatchLine = (searchDays === 1 && localDay(slotsInWindow[0].start, zone) !== localDay(searchFrom, zone))
       ? `\n⚠️ No availability on ${requestedDayStr} — showing next open slots instead.\n`
       : '';
 

@@ -11,6 +11,7 @@ import { investigate, type Investigation } from './investigate';
 import { MINER_INTENT, MINER_MODEL, MINER_SURFACE } from './miner';
 import { localDate } from '../utils/date';
 import { strictTool } from '../platform/strict-tools';
+import { addDays } from '../platform/local-time';
 
 export const WRITER_VERSION = 'miner-writer-v1';
 
@@ -63,7 +64,7 @@ export async function runMorning(opts: { date: string; maxInvestigations?: numbe
   const others = (l: Lead) => leads.filter(x => x.id !== l.id).map(x => x.summary);
   const investigations = await Promise.all(toInvestigate.map(l => investigate({ ...l, facts: { ...l.facts, other_leads_this_morning: others(l) } }, { date: opts.date, runMode: opts.runMode })));
 
-  const yday = new Date(`${opts.date}T12:00:00Z`); yday.setUTCDate(yday.getUTCDate() - 1); const y = yday.toISOString().slice(0, 10);
+  const y = addDays(opts.date, -1);
   const [profile, cal, weather] = await Promise.all([getOperatorProfile(), SignalReader.daily('calendar', { from: opts.date, to: opts.date }), SignalReader.daily('weather', { from: y, to: y })]);
   const system = writerSystem({ date: opts.date, profile: formatProfile(profile), selfEvident,
     findings: investigations.map(i => ({ lead: i.lead, finding: i.finding })), calendar: cal[0]?.value ?? null, weather: weather[0]?.value ?? null });

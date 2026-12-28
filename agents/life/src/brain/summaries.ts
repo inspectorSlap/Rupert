@@ -16,30 +16,26 @@ import { deliver } from '../comms/deliver';
 import { byModel } from '../comms/made-by';
 import { fmtNowET } from '../utils/date';
 import { alwaysSkills, withSkills } from '../skills/always';
+import { addDays, weekdayOf } from '../platform/local-time';
 
 export type SummaryKind = 'weekly' | 'monthly';
 export const SUMMARY_MODEL = 'claude-sonnet-5-5';
 
-const addDays = (date: string, n: number): string => {
-  const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
-};
-const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
 
 export function summaryPeriod(kind: SummaryKind, wokenDate: string): { key: string; from: string; to: string; prevFrom: string; prevTo: string } {
   if (kind === 'weekly') {
     const to = addDays(wokenDate, -1), from = addDays(wokenDate, -7);
     return { key: `week-${from}`, from, to, prevFrom: addDays(from, -7), prevTo: addDays(from, -1) };
   }
-  const [y, m] = wokenDate.split('-').map(Number);
-  const first = new Date(Date.UTC(y, m - 2, 1)), last = new Date(Date.UTC(y, m - 1, 0));
-  const pFirst = new Date(Date.UTC(y, m - 3, 1)), pLast = new Date(Date.UTC(y, m - 2, 0));
-  const iso = (d: Date) => d.toISOString().slice(0, 10);
-  return { key: `month-${iso(first).slice(0, 7)}`, from: iso(first), to: iso(last), prevFrom: iso(pFirst), prevTo: iso(pLast) };
+  const monthStart = (day: string) => `${day.slice(0, 7)}-01`;
+  const to = addDays(monthStart(wokenDate), -1), from = monthStart(to);
+  const prevTo = addDays(from, -1);
+  return { key: `month-${from.slice(0, 7)}`, from, to, prevFrom: monthStart(prevTo), prevTo };
 }
 
 export function dueSummaries(wokenDate: string, lastMonthlyKey: string | null): SummaryKind[] {
   const due: SummaryKind[] = [];
-  if (weekday(wokenDate) === 0) due.push('weekly');
+  if (weekdayOf(wokenDate) === 0) due.push('weekly');
   if (summaryPeriod('monthly', wokenDate).key !== lastMonthlyKey) due.push('monthly');
   return due;
 }

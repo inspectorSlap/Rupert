@@ -1,20 +1,18 @@
 import * as logger from 'firebase-functions/logger';
+import { kpSlotTime } from '../../signals/solar-view';
 import { DataAdapter, NormalizedReading, AdapterThreshold } from './base';
 
 const KP_HISTORY_URL  = 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json';
 const KP_FORECAST_URL = 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json';
 
-function parseMs(timeTag: string): number {
-  const s = timeTag.endsWith('Z') ? timeTag : timeTag + 'Z';
-  return new Date(s).getTime();
-}
+const parseMs = (timeTag: string): number => Date.parse(kpSlotTime(timeTag));
 
 function extractRow(obj: any): { time: string; kp: number } | null {
   try {
     const time = obj.time_tag;
     const kp   = parseFloat(obj.Kp ?? obj.kp);
     if (!time || isNaN(kp)) return null;
-    return { time, kp };
+    return { time: kpSlotTime(String(time)), kp };
   } catch {
     return null;
   }

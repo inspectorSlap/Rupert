@@ -1,10 +1,9 @@
 import { esc, fmtTimestamp } from './utils.js';
+import { sayWhen } from './local-time.js';
+import { ZONE, today, addDays } from './clock.js';
 
+const todayDateStr = today;
 let _currentDate = todayDateStr();
-
-function todayDateStr() {
-  return new Date().toISOString().slice(0, 10);
-}
 
 const callable = (name) => firebase.functions().httpsCallable(name);
 
@@ -109,12 +108,7 @@ const ACTION_TYPE_LABELS = {
 };
 
 function formatDisplayDate(dateStr) {
-  try {
-    const d = new Date(dateStr + 'T12:00:00Z');
-    return d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-  } catch {
-    return dateStr;
-  }
+  return sayWhen(dateStr, ZONE, 'short-date', dateStr);
 }
 
 window.acknowledgeDigest = async function () {
@@ -137,9 +131,7 @@ window.acknowledgeDigest = async function () {
 };
 
 window.navigateDigestDate = async function (direction) {
-  const d    = new Date(_currentDate + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + direction);
-  const next = d.toISOString().slice(0, 10);
+  const next = addDays(_currentDate, direction);
   if (next > todayDateStr()) return;
   await loadDigest(next);
 };
