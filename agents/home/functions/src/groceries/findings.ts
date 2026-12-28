@@ -17,7 +17,7 @@ export const ProductSchema = z.strictObject({
   /** What a week that has any of it usually buys. */
   quantity: z.number().positive(), unit: z.string().nullable(),
   usual_cents: Cents, best_cents: Cents, times_on_sale: Count,
-  /** In findings saved before 2026-12-28. Nothing reads it: a word list decided it, and Rupert judges what keeps himself. */
+  /** In older saved findings. Nothing reads it: a word list decided it, and Rupert judges what keeps himself. */
   keeps: z.boolean().optional(),
 });
 export type Product = z.infer<typeof ProductSchema>;
