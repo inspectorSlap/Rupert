@@ -2,6 +2,7 @@ import { admin } from '../firestore/admin';
 
 export type DigestActionType =
   | 'ticket-closed'
+  | 'attention-settled'
   | 'ticket-commented'
   | 'ticket-description-updated'
   | 'draft-cancelled'

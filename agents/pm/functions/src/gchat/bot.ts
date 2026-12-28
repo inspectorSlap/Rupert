@@ -1,3 +1,5 @@
+import { flaggedIn, sentSince, type Flagged } from '../attention/sent-since';
+import { LABELS as ATTENTION_LABELS, readClosedFindings, readOpenFindings, reviewFinding, type AttentionFinding } from '../attention/schema';
 import * as logger from 'firebase-functions/logger';
 import type { VerifiedChatEvent } from './access';
 import type Anthropic from '@anthropic-ai/sdk';
@@ -120,7 +122,7 @@ export async function answerQuestion(
   }
   const cfg = await getConfig();
 
-  const [classifications, alerts, taskResult, calendarEvents, pendingMeetings, heldMeetings] = await Promise.all([
+  const [classifications, alerts, taskResult, calendarEvents, pendingMeetings, heldMeetings, attention] = await Promise.all([
     getRecentClassifications(cfg.classificationsLimit),
     getUnresolvedAlerts(cfg.alertsLimit),
     getRecentTaskStates(cfg.tasksLimit),
@@ -133,9 +135,10 @@ export async function answerQuestion(
       logger.warn('getHeldMeetings failed', { err: err?.message });
       return [] as (PendingMeetingDoc & { id: string })[];
     }),
+    attentionContext(),
   ]);
 
-  const context = buildContext(classifications, alerts, taskResult.tasks, calendarEvents, taskResult.capped, pendingMeetings, cfg.tasksLimit, heldMeetings);
+  const context = buildContext(classifications, alerts, taskResult.tasks, calendarEvents, taskResult.capped, pendingMeetings, cfg.tasksLimit, heldMeetings, attention);
 
   // Cards of closed requests are dropped. A held request's card stays, marked with what was offered.
   const cleanHistory = _stripStaleMeetingReferences(history, pendingMeetings.map(m => m.id), heldMeetings);
@@ -288,7 +291,7 @@ function _classSummary(classifications: any[]): string {
   return [sevenDay, monthBlock].filter(Boolean).join('\n');
 }
 
-function buildContext(classifications: any[], alerts: any[], tasks: any[], calendarEvents: any[] = [], tasksCapped = false, pendingMeetings: (PendingMeetingDoc & { id: string })[] = [], taskLimit = 200, heldMeetings: (PendingMeetingDoc & { id: string })[] = []): string {
+function buildContext(classifications: any[], alerts: any[], tasks: any[], calendarEvents: any[] = [], tasksCapped = false, pendingMeetings: (PendingMeetingDoc & { id: string })[] = [], taskLimit = 200, heldMeetings: (PendingMeetingDoc & { id: string })[] = [], attention = ''): string {
   const classSummary = _classSummary(classifications);
   const dayAgo = Date.now() - 24 * 3600_000;
   const class24hLines = classifications
@@ -343,6 +346,8 @@ function buildContext(classifications: any[], alerts: any[], tasks: any[], calen
     class24hLines ? `Last 24h:\n${class24hLines}` : 'Last 24h: none.',
     '[For any older or wider email question — any sender, company, topic, thread, or exact count — call query_classifications. It scans the FULL collection and is authoritative; the above is only a recent snapshot.]',
     '',
+    attention,
+    '',
     '=== UNRESOLVED ALERTS ===',
     alertLines || 'None.',
     '',
@@ -359,6 +364,46 @@ function buildContext(classifications: any[], alerts: any[], tasks: any[], calen
     buildCalendarContext(calendarEvents),
   ].join('\n');
 }
+
+const ATTENTION_CLOSED_DAYS = 3;
+/** The Attention page as it is now, so "the dropped ball" means the item on it. */
+async function attentionContext(): Promise<string> {
+  const title = '=== ATTENTION (the live list on the Attention page, complete) ===';
+  try {
+    const [open, closed] = await Promise.all([readOpenFindings(), readClosedFindings(Date.now() - ATTENTION_CLOSED_DAYS * 86_400_000)]);
+    const line = (f: AttentionFinding, flagged: Flagged) => `- ID:${f.id} | ${ATTENTION_LABELS[f.needleType]} | "${f.subject ?? '(no subject)'}"${f.brandId ? ` | ${f.brandId}` : ''} | ${f.needleType === 'important-meeting' ? 'starts' : 'last email in the thread when flagged'} ${sayWhen(f.when, zone)} | flagged: ${flagged.text}`;
+    const how = { confirmed: `${op.name} marked it handled`, dismissed: `${op.name} dismissed it`, promoted: `${op.name} promoted it`, 'auto-resolved': 'you cleared it', open: '' };
+    const [openFacts, closedFacts] = await Promise.all([open, closed].map((list) => Promise.all(list.map(flaggedIn))));
+    const sent = await sentSince(open.map((f, i) => ({ id: f.id, threadId: f.threadId, at: f.needleType === 'important-meeting' ? NaN : openFacts[i].at })));
+    return [
+      title,
+      open.map((f, i) => [line(f, openFacts[i]), ...(f.sentChecks ?? []).map((c) => `  - checked against the email sent ${sayWhen(c.at, zone)} to ${c.to}, "${c.subject}": ${c.reason}`)].join('\n')).join('\n') || 'Nothing is open.',
+      ...(sent ? [sent] : []),
+      `Closed in the last ${ATTENTION_CLOSED_DAYS} days:`,
+      closed.map((f, i) => `${line(f, closedFacts[i])} | ${how[f.status]} ${sayWhen(f.reviewedAt, zone)}${f.status === 'auto-resolved' && f.resolutionDetail ? `: ${f.resolutionDetail}` : ''}`).join('\n') || 'None.',
+    ].join('\n');
+  } catch (err: any) {
+    logger.warn('attention list not read for chat', { err: err?.message });
+    return `${title}\nIt could not be read just now. Say so if ${op.name} asks about it.`;
+  }
+}
+
+const UPDATE_ATTENTION_TOOL: Anthropic.Tool = {
+  name: 'update_attention_item',
+  description: [
+    `Closes or reopens an item on the Attention page, when ${op.name} says so.`,
+    `"handled": ${op.he} dealt with it. "dismissed": it was never worth flagging. "open": it was closed and should be back on the list.`,
+    `Only on ${op.name}'s word, never on your own judgment. If you think an item is settled, say why and ask.`,
+  ].join(' '),
+  input_schema: {
+    type: 'object' as const,
+    properties: {
+      itemId: { type: 'string', description: 'The ID from the ATTENTION section of context.' },
+      status: { type: 'string', enum: ['handled', 'dismissed', 'open'] },
+    },
+    required: ['itemId', 'status'],
+  },
+};
 
 const LOOKUP_SENDER_TOOL: Anthropic.Tool = {
   name: 'lookup_sender',
@@ -890,7 +935,7 @@ const LIFE_COMPUTE_TOOL: Anthropic.Tool = {
   input_schema:{type:'object',properties:{scriptId:{type:'string'},inputs:{type:'object'}},required:['scriptId','inputs']},
 };
 
-export const GCHAT_TOOLS = [LOOKUP_SENDER_TOOL, FIND_SLOTS_TOOL, PREVIEW_EVENT_TOOL, SET_REMINDER_TOOL, UPDATE_MEETING_STATUS_TOOL, DISMISS_MEETING_TOOL, PLACE_HOLD_TOOL, RELEASE_HOLDS_TOOL, CREATE_CLICKUP_TASK_TOOL, REFRESH_MEETING_SLOTS_TOOL, SUPPRESS_CONFLICT_TOOL, SILENCE_ALL_CONFLICTS_TOOL, DRAFT_RESCHEDULE_REQUEST_TOOL, BULK_UPDATE_TASKS_TOOL, LINK_TASKS_TOOL, QUERY_CLICKUP_TASKS_TOOL, GET_CLICKUP_TASK_FULL_TOOL, GET_MANY_CLICKUP_TASKS_FULL_TOOL, QUERY_CLASSIFICATIONS_TOOL, SEARCH_GMAIL_TOOL, GET_GMAIL_MESSAGE_TOOL, TRANSCRIPT_TO_CLICKUP_TOOL];
+export const GCHAT_TOOLS = [LOOKUP_SENDER_TOOL, FIND_SLOTS_TOOL, PREVIEW_EVENT_TOOL, SET_REMINDER_TOOL, UPDATE_MEETING_STATUS_TOOL, DISMISS_MEETING_TOOL, PLACE_HOLD_TOOL, RELEASE_HOLDS_TOOL, CREATE_CLICKUP_TASK_TOOL, REFRESH_MEETING_SLOTS_TOOL, SUPPRESS_CONFLICT_TOOL, SILENCE_ALL_CONFLICTS_TOOL, DRAFT_RESCHEDULE_REQUEST_TOOL, BULK_UPDATE_TASKS_TOOL, LINK_TASKS_TOOL, QUERY_CLICKUP_TASKS_TOOL, GET_CLICKUP_TASK_FULL_TOOL, GET_MANY_CLICKUP_TASKS_FULL_TOOL, QUERY_CLASSIFICATIONS_TOOL, SEARCH_GMAIL_TOOL, GET_GMAIL_MESSAGE_TOOL, UPDATE_ATTENTION_TOOL, TRANSCRIPT_TO_CLICKUP_TOOL];
 
 /** Offer these times: a worker holds them and drafts the reply. Books nothing. */
 async function offerSlots(meeting: PendingMeetingDoc, chosen: PendingMeetingDoc['proposedSlots']): Promise<string> {
@@ -1023,8 +1068,9 @@ A preview is awaiting ${op.name}’s confirmation. When ${op.name} declines: cal
 **Search before you say no — this is not optional.** Never tell ${op.name} an email or record isn't there, that you can't find it, that there are none, or that you don't have access — based on what you don't see in the snapshot. The snapshot is partial by design. If ${op.he} ${op.verb('asks', 'ask')} about something you don't already see, call the tool FIRST (search_gmail for any mail, query_classifications for classified counts) and only say "nothing found" AFTER the tool itself returns empty. You do NOT need an exact address — start from a name (search_gmail with from:${ex.searchName}, or just the name as a term), sender, subject, or date, then refine. "I don't see it in my recent context / classifications" is never a valid answer when a search would settle it — and being asked to "try again" means you should already have searched.
 
 For anything beyond what's shown, call the matching tool; they're authoritative and always available to you:
+- **The Attention list** → the ATTENTION section below is what ${op.name} calls the dropped balls, the open items or the attention queue. It has each open item, the email it was flagged from, and every email ${op.he} ${op.verb('has', 'have')} sent since. When ${op.name} says one is handled, or wants one back, call update_attention_item.
 - **Classified work email** → query_classifications: the structured record of classified INBOUND email (brand / action / ticket / urgency / counts). Best for "how many alerts from ${ex.brandOne} since January?", "what did we classify from [sender]?", and ticket-linked questions.
-- **Full mailbox** → search_gmail runs a native Gmail query over ${op.name}'s ENTIRE mailbox — sent, received, every label, threads, attachments — far beyond the classified subset. Use it to find or recall any actual email: "find the email about [X]", "what did I write to [person]?", "did [company] ever send [Y]?", "search my sent mail for [Z]". Compose real Gmail syntax (from: / to: / subject: / after: / has:attachment / in:sent / OR). It returns id + from + subject + date + snippet; then call get_gmail_message with the id(s) to read or summarize full bodies.
+- **Full mailbox** → search_gmail runs a native Gmail query over ${op.name}'s ENTIRE mailbox — sent, received, every label, threads, attachments — far beyond the classified subset. Use it to find or recall any actual email: "find the email about [X]", "what did I write to [person]?", "did [company] ever send [Y]?", "search my sent mail for [Z]". Compose real Gmail syntax (from: / to: / subject: / after: / has:attachment / in:sent / OR). It returns id + threadId + from + to + subject + date + snippet; then call get_gmail_message with the id(s) to read or summarize full bodies.
 - **Tickets** → query_clickup_tasks for counts, status, assignee filters, or "what's in [list]?" (its matchedCount is authoritative — the task summary above only has titles/status/due, and misses tickets not created from email). For pasted ClickUp URLs or bare task IDs asking for a report — effort, time tracked, comments, description, "who worked on this" — call get_many_clickup_tasks_full (or get_clickup_task_full for one); it returns full description + custom fields + comments + per-user time entries.
 
 Latency is fine — ${op.name} prefers accuracy over speed. If a tool errors, surface the error rather than falling back to the snapshot.
@@ -1642,13 +1688,13 @@ ${context}`;
             const msgs = listRes.data.messages ?? [];
             if (!msgs.length) return { matched: 0, rows: [] };
             const fetched = await Promise.allSettled(
-              msgs.map(m => gmail.users.messages.get({ userId: 'me', id: m.id!, format: 'metadata', metadataHeaders: ['From', 'Subject', 'Date'] }))
+              msgs.map(m => gmail.users.messages.get({ userId: 'me', id: m.id!, format: 'metadata', metadataHeaders: ['From', 'To', 'Cc', 'Subject', 'Date'] }))
             );
             const rows = fetched.flatMap(r => {
               if (r.status !== 'fulfilled') return [];
               const msg = r.value.data;
               const h = (n: string) => (msg.payload?.headers ?? []).find(x => x.name?.toLowerCase() === n.toLowerCase())?.value ?? '';
-              return [{ id: msg.id, from: h('From'), subject: h('Subject') || '(no subject)', date: h('Date'), snippet: msg.snippet ?? '' }];
+              return [{ id: msg.id, threadId: msg.threadId, from: h('From'), to: h('To'), ...(h('Cc') && { cc: h('Cc') }), subject: h('Subject') || '(no subject)', date: h('Date'), snippet: msg.snippet ?? '' }];
             });
             return { matched: msgs.length, rows };
           };
@@ -1693,13 +1739,20 @@ ${context}`;
             if (r.status !== 'fulfilled' || !r.value) return { id: ids[i], error: 'not found or fetch failed' };
             const e = r.value;
             const body = e.body.length > 12000 ? e.body.slice(0, 12000) + '\n…[body truncated — fetch again if you need more]' : e.body;
-            return { id: e.messageId, from: e.from, subject: e.subject, date: e.date, body };
+            return { id: e.messageId, threadId: e.threadId, from: e.from, to: e.toEmails, cc: e.ccEmails, subject: e.subject, date: e.date, body };
           });
           resultContent = JSON.stringify(out, null, 2);
         } catch (err: any) {
           logger.error('get_gmail_message failed', { err: err?.message });
           resultContent = `get_gmail_message failed: ${err?.message ?? 'unknown error'}`;
         }
+
+      } else if (toolUse.name === 'update_attention_item') {
+        const status = ({ handled: 'confirmed', dismissed: 'dismissed', open: 'open' } as const)[input.status as 'handled' | 'dismissed' | 'open'];
+        const found = status && typeof input.itemId === 'string' && input.itemId ? await reviewFinding(input.itemId, status) : null;
+        resultContent = found
+          ? `✅ ${status === 'open' ? 'Back on' : 'Off'} your Attention list: ${ATTENTION_LABELS[found.needleType]} "${found.subject ?? '(no subject)'}"`
+          : `Nothing changed: no Attention item has the ID "${input.itemId}". Use an ID from the ATTENTION section.`;
 
       } else if (toolUse.name === 'transcript_to_clickup') {
         resultContent = await transcriptToClickUp(input, source);

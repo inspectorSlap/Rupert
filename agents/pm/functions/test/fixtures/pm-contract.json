@@ -51,6 +51,10 @@
       "lightSourceId": "anthropic/claude-sonnet/5/work"
     },
     {
+      "surfaceId": "pm.attention-settle-v1",
+      "lightSourceId": "anthropic/claude-sonnet/5/work"
+    },
+    {
       "surfaceId": "pm.meeting-triage-v1",
       "lightSourceId": "anthropic/claude-haiku/5-5/work"
     },
@@ -962,6 +966,76 @@
         },
         {
           "id": "attention.resolution_state",
+          "emissionExpectation": "conditional"
+        }
+      ],
+      "cohortTags": [
+        "swarm.origin",
+        "swarm.executor",
+        "swarm.exchange_routed",
+        "swarm.skill_owner",
+        "swarm.trigger_kind",
+        "brand",
+        "swarm.intent"
+      ]
+    },
+    {
+      "id": "pm.attention-settle-v1",
+      "dimensions": [
+        {
+          "id": "mediation_completed"
+        }
+      ],
+      "substrateColumns": [
+        {
+          "id": "prompt_hash"
+        },
+        {
+          "id": "prompt_hash_algo",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "light_source.model"
+        },
+        {
+          "id": "light_source.temperature"
+        },
+        {
+          "id": "system_hash"
+        },
+        {
+          "id": "user_hash"
+        },
+        {
+          "id": "swarm.exchange_routed",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.executor",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.intent",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.key_choice",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.origin",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "swarm.skill_owner",
+          "emissionExpectation": "always"
+        },
+        {
+          "id": "build.commit",
+          "emissionExpectation": "conditional"
+        },
+        {
+          "id": "attention.open_items",
           "emissionExpectation": "conditional"
         }
       ],

@@ -1,5 +1,6 @@
 // Chat exchanges PM once answered badly, with invented names. The real chat code,
 // history, booking consent and lens client run on an in-memory Firestore; only the model, Google and Gmail are faked.
+import { getGmailApi } from '../src/gmail/auth';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const lens = vi.hoisted(() => ({ deps: null as any }));
@@ -368,5 +369,75 @@ describe('a bare number answers the latest list of times', () => {
     await say('1');
     await say('yes please');
     expect(createCalendarEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe('the Attention list', () => {
+  const item = (id: string, over: Record<string, unknown> = {}) => fs.current.seed('attentionFindings', id, {
+    needleType: 'commitment-dropped', subject: 'Spring launch', senderEmail: 'robin@client.test', when: '2026-12-22T21:38:00Z',
+    evidence: "I'll get the signed brief to Sam", status: 'open', detectedAt: at(Date.now() - 48 * HOUR), dedupKey: id, ...over,
+  });
+
+  it('he sees every open item, and what was closed lately and how', async () => {
+    item('a1');
+    item('a2', { subject: 'Invoice', status: 'auto-resolved', resolutionDetail: 'The invoice went out with this email.', reviewedAt: at(Date.now() - HOUR) });
+    item('a3', { subject: 'Old one', status: 'dismissed', reviewedAt: at(Date.now() - 200 * HOUR) });
+    fake.reply(text('One: Spring launch.'));
+    await say('Is the dropped ball still open?');
+    const seen = sentAll();
+    for (const part of ['ID:a1 | Dropped ball', 'robin@client.test', "I'll get the signed brief to Sam", 'Tue, Dec 22, 4:38 PM', 'you cleared it', 'The invoice went out with this email.']) expect(seen).toContain(part);
+    expect(seen).not.toContain('Old one');
+  });
+
+  it('he sees who wrote the flagged words, to whom, and everything the operator has sent since, and is told when it cannot be read', async () => {
+    item('a1', { threadId: 't-robin' });
+    const list = vi.fn(async () => ({ data: { messages: [{ id: 's1' }, { id: 's2' }] } }));
+    const sent: Record<string, any> = {
+      s1: { id: 's1', threadId: 't-new', internalDate: String(Date.parse('2026-12-28T13:20:00Z')), snippet: 'Here is the signed brief', payload: { headers: [{ name: 'To', value: 'sam@client.test' }, { name: 'Subject', value: 'Signed brief' }] } },
+      s2: { id: 's2', threadId: 't-robin', internalDate: String(Date.parse('2026-12-23T15:00:00Z')), snippet: 'On it', payload: { headers: [{ name: 'To', value: 'robin@client.test' }, { name: 'Subject', value: 'Re: Spring launch' }] } },
+    };
+    const email = (from: string, to: string, at: string, body: string) => ({
+      internalDate: String(Date.parse(at)), payload: { mimeType: 'text/plain', body: { data: Buffer.from(body).toString('base64url') }, headers: [{ name: 'From', value: from }, { name: 'To', value: to }] },
+    });
+    // The first email only repeats the words. The second is where they were written.
+    const thread = async () => ({ data: { messages: [
+      email('robin@client.test', 'operator@agency.test', '2026-12-22T14:00:00Z', "Any news?\n\nOn Mon, Dec 21, 2026 at 9:00 AM Someone wrote:\n> I'll get the signed brief to Sam"),
+      email('operator@agency.test', 'lee@client.test', '2026-12-22T18:50:00Z', "Lee,\nI'll get the signed\nbrief to Sam"),
+    ] } });
+    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list, get: async ({ id }: any) => ({ data: sent[id] }) }, threads: { get: thread } } } as any);
+    fake.reply(text('It went to Sam this morning.'));
+    await say('Is the dropped ball still open?');
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T18:50:00Z') / 1000 + 1}` }));
+    for (const part of ['written by operator@agency.test to lee@client.test, Tue, Dec 22, 1:50 PM', 'Mon, Dec 28, 8:20 AM | to sam@client.test', 'Here is the signed brief', 'in the thread of item a1']) expect(sentAll()).toContain(part);
+
+    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list: async () => { throw new Error('Gmail is down'); } } } } as any);
+    fake.reply(text('I could not check.'));
+    await say('And now?');
+    expect(sentAll()).toContain('They could not be read just now');
+    vi.mocked(getGmailApi).mockReset();
+  });
+
+  it('he closes one on the operator\'s word, and brings it back', async () => {
+    item('a1');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'handled' }), text('Done.'));
+    await say('I sent that, take it off');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('confirmed');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'open' }), text('It is back.'));
+    await say('No wait, put it back');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('open');
+    fake.reply(toolCall('update_attention_item', { itemId: 'zz', status: 'handled' }), text('Which one?'));
+    await say('and the other one');
+    expect(sentMessages()).toContain('no Attention item has the ID');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'promoted' }), text('Hm.'));
+    await say('promote it');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('open');
+  });
+
+  it('a list that cannot be read is said, never shown as empty', async () => {
+    item('a1', { detectedAt: null });
+    item('a4');
+    fake.reply(text('I could not read it.'));
+    await say('What is open?');
+    expect(sentAll()).toContain('It could not be read just now');
   });
 });

@@ -99,6 +99,7 @@ function renderActionRow(action) {
 
 const ACTION_TYPE_LABELS = {
   'ticket-closed':                    'Ticket closed',
+  'attention-settled':                'Attention cleared',
   'ticket-commented':                 'Comment added',
   'ticket-description-updated':       'Description updated',
   'draft-cancelled':                  'Draft cancelled',
