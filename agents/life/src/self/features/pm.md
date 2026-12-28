@@ -283,7 +283,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
 <!-- spec id=chat aliases="pm chat|google chat|gchat|ask rupert at work|dashboard chat|chat tools|search gmail|find email|email search|contacts|look up contact|senders" -->
 ### Chatting with PM
 - **Does:** {{operator}} can talk to PM in Google Chat or in the Ask Rupert drawer on PM's dashboard. Both have the same tools, and in both it calls itself Rupert.
-  - It starts each answer knowing the open items on the Attention page and what was closed in the last three days, recent email decisions, open alerts, tickets, pending meetings, times already offered and the coming days on the calendar.
+  - It starts each answer knowing the open items on the Attention page, who wrote the flagged words, to whom and when, every email {{operator}} has sent since, what was closed in the last three days, recent email decisions, open alerts, tickets, pending meetings, times already offered and the coming days on the calendar.
   - In Google Chat it remembers its own recent messages, such as an alert and the reason something failed: the last five, from the past day, shortened if long.
   - It can close an Attention item, or bring one back, when {{operator}} says so.
   - It can search Gmail and read messages, with who each went to and its thread, and count or list every email decision it has made, by client, action, date or list.
@@ -450,7 +450,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
 - **Does:** Two reports PM includes in its status to Life.
   - The work-day report covers yesterday and today: meeting hours, longest run of meetings and largest gap between 7 am and 6 pm where {{operator}} is, and yesterday's alerts, tickets, updates, and mail left in the inbox or sent. Each load figure is rated against recent working days.
   - The Attention feed, once turned on, has a model look for important meetings ahead, big emails, and client threads where a request or promise has no ticket. Findings appear on the Attention page, where {{operator}} can confirm, dismiss or promote them.
-  - An item clears by itself when {{operator}} sends an email that settles it, to anyone and in any thread, attachments counted. A model decides, giving its reason first; when it can't tell, the item stays. The Digest page shows what was cleared and why.
+  - An item clears by itself when {{operator}} sends an email that settles it, to anyone and in any thread, attachments counted. A model decides, giving its reason first; when it can't tell, the item stays, with the reason kept on it. A new item is first checked the same way against what was already sent in its thread or to that client, so one that was already answered closes at once. The Digest page shows what was cleared and why.
   - Also by itself: a meeting that has passed, and a thread that gets a ticket. If the client writes again about something open, the item comes back. One {{operator}} closed stays closed.
 - **Triggers:** Each runs every 30 minutes. Clearing runs when an email is sent.
 - **Code:** `agents/pm/functions/src/swarm/work-day.ts`, `agents/pm/functions/src/attention/registry.ts`, `agents/pm/functions/src/attention/detectors/importance.ts`, `agents/pm/functions/src/attention/detectors/followthrough.ts`, `agents/pm/functions/src/attention/settle.ts`

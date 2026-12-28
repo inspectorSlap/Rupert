@@ -22,6 +22,10 @@ export type FindingStatus = 'open' | 'confirmed' | 'dismissed' | 'promoted' | 'a
 
 export type Severity = 'low' | 'medium' | 'high';
 
+/** What PM found when he checked an email the operator sent against this item, and left the item open. */
+export interface SentCheck { messageId: string; at: number; to: string; subject: string; reason: string }
+const SENT_CHECKS_KEPT = 20;
+
 export interface AttentionFinding {
   id?:              string;
   detectorId:       string;
@@ -44,6 +48,8 @@ export interface AttentionFinding {
   expected?:        string;
   resolutionState:  ResolutionState;
   resolutionDetail?: string;
+
+  sentChecks?:      SentCheck[];
 
   selectionReason:  string;
   correlationId?:   string;
@@ -124,7 +130,7 @@ export async function upsertAttentionFinding(f: NewFinding): Promise<{ id: strin
     // PM closed it by himself, and the client has written since: it is a new one in the same thread. What the operator closed stays closed.
     if (status === 'auto-resolved' && f.messageId && f.messageId !== doc.get('messageId')) {
       const fields = Object.fromEntries(Object.entries(f).filter(([, value]) => value !== undefined));
-      await doc.ref.set({ ...fields, status: 'open', detectedAt: now, lastSeenAt: now }, { merge: true });
+      await doc.ref.set({ ...fields, sentChecks: [], status: 'open', detectedAt: now, lastSeenAt: now }, { merge: true });
       return { id: doc.id, created: true };
     }
     if (status === 'open') {
@@ -172,6 +178,17 @@ export async function settleFinding(id: string, messageId: string, reason: strin
     tx.set(ref, { status: 'auto-resolved', resolutionState: 'replied-resolving', resolutionDetail: reason, settledBy: messageId,
       reviewedAt: admin.firestore.Timestamp.now() }, { merge: true });
     return true;
+  });
+}
+
+/** Keeps, on an open item, why an email the operator sent didn't settle it. */
+export async function noteSentCheck(id: string, check: SentCheck): Promise<void> {
+  const ref = db.collection(ATTENTION_FINDINGS_COLLECTION).doc(id);
+  await db.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    if (doc.get('status') !== 'open') return;
+    const kept = ((doc.get('sentChecks') as SentCheck[] | undefined) ?? []).filter((c) => c.messageId !== check.messageId);
+    tx.set(ref, { sentChecks: [...kept, check].slice(-SENT_CHECKS_KEPT) }, { merge: true });
   });
 }
 

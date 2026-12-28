@@ -407,7 +407,7 @@ describe('the Attention list', () => {
     vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list, get: async ({ id }: any) => ({ data: sent[id] }) }, threads: { get: thread } } } as any);
     fake.reply(text('It went to Sam this morning.'));
     await say('Is the dropped ball still open?');
-    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T18:50:00Z') / 1000}` }));
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T18:50:00Z') / 1000 + 1}` }));
     for (const part of ['written by operator@agency.test to lee@client.test, Tue, Dec 22, 1:50 PM', 'Mon, Dec 28, 8:20 AM | to sam@client.test', 'Here is the signed brief', 'in the thread of item a1']) expect(sentAll()).toContain(part);
 
     vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list: async () => { throw new Error('Gmail is down'); } } } } as any);

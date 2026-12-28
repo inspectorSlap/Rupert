@@ -36,6 +36,27 @@ export async function flaggedIn(f: Pick<AttentionFinding, 'evidence' | 'threadId
   }
 }
 
+const domainOf = (address: string): string => address.split('@')[1]?.replace(/[^a-z0-9.-].*$/i, '').toLowerCase() ?? '';
+/** Whether an email is in the item's thread, or went to someone at that client. */
+export function isAbout(f: Pick<AttentionFinding, 'threadId' | 'senderEmail'>, email: { threadId?: string | null; recipients: string[] }): boolean {
+  if (f.threadId && f.threadId === email.threadId) return true;
+  const client = domainOf(f.senderEmail ?? '');
+  return !!client && client !== domainOf(op.email ?? '') && email.recipients.some((r) => domainOf(r) === client);
+}
+
+/** The emails about an item that were sent after its words were written, oldest first. */
+export async function sentAbout(f: AttentionFinding): Promise<string[]> {
+  const { at } = await flaggedIn(f);
+  if (Number.isNaN(at)) return [];
+  const gmail = getGmailApi();
+  const found = await gmail.users.messages.list({ userId: 'me', labelIds: ['SENT'], q: `after:${Math.floor(at / 1000) + 1}`, maxResults: MOST });
+  const read = await Promise.all((found.data.messages ?? []).map((m) => gmail.users.messages.get({ userId: 'me', id: m.id!, format: 'metadata', metadataHeaders: ['To', 'Cc'] })));
+  return read.map((r) => r.data)
+    .filter((m) => isAbout(f, { threadId: m.threadId, recipients: [headerOf(m)('to'), headerOf(m)('cc')].join(',').split(',') }))
+    .sort((a, b) => Number(a.internalDate) - Number(b.internalDate))
+    .map((m) => m.id!);
+}
+
 /** Every email the operator has sent since the oldest of these moments. */
 export async function sentSince(items: Array<{ id?: string; threadId?: string | null; at: number }>): Promise<string> {
   const times = items.map((i) => i.at).filter((ms) => !Number.isNaN(ms));
@@ -44,7 +65,7 @@ export async function sentSince(items: Array<{ id?: string; threadId?: string | 
   const title = `Every email ${op.name} has sent since ${sayWhen(since, zone)}, newest first:`;
   try {
     const gmail = getGmailApi();
-    const found = await gmail.users.messages.list({ userId: 'me', labelIds: ['SENT'], q: `after:${Math.floor(since / 1000)}`, maxResults: MOST });
+    const found = await gmail.users.messages.list({ userId: 'me', labelIds: ['SENT'], q: `after:${Math.floor(since / 1000) + 1}`, maxResults: MOST });
     const ids = (found.data.messages ?? []).map((m) => m.id!);
     const read = await Promise.allSettled(ids.map((id) => gmail.users.messages.get({ userId: 'me', id, format: 'metadata', metadataHeaders: ['To', 'Cc', 'Subject'] })));
     const lines = read.flatMap((r) => {

@@ -8,6 +8,7 @@ import {
 import type { Detector, SweepContext, AttentionCandidate, ClassRow } from './types';
 import { importanceDetector } from './detectors/importance';
 import { followthroughDetector, checkResolution } from './detectors/followthrough';
+import { settledAlready } from './settle';
 import { zone } from '../profile/settings';
 import { localDay } from '../platform/local-time';
 
@@ -139,8 +140,8 @@ export async function runAttentionScan(now = new Date()): Promise<ScanResult> {
           const { verdict, correlationId } = await det.judge(c, model);
           judged++;
           if (verdict.isNeedle) {
-            const { created: isNew } = await upsertAttentionFinding(det.verdictToFinding(c, verdict, correlationId, ctx.windowDate));
-            if (isNew) created++;
+            const { id, created: isNew } = await upsertAttentionFinding(det.verdictToFinding(c, verdict, correlationId, ctx.windowDate));
+            if (isNew && !await settledAlready(id)) created++;
           }
           await markSeen(seenKey, verdict.isNeedle ? 'needle' : 'not');
         } catch (err: any) {

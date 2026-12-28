@@ -10,11 +10,15 @@ vi.mock('../src/platform/lens-call', async original => {
 vi.mock('firebase-functions/logger', () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));
 vi.mock('../src/firestore/admin', () => ({ get db() { return fs.current.db; }, get admin() { return fs.current.admin; } }));
 const threads = vi.hoisted(() => ({ byId: {} as Record<string, any[]> }));
-vi.mock('../src/gmail/reader', async original => ({ ...await original<object>(), fetchPriorThreadContext: async (id: string) => threads.byId[id] ?? [] }));
+const mail = vi.hoisted(() => ({ api: null as any, full: {} as Record<string, any> }));
+vi.mock('../src/gmail/auth', () => ({ getGmailClient: () => ({}), getCalendarApi: vi.fn(), getGmailApi: () => mail.api }));
+vi.mock('../src/gmail/reader', async original => ({
+  ...await original<object>(), fetchPriorThreadContext: async (id: string) => threads.byId[id] ?? [], fetchEmailByMessageId: async (id: string) => mail.full[id] ?? null,
+}));
 
 import { FakeLens, lensDeps, text, toolCall } from './helpers/fake-lens';
 import { fakeFirestore } from './helpers/fake-firestore';
-import { settleBySentEmail } from '../src/attention/settle';
+import { settleBySentEmail, settledAlready } from '../src/attention/settle';
 import { readOpenFindings, reviewFinding, upsertAttentionFinding } from '../src/attention/schema';
 
 let fake: FakeLens;
@@ -87,4 +91,32 @@ it('one he cleared himself comes back when the client writes again; one the oper
   await reviewFinding(id, 'dismissed');
   expect(await upsertAttentionFinding(finding({ messageId: 'm3' }))).toEqual({ id, created: false });
   expect(await reviewFinding('nope', 'open')).toBeNull();
+});
+
+it('a new item is checked against what was sent since its words were written, about that client only, and keeps why it is still open', async () => {
+  const header = (o: Record<string, string>) => Object.entries(o).map(([name, value]) => ({ name, value }));
+  const at = (iso: string) => String(Date.parse(iso));
+  const asked = { id: 'm1', internalDate: at('2026-12-22T21:38:00Z'), payload: { mimeType: 'text/plain', body: { data: Buffer.from('Can you get the signed brief over to Sam?').toString('base64url') }, headers: header({ From: 'robin@client.test', To: 'op@example.test' }) } };
+  const out: Record<string, any> = {
+    s1: { id: 's1', threadId: 't-robin', internalDate: at('2026-12-22T22:00:00Z'), payload: { headers: header({ To: 'robin@client.test' }) } },
+    s2: { id: 's2', threadId: 't-else', internalDate: at('2026-12-22T22:10:00Z'), payload: { headers: header({ To: 'someone@other.test' }) } },
+    s3: { id: 's3', threadId: 't-sam', internalDate: at('2026-12-22T23:00:00Z'), payload: { headers: header({ To: 'sam@client.test' }) } },
+  };
+  const list = vi.fn(async () => ({ data: { messages: [{ id: 's3' }, { id: 's2' }, { id: 's1' }] } }));
+  mail.api = { users: { threads: { get: async () => ({ data: { messages: [asked] } }) }, messages: { list, get: async ({ id }: any) => ({ data: out[id] }) } } };
+  mail.full = { s1: sent({ messageId: 's1', threadId: 't-robin', toEmails: ['robin@client.test'], body: 'Will do.', attachments: [] }), s2: sent({ messageId: 's2' }), s3: sent({ messageId: 's3' }) };
+
+  const { id } = await upsertAttentionFinding(finding());
+  answers([1, false, 'Only a promise to send it.']);
+  answers([1, true, 'The signed brief went to Sam.']);
+  expect(await settledAlready(id)).toBe(true);
+  expect(fake.requests).toHaveLength(2);
+  expect(list).toHaveBeenCalledWith(expect.objectContaining({ q: `after:${Date.parse('2026-12-22T21:38:00Z') / 1000 + 1}` }));
+  expect(JSON.stringify(fake.requests[0])).toContain('written by robin@client.test to op@example.test');
+  expect(await stored(id)).toMatchObject({ status: 'auto-resolved', settledBy: 's3', sentChecks: [{ messageId: 's1', reason: 'Only a promise to send it.' }] });
+
+  mail.api = { users: { threads: { get: async () => { throw new Error('Gmail is down'); } }, messages: { list: async () => { throw new Error('Gmail is down'); } } } };
+  const other = await upsertAttentionFinding(finding({ dedupKey: 'd9', threadId: 't9' }));
+  expect(await settledAlready(other.id)).toBe(false);
+  expect((await readOpenFindings()).map(f => f.id)).toEqual([other.id]);
 });

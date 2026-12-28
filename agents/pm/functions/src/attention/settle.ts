@@ -3,15 +3,15 @@
 // so a model decides this too. What it closes is on the Digest page with the reason, and the operator can have it reopened.
 import * as logger from 'firebase-functions/logger';
 import { appendDigestAction, claimOperation } from '../firestore/db';
-import { fetchPriorThreadContext, formatPriorThreadContext, type ParsedEmail } from '../gmail/reader';
+import { fetchEmailByMessageId, fetchPriorThreadContext, formatPriorThreadContext, type ParsedEmail } from '../gmail/reader';
 import { newCorrelationId } from '../platform/context';
 import { sayWhen } from '../platform/local-time';
 import { strictTool } from '../platform/strict-tools';
 import { swarmLLM } from '../platform/swarm-llm';
 import { op, zone } from '../profile/settings';
 import { fmtNow } from '../utils/date';
-import { flaggedIn } from './sent-since';
-import { LABELS, readOpenFindings, settleFinding, type AttentionFinding } from './schema';
+import { flaggedIn, isAbout, sentAbout } from './sent-since';
+import { LABELS, noteSentCheck, readOpenFindings, settleFinding, type AttentionFinding } from './schema';
 
 const SETTLE_MODEL = 'anthropic/claude-sonnet/5';
 
@@ -65,11 +65,33 @@ export async function settleBySentEmail(email: ParsedEmail): Promise<string[]> {
     // A meeting closes by itself once it has passed.
     const open = (await readOpenFindings()).filter((f) => f.needleType !== 'important-meeting');
     if (!open.length || !await claimOperation('attention-settle', email.messageId)) return [];
+    return await check(email, open);
+  } catch (err: any) {
+    logger.error('attention/settle: failed, so every item stays open', { messageId: email.messageId, err: err?.message });
+    return [];
+  }
+}
 
-    const histories = await Promise.all(open.map(async (f) =>
-      (f.threadId ? formatPriorThreadContext((await fetchPriorThreadContext(f.threadId, '')).filter((t) => t.messageId !== email.messageId)) : '')));
-    const flagged = await Promise.all(open.map(flaggedIn));
-    const user = `CURRENT DATE & TIME: ${fmtNow()}
+/** A new item, checked against what was already sent before it was flagged. True when one of those emails had settled it. */
+export async function settledAlready(id: string): Promise<boolean> {
+  try {
+    const f = (await readOpenFindings()).find((o) => o.id === id);
+    if (!f || f.needleType === 'important-meeting') return false;
+    for (const messageId of await sentAbout(f)) {
+      const email = await fetchEmailByMessageId(messageId, true);
+      if (email && (await check(email, [f])).length) return true;
+    }
+  } catch (err: any) {
+    logger.error('attention/settle: a new item was not checked against sent mail, so it stays open', { id, err: err?.message });
+  }
+  return false;
+}
+
+async function check(email: ParsedEmail, open: AttentionFinding[]): Promise<string[]> {
+  const histories = await Promise.all(open.map(async (f) =>
+    (f.threadId ? formatPriorThreadContext((await fetchPriorThreadContext(f.threadId, '')).filter((t) => t.messageId !== email.messageId)) : '')));
+  const flagged = await Promise.all(open.map(flaggedIn));
+  const user = `CURRENT DATE & TIME: ${fmtNow()}
 
 ## The email ${op.name} just sent
 - To: ${email.toEmails.join(', ') || '(none)'}${email.ccEmails.length ? `\n- Cc: ${email.ccEmails.join(', ')}` : ''}
@@ -83,39 +105,42 @@ ${email.body}
 
 ${open.map((f, i) => describe(f, i + 1, flagged[i].text, histories[i])).join('\n\n')}`;
 
-    const response = await swarmLLM({
-      intent:        'attention-settle',
-      surfaceId:     'pm.attention-settle-v1',
-      system:        SYSTEM,
-      user,
-      model:         SETTLE_MODEL,
-      maxTokens:     4096,
-      tools:         [REPORT_SETTLED] as any,
-      toolChoice:    { type: 'tool', name: 'report_settled' } as any,
-      correlationId: newCorrelationId('attn-settle'),
-      substrate:     { 'attention.open_items': String(open.length) },
-    });
-    const said = (response.content as any[]).find((b) => b?.type === 'tool_use' && b.name === REPORT_SETTLED.name)?.input?.items;
-    if (!Array.isArray(said)) throw new Error('no answer');
+  const response = await swarmLLM({
+    intent:        'attention-settle',
+    surfaceId:     'pm.attention-settle-v1',
+    system:        SYSTEM,
+    user,
+    model:         SETTLE_MODEL,
+    maxTokens:     4096,
+    tools:         [REPORT_SETTLED] as any,
+    toolChoice:    { type: 'tool', name: 'report_settled' } as any,
+    correlationId: newCorrelationId('attn-settle'),
+    substrate:     { 'attention.open_items': String(open.length) },
+  });
+  const said = (response.content as any[]).find((b) => b?.type === 'tool_use' && b.name === REPORT_SETTLED.name)?.input?.items;
+  if (!Array.isArray(said)) throw new Error('no answer');
 
-    const closed: string[] = [];
-    for (const [i, f] of open.entries()) {
-      const verdicts = said.filter((s) => s?.item === i + 1);
-      if (verdicts.length !== 1 || verdicts[0].settled !== true) continue;
-      const reason = String(verdicts[0].reason ?? '');
-      // Someone may have pressed a button on the page meanwhile. Theirs stands.
-      if (!await settleFinding(f.id!, email.messageId, reason)) continue;
-      closed.push(f.id!);
-      await appendDigestAction({
-        type: 'attention-settled', correlationId: email.messageId, threadId: f.threadId ?? email.threadId, threadSubject: f.subject ?? email.subject,
-        summary: `${LABELS[f.needleType]} "${f.subject ?? '(no subject)'}" cleared by your email "${email.subject}"`,
-        reasoning: reason, reversibleVia: 'Tell PM in chat to reopen it',
-      }).catch((err: any) => logger.warn('attention/settle: not written to the digest', { id: f.id, err: err?.message }));
+  const closed: string[] = [];
+  for (const [i, f] of open.entries()) {
+    const verdicts = said.filter((s) => s?.item === i + 1);
+    if (verdicts.length !== 1) continue;
+    const reason = String(verdicts[0].reason ?? '');
+    if (verdicts[0].settled !== true) {
+      const recipients = [...email.toEmails, ...email.ccEmails];
+      if (reason && isAbout(f, { threadId: email.threadId, recipients })) {
+        await noteSentCheck(f.id!, { messageId: email.messageId, at: Date.parse(email.date) || Date.now(), to: recipients.join(', '), subject: email.subject, reason });
+      }
+      continue;
     }
-    logger.info('attention/settle: checked a sent email', { messageId: email.messageId, open: open.length, settled: closed.length });
-    return closed;
-  } catch (err: any) {
-    logger.error('attention/settle: failed, so every item stays open', { messageId: email.messageId, err: err?.message });
-    return [];
+    // Someone may have pressed a button on the page meanwhile. Theirs stands.
+    if (!await settleFinding(f.id!, email.messageId, reason)) continue;
+    closed.push(f.id!);
+    await appendDigestAction({
+      type: 'attention-settled', correlationId: email.messageId, threadId: f.threadId ?? email.threadId, threadSubject: f.subject ?? email.subject,
+      summary: `${LABELS[f.needleType]} "${f.subject ?? '(no subject)'}" cleared by your email "${email.subject}"`,
+      reasoning: reason, reversibleVia: 'Tell PM in chat to reopen it',
+    }).catch((err: any) => logger.warn('attention/settle: not written to the digest', { id: f.id, err: err?.message }));
   }
+  logger.info('attention/settle: checked a sent email', { messageId: email.messageId, open: open.length, settled: closed.length });
+  return closed;
 }

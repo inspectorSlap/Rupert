@@ -377,7 +377,7 @@ async function attentionContext(): Promise<string> {
     const sent = await sentSince(open.map((f, i) => ({ id: f.id, threadId: f.threadId, at: f.needleType === 'important-meeting' ? NaN : openFacts[i].at })));
     return [
       title,
-      open.map((f, i) => line(f, openFacts[i])).join('\n') || 'Nothing is open.',
+      open.map((f, i) => [line(f, openFacts[i]), ...(f.sentChecks ?? []).map((c) => `  - checked against the email sent ${sayWhen(c.at, zone)} to ${c.to}, "${c.subject}": ${c.reason}`)].join('\n')).join('\n') || 'Nothing is open.',
       ...(sent ? [sent] : []),
       `Closed in the last ${ATTENTION_CLOSED_DAYS} days:`,
       closed.map((f, i) => `${line(f, closedFacts[i])} | ${how[f.status]} ${sayWhen(f.reviewedAt, zone)}${f.status === 'auto-resolved' && f.resolutionDetail ? `: ${f.resolutionDetail}` : ''}`).join('\n') || 'None.',
