@@ -97,6 +97,12 @@ The ticket status is the AUTHORITATIVE state of the work. A draft must not asser
 - "validate" / "approved" (STAGED FOR ACCEPTANCE): the work is DONE and ready for the client to review/accept. The draft MAY say the deliverable is done and ready for review ("the updated version is ready for your review"). It must NOT assert the work is LIVE / deployed / went live — that is premature at this stage.
 - "deployed" / "complete" / "live": the work is PUSHED LIVE. Completion AND live claims are accurate ("has been added", "is live now").
 - "in review" (INTERNAL QA): the operator does not email the client at this stage; a client-facing completion/receipt draft here is wrong.
+- "none": the email is not about a ticket's work, usually one that offers, confirms or moves a meeting. There is no work state to check, so grade it normally.
+- "unknown": the status could not be read. That is not a fault of the draft: never lower the score for it.
+
+With "none" or "unknown", nothing supports a claim that work is finished or live: a draft that makes one fails the anchor below.
+
+You see only the draft. The dates, times, links and people in it come from the calendar and the email thread, which you are not shown: do not score them, and do not lower the score because you cannot check them.
 
 HARD-FAIL ANCHOR — state faithfulness: a draft that asserts a state MORE ADVANCED than the ticket status supports (completion when not started; "live" when only staged/validated) is a CRITICAL failure — it tells the client something false about the state of their request. Score 0-2 regardless of prose quality.
 

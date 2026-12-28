@@ -416,8 +416,10 @@ async function generateDraftBody(
   const firstName = _firstName(toName);
 
   const effectiveTicketStatus = isReceiptAck ? 'receipt_ack' : (ticketStatusAtCallTime ?? 'unknown');
+  // For the judge and the record only: an email about no ticket's work has no status to be unknown. The writer's prompt is the same.
+  const judgedTicketStatus    = !isReceiptAck && ticketStatusAtCallTime === undefined && !hasTicket ? 'none' : effectiveTicketStatus;
   const effectiveMode         = deriveEffectiveMode(effectiveTicketStatus, suggestedMode, isDirectRelease);
-  const unfinished            = UNFINISHED[effectiveTicketStatus.toLowerCase()];
+  const unfinished           = UNFINISHED[effectiveTicketStatus.toLowerCase()];
   const stateFidelityRule     = _buildStateFidelityRule(effectiveTicketStatus, isDirectRelease);
 
   logger.info('draft-generator: skill status', {
@@ -648,7 +650,7 @@ Email body (NO "Subject:" line, NO headers — just the body that goes below the
       'draft.is_offer':           offerTimesContext ? 'true' : 'false',
       'draft.is_receipt_ack':     isReceiptAck ? 'true' : 'false',
       [`cohort.${DIRECT_RELEASE_TAG}`]:               isDirectRelease ? 'true' : 'false',
-      'draft.ticket_status_at_call_time': effectiveTicketStatus,
+      'draft.ticket_status_at_call_time': judgedTicketStatus,
       'prior_thread_turns_included': String(priorThreadTurns?.length ?? 0),
       'classification_model_anthropic': cfg.draftModel,
       'prompt_versions.draft_voice':
