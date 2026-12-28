@@ -283,20 +283,21 @@ What the PM agent does, one topic per block, and what it doesn't do.
 <!-- spec id=chat aliases="pm chat|google chat|gchat|ask rupert at work|dashboard chat|chat tools|search gmail|find email|email search|contacts|look up contact|senders" -->
 ### Chatting with PM
 - **Does:** {{operator}} can talk to PM in Google Chat or in the Ask Rupert drawer on PM's dashboard. Both have the same tools, and in both it calls itself Rupert.
-  - It starts each answer knowing recent email decisions, open alerts, tickets, pending meetings, times already offered and the coming days on the calendar.
+  - It starts each answer knowing the open items on the Attention page and what was closed in the last three days, recent email decisions, open alerts, tickets, pending meetings, times already offered and the coming days on the calendar.
   - In Google Chat it remembers its own recent messages, such as an alert and the reason something failed: the last five, from the past day, shortened if long.
-  - It can search Gmail and read messages, and count or list every email decision it has made, by client, action, date or list.
+  - It can close an Attention item, or bring one back, when {{operator}} says so.
+  - It can search Gmail and read messages, with who each went to and its thread, and count or list every email decision it has made, by client, action, date or list.
   - It can look up people in the sender list and known contacts. It searches Google Contacts only when nobody is found there.
   - It can work with tickets, meetings, holds, reminders and transcripts.
 - **Code:** `agents/pm/functions/src/gchat/bot.ts`, `agents/pm/functions/src/gchat/access.ts`, `agents/pm/functions/src/classifier/query.ts`, `agents/pm/functions/src/contacts/lookup.ts`
 - **Surfaces:** pm.gchat-chat-v1, pm.dashboard-chat-v1
-- **Chat tools:** search_gmail, get_gmail_message, query_classifications, lookup_sender
+- **Chat tools:** search_gmail, get_gmail_message, query_classifications, lookup_sender, update_attention_item
 - **Settings:** chatModel, claudeMaxChatTurns, chatHistoryLimit, classificationsLimit, alertsLimit, tasksLimit; five `GCHAT_` deploy values for Google Chat
 - **Data:** `chatHistory`
 - **Depends on:** clickup, scheduling, booking, calendar-holds, reminders, transcripts, python-through-life
 - **Does not:** Answer anyone but {{operator}}, or in a chat space that isn't on the approved list.
   - Send, label, archive or delete mail, or write a general email.
-  - Change settings, senders or contacts, or see the Attention, Pipeline and quality pages.
+  - Change settings, senders or contacts, or see the Pipeline and quality pages.
   - Query client data. Ask Life for that.
   - Know in the dashboard chat what PM posted in Google Chat, or remember reminder cards. Those are sent another way.
   - Look anything up on the web, or know Life's personal data.
@@ -449,9 +450,11 @@ What the PM agent does, one topic per block, and what it doesn't do.
 - **Does:** Two reports PM includes in its status to Life.
   - The work-day report covers yesterday and today: meeting hours, longest run of meetings and largest gap between 7 am and 6 pm where {{operator}} is, and yesterday's alerts, tickets, updates, and mail left in the inbox or sent. Each load figure is rated against recent working days.
   - The Attention feed, once turned on, has a model look for important meetings ahead, big emails, and client threads where a request or promise has no ticket. Findings appear on the Attention page, where {{operator}} can confirm, dismiss or promote them.
-- **Triggers:** Each runs every 30 minutes
-- **Code:** `agents/pm/functions/src/swarm/work-day.ts`, `agents/pm/functions/src/attention/registry.ts`, `agents/pm/functions/src/attention/detectors/importance.ts`, `agents/pm/functions/src/attention/detectors/followthrough.ts`
-- **Surfaces:** pm.attention-importance-v1, pm.attention-followthrough-v1
+  - An item clears by itself when {{operator}} sends an email that settles it, to anyone and in any thread, attachments counted. A model decides, giving its reason first; when it can't tell, the item stays. The Digest page shows what was cleared and why.
+  - Also by itself: a meeting that has passed, and a thread that gets a ticket. If the client writes again about something open, the item comes back. One {{operator}} closed stays closed.
+- **Triggers:** Each runs every 30 minutes. Clearing runs when an email is sent.
+- **Code:** `agents/pm/functions/src/swarm/work-day.ts`, `agents/pm/functions/src/attention/registry.ts`, `agents/pm/functions/src/attention/detectors/importance.ts`, `agents/pm/functions/src/attention/detectors/followthrough.ts`, `agents/pm/functions/src/attention/settle.ts`
+- **Surfaces:** pm.attention-importance-v1, pm.attention-followthrough-v1, pm.attention-settle-v1
 - **Settings:** attentionScanEnabled, attentionLookaheadDays, attentionWindowDays, attentionGraceHours, attentionCandidateCap
 - **Depends on:** health, exchange, email-pipeline
 - **Limits:** `BASELINE_WEEKDAYS` and `MIN_BASELINE_DAYS` in `swarm/work-day.ts`.
@@ -459,11 +462,12 @@ What the PM agent does, one topic per block, and what it doesn't do.
   - Create a ticket when a finding is promoted. Promoting only marks it.
   - Count hours worked. It sees meetings and mail, not time at the desk.
   - Spot a dropped request that already has a ticket, even a neglected one.
+  - Clear an item because of a call, a chat or a message outside Gmail. {{operator}} says so in chat, or presses a button.
 <!-- /spec -->
 
 <!-- spec id=quality aliases="quality failures|quality scans|quality signals|missed tickets|daily digest|auto actions|digest page|what did pm do today" -->
 ### PM checking its own work
-- **Does:** The Digest page lists the changes PM made to tickets and drafts because of {{operator}}'s own replies, day by day, with a button to mark them reviewed. A day is the local one.
+- **Does:** The Digest page lists the changes PM made to tickets and drafts because of {{operator}}'s own replies, and the Attention items those cleared, day by day, with a button to mark them reviewed. A day is the local one.
   - Below it are quality signals: heavily edited drafts, alerts that should have been tickets, and doubtful tickets {{operator}} closed soon after.
   - Two of these come from daily scans. The other two are recorded as {{operator}} replies.
   - {{operator}} can filter and dismiss them.

@@ -14,6 +14,7 @@ import { monitorGmailCredential } from './gmail/credential-health';
 import { monitorGmailWatch } from './gmail/watch-health';
 import { monitorPmHealth, checkPmHealth } from './platform/health';
 import { fetchNewSentMessages } from './gmail/sent-processor';
+import { settleBySentEmail } from './attention/settle';
 import { routeSentEmail } from './gmail/sent-router';
 import { classifyEmail, generateTaskForList, ClassificationResult } from './classifier/classify';
 import { withContext } from './platform/context';
@@ -576,7 +577,7 @@ export const processGmailNotification = onMessagePublished(
               return advanceSentHistoryId(incomingHistoryId);
             }
             logger.info(`SENT pass: processing ${sentEmails.length} outbound message(s)`);
-            return Promise.all(sentEmails.map(e => routeSentEmail(e)))
+            return Promise.all(sentEmails.flatMap(e => [routeSentEmail(e), settleBySentEmail(e)]))
               .then(() => advanceSentHistoryId(incomingHistoryId));
           });
       }));

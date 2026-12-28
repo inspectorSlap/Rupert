@@ -3,6 +3,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { strictSchemaProblems, strictToolProblems, strictTool } from '../src/platform/strict-tools';
 import { GCHAT_TOOLS } from '../src/gchat/bot';
+import { REPORT_SETTLED } from '../src/attention/settle';
 import { REPORT_SCHEDULING_DECISION } from '../src/calendar/scheduling-producer';
 import { ANALYSIS_TOOL } from '../src/transcript/processor';
 import { TRIAGE_TOOL } from '../src/meetings/triage';
@@ -14,6 +15,7 @@ import { PM_CLASSIFIER_QUALITY_JUDGE_TOOL, CHAT_QUALITY_JUDGE_TOOL, facetJudgeTo
 const SRC = path.join(__dirname, '../src');
 
 const FORCED: Record<string, any[]> = {
+  'attention/settle.ts': [REPORT_SETTLED],
   'calendar/scheduling-producer.ts': [REPORT_SCHEDULING_DECISION],
   'transcript/processor.ts': [ANALYSIS_TOOL],
   'meetings/triage.ts': [TRIAGE_TOOL],

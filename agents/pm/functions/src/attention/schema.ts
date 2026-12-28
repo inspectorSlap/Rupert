@@ -6,6 +6,10 @@ export type NeedleType =
   | 'commitment-dropped'
   | 'buried-request';
 
+export const LABELS: Record<NeedleType, string> = {
+  'important-meeting': 'Meeting', 'big-email': 'Big email', 'commitment-dropped': 'Dropped ball', 'buried-request': 'Buried request',
+};
+
 export type ResolutionState =
   | 'unresolved'
   | 'ticketed'
@@ -48,6 +52,7 @@ export interface AttentionFinding {
   dedupKey:         string;
 
   status:           FindingStatus;
+  reviewedAt?:      admin.firestore.Timestamp;
   detectedAt:       admin.firestore.Timestamp;
   lastSeenAt:       admin.firestore.Timestamp;
   windowDate:       string;
@@ -116,6 +121,12 @@ export async function upsertAttentionFinding(f: NewFinding): Promise<{ id: strin
   if (!prior.empty) {
     const doc = prior.docs[0];
     const status = doc.get('status') as FindingStatus;
+    // PM closed it by himself, and the client has written since: it is a new one in the same thread. What the operator closed stays closed.
+    if (status === 'auto-resolved' && f.messageId && f.messageId !== doc.get('messageId')) {
+      const fields = Object.fromEntries(Object.entries(f).filter(([, value]) => value !== undefined));
+      await doc.ref.set({ ...fields, status: 'open', detectedAt: now, lastSeenAt: now }, { merge: true });
+      return { id: doc.id, created: true };
+    }
     if (status === 'open') {
       await doc.ref.set({
         lastSeenAt:       now,
@@ -142,6 +153,35 @@ export async function readOpenFindings(): Promise<AttentionFinding[]> {
 
 export async function setFindingStatus(id: string, status: FindingStatus): Promise<void> {
   await db.collection(ATTENTION_FINDINGS_COLLECTION).doc(id).set({ status, reviewedAt: admin.firestore.Timestamp.now() }, { merge: true });
+}
+
+/** The operator's own word on an item. False when there is no such item. */
+export async function reviewFinding(id: string, status: FindingStatus): Promise<AttentionFinding | null> {
+  const ref = db.collection(ATTENTION_FINDINGS_COLLECTION).doc(id);
+  const doc = await ref.get();
+  if (!doc.exists) return null;
+  await setFindingStatus(id, status);
+  return { id, ...(doc.data() as Omit<AttentionFinding, 'id'>), status };
+}
+
+/** Closes an open item because of an email the operator sent. False when it isn't open any more. */
+export async function settleFinding(id: string, messageId: string, reason: string): Promise<boolean> {
+  const ref = db.collection(ATTENTION_FINDINGS_COLLECTION).doc(id);
+  return db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).get('status') !== 'open') return false;
+    tx.set(ref, { status: 'auto-resolved', resolutionState: 'replied-resolving', resolutionDetail: reason, settledBy: messageId,
+      reviewedAt: admin.firestore.Timestamp.now() }, { merge: true });
+    return true;
+  });
+}
+
+/** What was closed lately, by the operator or by PM, newest first. */
+export async function readClosedFindings(sinceMs: number): Promise<AttentionFinding[]> {
+  const snap = await db.collection(ATTENTION_FINDINGS_COLLECTION).where('reviewedAt', '>=', admin.firestore.Timestamp.fromMillis(sinceMs)).get();
+  return snap.docs
+    .map(d => ({ id: d.id, ...(d.data() as Omit<AttentionFinding, 'id'>) }))
+    .filter(f => f.status !== 'open')
+    .sort((a, b) => b.reviewedAt!.toMillis() - a.reviewedAt!.toMillis());
 }
 
 export async function findingStats(): Promise<Record<FindingStatus, number>> {

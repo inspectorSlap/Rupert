@@ -370,3 +370,45 @@ describe('a bare number answers the latest list of times', () => {
     expect(createCalendarEvent).not.toHaveBeenCalled();
   });
 });
+
+describe('the Attention list', () => {
+  const item = (id: string, over: Record<string, unknown> = {}) => fs.current.seed('attentionFindings', id, {
+    needleType: 'commitment-dropped', subject: 'Spring launch', senderEmail: 'robin@client.test', when: '2026-12-22T21:38:00Z',
+    evidence: "I'll get the signed brief to Sam", status: 'open', detectedAt: at(Date.now() - 48 * HOUR), dedupKey: id, ...over,
+  });
+
+  it('he sees every open item, and what was closed lately and how', async () => {
+    item('a1');
+    item('a2', { subject: 'Invoice', status: 'auto-resolved', resolutionDetail: 'The invoice went out with this email.', reviewedAt: at(Date.now() - HOUR) });
+    item('a3', { subject: 'Old one', status: 'dismissed', reviewedAt: at(Date.now() - 200 * HOUR) });
+    fake.reply(text('One: Spring launch.'));
+    await say('Is the dropped ball still open?');
+    const seen = sentAll();
+    for (const part of ['ID:a1 | Dropped ball', 'robin@client.test', "I'll get the signed brief to Sam", 'Tue, Dec 22, 4:38 PM', 'you cleared it', 'The invoice went out with this email.']) expect(seen).toContain(part);
+    expect(seen).not.toContain('Old one');
+  });
+
+  it('he closes one on the operator\'s word, and brings it back', async () => {
+    item('a1');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'handled' }), text('Done.'));
+    await say('I sent that, take it off');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('confirmed');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'open' }), text('It is back.'));
+    await say('No wait, put it back');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('open');
+    fake.reply(toolCall('update_attention_item', { itemId: 'zz', status: 'handled' }), text('Which one?'));
+    await say('and the other one');
+    expect(sentMessages()).toContain('no Attention item has the ID');
+    fake.reply(toolCall('update_attention_item', { itemId: 'a1', status: 'promoted' }), text('Hm.'));
+    await say('promote it');
+    expect(fs.current.doc('attentionFindings', 'a1').status).toBe('open');
+  });
+
+  it('a list that cannot be read is said, never shown as empty', async () => {
+    item('a1', { detectedAt: null });
+    item('a4');
+    fake.reply(text('I could not read it.'));
+    await say('What is open?');
+    expect(sentAll()).toContain('It could not be read just now');
+  });
+});

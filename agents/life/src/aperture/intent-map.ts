@@ -10,6 +10,7 @@ export const INTENT_SURFACE_MAP: Record<string, string> = {
   'reconcile':              'pm.reconciliation-v1',
   'attention-importance':   'pm.attention-importance-v1',
   'attention-followthrough':'pm.attention-followthrough-v1',
+  'attention-settle':       'pm.attention-settle-v1',
   'meeting-triage':         'pm.meeting-triage-v1',
   'spam-filter':            'pm.spam-filter-v1',
   'emergency-monitor':      'pm.emergency-monitor-v1',
