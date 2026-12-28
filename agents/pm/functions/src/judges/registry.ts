@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import type Anthropic from '@anthropic-ai/sdk';
 import { keepEnds } from '../aperture/judge-text';
 import {
-  JUDGE_MODEL_ANTHROPIC, JUDGE_MAX_TOKENS, JUDGE_CLAIM_MAX_TOKENS, LIFE_QUALITY_JUDGE_TOOL,
+  JUDGE_MODEL_ANTHROPIC, JUDGE_MAX_TOKENS, CHAT_JUDGE_MAX_TOKENS, LIFE_QUALITY_JUDGE_TOOL,
   fullRubricHash, extractSnapshotGroundingDigest, buildClaimJudgeTool, buildJudgeClaim,
   type JudgeResult, type JudgeContextScope, type ClaimSpec,
 } from './quality';
@@ -186,24 +186,26 @@ export async function runDraftQualityJudge(
   }
 }
 
+// The judge thinks before it answers, and a model made to call one tool by name skips that. So it is told to call this one,
+// not made to. Never ask for its reasoning in a field: Claude refuses the whole call (`reasoning_extraction`, 2026-12-27).
 export const CHAT_QUALITY_JUDGE_TOOL = strictTool({
   name: 'report_chat_quality',
   description: 'Report the continuous (0-10) quality score for this chat response.',
   input_schema: {
     type: 'object' as const,
     properties: {
-      score: {
-        type: 'number',
-        description: 'Continuous 0-10 quality score per the rubric anchors.',
-      },
-      rationale: {
-        type: 'string',
-        description: 'One-sentence rationale (will be persisted on the DimensionResult).',
-      },
+      rationale: { type: 'string', description: 'One sentence: what decided the score (persisted on the DimensionResult).' },
+      score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
     },
-    required: ['score', 'rationale'],
+    required: ['rationale', 'score'],
   },
 });
+
+/** Above what a chat turn sends (about 140,000 characters with two long emails read). Together they stay under the 100,000
+ *  tokens where Haiku 5.5 costs five times as much. */
+const CHAT_SYSTEM_CAP = 100_000;
+const CHAT_INPUT_CAP = 200_000;
+const CHAT_OUTPUT_CAP = 30_000;
 
 export async function runChatQualityJudge(
   rubric: string,
@@ -214,26 +216,28 @@ export async function runChatQualityJudge(
   judgeModel: string = JUDGE_MODEL_ANTHROPIC,
   claimSpec?: ClaimSpec,
   groundingFacts?: string,
+  question?: string,
 ): Promise<JudgeResult> {
   const start = Date.now();
   const effectiveRubric = claimSpec ? `${rubric}\n\n${claimSpec.instructions}` : rubric;
   const judgeTool = claimSpec ? buildClaimJudgeTool(CHAT_QUALITY_JUDGE_TOOL, claimSpec.kinds) : CHAT_QUALITY_JUDGE_TOOL;
-  const judgeMaxTokens = claimSpec ? JUDGE_CLAIM_MAX_TOKENS : JUDGE_MAX_TOKENS;
   const judgeUser =
     (groundingFacts ? `${groundingFacts}\n\n` : '') +
-    `─── RUPERT CHAT INPUT (system prompt + conversation history) ───\n\n` +
-    `[SYSTEM]\n${keepEnds(chatSystem, 12000, 6000)}\n\n` +
-    `[USER/HISTORY]\n${keepEnds(chatUser, 24000, 4000)}\n\n` +
-    `─── RUPERT'S RESPONSE THIS TURN ───\n\n${chatOutputText.slice(0, 8000)}\n\n` +
-    `Rate this response per the rubric. Return a single tool call.`;
+    `─── RUPERT CHAT INPUT (system prompt + conversation, with each tool call and its result) ───\n\n` +
+    `[SYSTEM]\n${keepEnds(chatSystem, CHAT_SYSTEM_CAP, CHAT_SYSTEM_CAP / 2)}\n\n` +
+    `[USER/HISTORY]\n${keepEnds(chatUser, CHAT_INPUT_CAP, CHAT_INPUT_CAP / 4)}\n\n` +
+    (question ? `─── THE LATEST MESSAGE, WHICH THE REPLY ANSWERS ───\n\n${question}\n\n` : '') +
+    `─── RUPERT'S RESPONSE THIS TURN ───\n\n${keepEnds(chatOutputText, CHAT_OUTPUT_CAP, CHAT_OUTPUT_CAP / 2)}\n\n` +
+    `Rate this response per the rubric. Answer only by calling report_chat_quality, once.`;
   try {
     const judgeResp = await client.messages.create({
       model:       judgeModel,
-      max_tokens:  judgeMaxTokens,
+      max_tokens:  CHAT_JUDGE_MAX_TOKENS,
       system:      effectiveRubric,
       messages:    [{ role: 'user', content: judgeUser }],
       tools:       [judgeTool as any],
-      tool_choice: { type: 'tool', name: 'report_chat_quality' } as any,
+      tool_choice: { type: 'auto' },
+      thinking:    { type: 'adaptive' } as any,
     });
     const latencyMs = Date.now() - start;
     const toolUse = (judgeResp.content as any[]).find((b: any) => b?.type === 'tool_use');
@@ -251,7 +255,7 @@ export async function runChatQualityJudge(
       servedModel:  judgeResp.model,
       rubricHash:    fullRubricHash(effectiveRubric),
       contextScope:  'full_generating_prompt',
-      groundingCaps: '24000',
+      groundingCaps: String(CHAT_INPUT_CAP),
       ...(claim ? { claim } : {}),
     };
   } catch (e: any) {

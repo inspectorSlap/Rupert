@@ -61,7 +61,7 @@ const SINGLE_SCORE_JUDGES = [
   {
     name: 'dashboard chat', surfaceId: 'pm.dashboard-chat-v1', intent: 'pm-dashboard-chat', producer: text('Three tickets are open.'), substrate: {},
     judgeSurfaceId: 'pm.dashboard-chat.quality-v1', dimension: 'chat_quality_judged', tool: 'report_chat_quality',
-    rubric: PM_DASHBOARD_QUALITY_RUBRIC, contextScope: 'full_generating_prompt', groundingCaps: '24000',
+    rubric: PM_DASHBOARD_QUALITY_RUBRIC, contextScope: 'full_generating_prompt', groundingCaps: '200000',
   },
 ];
 
@@ -175,6 +175,13 @@ describe('what each judge sees and how it is served', () => {
     expect(input.startsWith('[GROUNDING FACTS')).toBe(true);
     expect(input).toContain('slot: tue-10');
   });
+});
+
+it('the chat judge is sent room to think', async () => {
+  lens.reply(text('Settled.'), scoreCall('report_chat_quality', { score: 8, rationale: RATIONALE, assertions: [] }));
+  const { job } = await owedJob(lens, 'pm.gchat-chat-v1', { intent: 'gchat' });
+  await runJudgeJob(job, onLens(lens));
+  expect(lens.requests.at(-1)).toMatchObject({ toolChoice: { type: 'auto' }, vendorOptions: { thinking: { type: 'adaptive' } } });
 });
 
 describe('the gchat verdict and its claim', () => {

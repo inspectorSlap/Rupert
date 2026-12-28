@@ -34,6 +34,7 @@ export function judgeOn(client: any, job: JudgeJob): MediatedJudge {
               ...(p.tools ? { tools: p.tools } : {}),
               ...(p.tool_choice ? { toolChoice: p.tool_choice } : {}),
               ...(typeof p.max_tokens === 'number' ? { maxOutputTokens: p.max_tokens } : {}),
+              ...(p.thinking ? { vendorOptions: { thinking: p.thinking } } : {}),
             });
           } catch (err) {
             await closeLensClient(client);
@@ -43,6 +44,10 @@ export function judgeOn(client: any, job: JudgeJob): MediatedJudge {
           if (lr?.ok === false) {
             await closeLensClient(client);
             throw new Error(`judge call not ok: ${JSON.stringify(lr.error ?? {}).slice(0, 200)}`);
+          }
+          if (lr?.stopReason === 'refusal') {
+            await closeLensClient(client);
+            throw new Error(`the judge's model refused: ${lr.rawResponse?.stop_details?.category ?? 'no reason given'}`);
           }
           const blocks: any[] = Array.isArray(lr?.content) ? lr.content : [];
           return {
@@ -87,7 +92,7 @@ function runOne(job: JudgeJob, client: any): Promise<JudgeResult> {
     case 'classifier': return runClassifierQualityJudge(job.surfaceSystem, job.surfaceInput, job.output, client);
     case 'draft':      return runDraftQualityJudge(job.rubric ?? '', job.ticketStatus ?? 'unknown', job.output, client);
     case 'spam':       return runSpamQualityJudge(job.surfaceSystem, job.surfaceInput, job.output, client);
-    case 'chat':       return runChatQualityJudge(job.rubric ?? '', job.surfaceSystem, job.surfaceInput, job.output, client, undefined, job.claim, job.groundingFacts);
+    case 'chat':       return runChatQualityJudge(job.rubric ?? '', job.surfaceSystem, job.surfaceInput, job.output, client, undefined, job.claim, job.groundingFacts, job.question);
     default:           throw new Error(`no runner for judge kind ${job.kind}`);
   }
 }

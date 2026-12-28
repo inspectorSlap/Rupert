@@ -5,7 +5,8 @@ import { strictTool } from '../platform/strict-tools';
 export const JUDGE_MODEL_ANTHROPIC = 'claude-haiku-5-5';
 
 export const JUDGE_MAX_TOKENS      = 768;
-export const JUDGE_CLAIM_MAX_TOKENS = 1024;
+/** The chat judge's: room to think, which counts toward it. */
+export const CHAT_JUDGE_MAX_TOKENS  = 8192;
 
 export interface JudgeResult {
   ok:           boolean;
@@ -127,8 +128,7 @@ export function buildClaimJudgeTool(baseTool: { name: string; description: strin
     input_schema: {
       type: 'object' as const,
       properties: {
-        score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
-        rationale: { type: 'string', description: 'One-sentence rationale (persisted on the DimensionResult).' },
+        rationale: { type: 'string', description: 'One sentence: what decided the score (persisted on the DimensionResult).' },
         assertions: {
           type: 'array',
           description: 'Mechanically-checkable claims about the output being ungrounded/unsupported. [] if the output fabricates nothing. See the CLAIM HARNESS section of the instructions.',
@@ -143,8 +143,9 @@ export function buildClaimJudgeTool(baseTool: { name: string; description: strin
             required: ['kind'],
           },
         },
+        score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
       },
-      required: ['score', 'rationale', 'assertions'],
+      required: ['rationale', 'assertions', 'score'],
     },
   }) as any;
 }
