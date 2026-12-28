@@ -3,7 +3,9 @@
 // A call this file has no answer for is refused and recorded.
 const http = require('node:http');
 const { createHash, createHmac, randomUUID, sign } = require('node:crypto');
+const { answers } = require('./answers.cjs');
 const day = require('./day.cjs');
+const { listen } = require('./ports.cjs');
 const { pretend } = require('./pretend-model.cjs');
 
 const b64 = (value) => Buffer.from(value).toString('base64url');
@@ -124,7 +126,7 @@ class World {
       res.writeHead(reply.status, { 'content-type': reply.type ?? 'application/json', ...reply.headers });
       res.end(reply.body ?? '');
     });
-    return new Promise((ready) => this.server.listen(port, '127.0.0.1', ready));
+    return listen(this.server, port);
   }
 
   async pass(call, origin) {
@@ -181,8 +183,8 @@ class World {
       return reply;
     }
     if (this.model.kind !== 'pretend') return undefined;
-    const reply = pretend(body, this.model.scripted ?? day.answers);
-    this.record({ agent: call.agent, kind: 'model call', title: `${body.model}, pretend answer`, detail: JSON.stringify(reply.content).slice(0, 4000) });
+    const reply = pretend(body, this.model.scripted ?? answers);
+    this.record({ agent: call.agent, kind: 'model call', title: `${body.model}, scripted answer`, detail: JSON.stringify(reply.content).slice(0, 4000) });
     return json(reply);
   }
 

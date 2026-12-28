@@ -25,7 +25,7 @@ test('only the agents asked for start', () => {
 
 test('Life alone answers, builds his morning card and reports only himself', async (t) => {
   const local = await alone(t, 'life');
-  assert.match((await local.call('life', 'chatWithRupert', { message: 'How did I sleep?', sessionId: 'alone', history: [], source: 'dashboard' })).reply, /pretend answer/i);
+  assert.match((await local.call('life', 'chatWithRupert', { message: 'How did I sleep?', sessionId: 'alone', history: [], source: 'dashboard' })).reply, /^You slept/);
   await local.wake();
   await eventually('The morning push', async () => (await local.pushes()).find((p) => /Morning brief/.test(p.title)));
   const { agents } = (await local.store('life', 'signalOutputs/workload')).fields.current.mapValue.fields.value.mapValue.fields;

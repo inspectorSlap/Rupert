@@ -1,6 +1,7 @@
 // Gmail as Otto's mail libraries see it. What he sends is recorded and goes nowhere, and his inbox is always empty.
 // wall.cjs brings his connections here. They would be encrypted, and here they aren't: they never leave the computer.
 const net = require('node:net');
+const { listen } = require('./ports.cjs');
 const { readMime } = require('./world.cjs');
 
 const lines = (socket, each) => {
@@ -48,5 +49,4 @@ function imap() {
   });
 }
 
-const listen = (server, port) => new Promise((ready) => server.listen(port, '127.0.0.1', () => ready(server)));
 module.exports = { serveMail: (ports, record) => Promise.all([listen(smtp(record), ports.smtp), listen(imap(), ports.imap)]) };

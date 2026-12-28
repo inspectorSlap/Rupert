@@ -50,7 +50,9 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
   });
 
   await t.test('Life answers in chat', async () => {
-    assert.match((await chat('How did I sleep?', 'sleep')).reply, /pretend answer/i);
+    const { reply } = await chat('How did I sleep?', 'sleep');
+    assert.match(reply, /^You slept \d+h/);
+    assert.match(await chat('What is the capital of France?', 'sleep').then((r) => r.reply), /scripted answers/);
   });
 
   await t.test('Life\'s database opens to the operator\'s sign-in and to nobody signed out', async () => {
@@ -60,11 +62,11 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
   });
 
   await t.test('a client data question crosses the Exchange to PM, reads the database and returns through Python', async () => {
-    const { reply } = await chat(local.day.question, 'sales');
-    assert.match(reply, /Compass.*5253197.*Harbor.*7300763/s);
+    const { reply } = await chat(local.day.SALES, 'sales');
+    assert.match(reply, /Harbor.*7,300,763.*Compass.*5,253,197/s);
     assert.ok(local.calls.some((r) => r.agent === 'exchange' && r.name === 'postCommand'), 'the Exchange carried it');
     assert.ok(local.calls.some((r) => r.agent === 'pm' && r.name === 'pmAnalytics'), 'PM answered it');
-    for (const name of ['life', 'exchange']) assert.doesNotMatch(JSON.stringify(await local.dump(name)), /5253197|7300763/, `client rows were kept in ${name}`);
+    for (const name of ['life', 'exchange']) assert.doesNotMatch(JSON.stringify(await local.dump(name)), /5,?253,?197|7,?300,?763/, `client rows were kept in ${name}`);
   });
 
   await t.test('a setup code signs the kiosk in once, and what the child writes becomes an email', async () => {
@@ -99,6 +101,8 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
     await eventually('The morning push', async () => (await local.pushes()).find((p) => /Morning brief/.test(p.title)));
     assert.equal((await local.wake()).wakeupDetected, false, 'the second sync is not another wake-up');
     assert.equal((await local.pushes()).filter((p) => /Morning brief/.test(p.title)).length, 1);
+    await local.job('life', 'lifeStatusHeartbeat');
+    assert.doesNotMatch(JSON.stringify(await local.store('life', 'signalOutputs/workload')), /No wake for|no step records/, 'the health page no longer waits for a wake-up');
   });
 
   await t.test('every scheduled job runs', async () => {
@@ -155,6 +159,6 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
     assert.deepEqual((await Promise.all(Object.values(ports).map(listening))).filter(Boolean), []);
     local = await start({ port: Number(process.env.RUPERT_LOCAL_PORT || 4600), model: { kind: 'pretend' }, build: false, say: () => {} });
     assert.deepEqual(local.records.filter((r) => /ticket|draft|refused/.test(r.kind)), []);
-    assert.match((await chat('How did I sleep?', 'again')).reply, /pretend answer/i);
+    assert.match((await chat('How did I sleep?', 'again')).reply, /^You slept/);
   });
 });

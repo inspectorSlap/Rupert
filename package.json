@@ -8,8 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "demo": "node scripts/local/demo.cjs",
     "local": "node scripts/local/run.cjs",
-    "test:local": "node --test scripts/stage-iam.test.mjs scripts/local/report.test.cjs scripts/local/check.cjs && node --test scripts/local/alone.cjs",
+    "test:local": "node --test scripts/stage-iam.test.mjs scripts/local/report.test.cjs scripts/local/demo.test.cjs scripts/local/check.cjs && node --test scripts/local/alone.cjs",
     "build": "node scripts/sync-model-policy.mjs --check && npm --prefix agents/exchange run build -w sdk && npm --prefix agents/exchange run build -w functions && npm --prefix agents/life run build && npm --prefix agents/pm/functions run build && npm --prefix agents/home/functions run build && npm --prefix agents/otto/functions run build && npm --prefix agents/otto/kiosk run build",
     "test": "npm --prefix agents/life test && npm --prefix agents/pm/functions test && npm --prefix agents/home/functions test && npm --prefix agents/otto/functions test && npm --prefix agents/otto/kiosk test && npm --prefix agents/exchange test -w functions"
   }

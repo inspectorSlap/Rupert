@@ -1,5 +1,6 @@
-// Stands in for Claude, so a local run is free. It fills in a tool the caller requires and otherwise says it is a
-// pretend answer. It proves the plumbing, never the quality of an answer: use --model claude or --model lens for that.
+// Stands in for Claude, so a local run is free. answers.cjs has what it says. Anything not there gets the tool the caller
+// requires, filled in, or a line saying no model was asked. It proves the plumbing, never the quality of an answer: use
+// --model claude or --model lens for that.
 const asText = (content) => (typeof content === 'string' ? content : (content ?? []).filter((b) => b.type === 'text').map((b) => b.text).join('\n'));
 
 function fill(schema = {}, name = '') {
@@ -29,8 +30,7 @@ function requiredTool(body) {
 /** `scripted(body)` may return a whole answer: { text } or { tool, input }. */
 function pretend(body, scripted = () => undefined) {
   const tool = requiredTool(body);
-  const asked = asText([...(body.messages ?? [])].reverse().find((m) => m.role === 'user' && asText(m.content))?.content).trim();
-  const answer = scripted(body) ?? (tool ? { tool: tool.name, input: fill(tool.input_schema) } : { text: `This is a pretend answer from the local run, so no model was asked. The question was: "${asked.slice(-300)}"` });
+  const answer = scripted(body) ?? (tool ? { tool: tool.name, input: fill(tool.input_schema) } : { text: 'No model is connected to this run, so this is a stand-in for its answer.' });
   return {
     id: `msg_local_${Date.now()}`, type: 'message', role: 'assistant', model: body.model, stop_sequence: null,
     stop_reason: answer.tool ? 'tool_use' : 'end_turn',

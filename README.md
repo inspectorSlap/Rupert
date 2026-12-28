@@ -1,11 +1,29 @@
 # Rupert.
 
-Rupert is an open-source framework for building your own swarm of personal AI agents. You decide what each agent looks after, which accounts it can use, and what it can share with the others.
+Rupert is an open-source framework for building your own swarm of personal AI agents. He works even when you're not talking to him: he watches what you connect, notices what changed, and reaches you when something needs you. You run him in your own accounts, and decide what each agent looks after, what it can use and what it can share.
+
+[Try it](#try-it) · [What he has done](#what-mine-has-done) · [How it fits together](docs/architecture.md) · [Common questions](#common-questions) · [Build an agent](agents/exchange/README.md#add-an-agent)
+
+## Try it
+
+Run the whole swarm on your computer, with invented data. It's free, and needs no account and no key.
+
+```sh
+git clone https://github.com/inspectorSlap/Rupert.git
+cd Rupert
+npm run demo
+```
+
+You need Node 22, Java 21 and the [Firebase CLI](https://firebase.google.com/docs/cli). The demo tells you if one is missing, installs the rest and prints the address of a control page. Press **Wake up** there and Rupert sends the morning card. Send in a client's email, and watch it become a ticket and then a drafted reply. Ctrl+C stops it and deletes the data.
+
+The agents, their database and the messages between them are real. The answers are scripted, because no model is connected. To hear from a real one, [use your own key](docs/install.md#real-answers).
+
+## What mine has done
 
 These aren't hypothetical. My own Rupert did each of these without being asked:
 
 - **He connects the dots.** My weight and resting heart rate were up, my HRV was down and I kept waking at night. He saw that I'd eaten out three times that week, which I rarely do. My [morning brief](agents/life/README.md#inside-a-morning-brief) gave the likely reason along with the numbers. His briefs also say how sure he is and what would change his mind.
-- **He thinks ahead.** I was still at Legoland. Rupert saw a flood alert between me and home, knew the park closed soon, and worked out that I'd be driving into it. So he sent a push. Nobody had told him to watch for floods, or for closing time.
+- **He thinks ahead.** In July I was at Legoland. Rupert saw a flood alert between me and home, knew the park closed soon, and worked out that I'd be driving into it. So he sent a push. I had given him the weather and my location. Putting them together with closing time was his own idea.
 - **He sounds like me.** Life learned how I write from the work mail I've sent. When a client asks for something, PM starts from that voice, adjusts it for this client and this situation, and leaves the reply as a draft for me to send.
 
 ![Life's web app. The morning brief names four readings that moved together, rules out work, points to three late dinners, and says how sure he is and what would confirm it. Beside it, a question in chat and the answer.](docs/pictures/morning-brief.webp)
@@ -30,7 +48,7 @@ These agents give you a working starting point. Every one is optional. Run one a
 
 [Rupert Surfaces](surfaces/README.md) gives the swarm a place in your house. Send a recipe from your phone to a kitchen tablet, save a lighting scene from the wall or see who rang the doorbell. [Try a room on your computer](surfaces/docs/build/2-try-it.md).
 
-Curious how far a swarm can grow? [Explore the interactive map of the author’s own Rupert](https://briankerrigan.us/rupert-swarm-architecture/) on a larger screen. It goes beyond what ships here, with [private extensions](docs/private-extensions.md). You can build your own. [Building Rupert. An Engineering Log.](https://briankerrigan.us/building-rupert/) tells how it was built.
+Curious how far a swarm can grow? [Explore the interactive map of the author’s own Rupert](https://briankerrigan.us/rupert-swarm-architecture/) on a larger screen. It goes beyond what ships here, with [private extensions](docs/private-extensions.md). You can build your own. [Building Rupert](https://briankerrigan.us/building-rupert/) is the engineering log.
 
 ## What would you add?
 
@@ -41,22 +59,6 @@ If you just want to ask “When did I last water the tomatoes?”, a [chat tool]
 ![Four screens: Life's Data page with health, weather, places and work, PM's pipeline of client requests, Otto's circuit puzzle with one ceiling light red and the other purple, and a photo of a tablet with light controls in a printed stand.](docs/pictures/around-the-house.webp)
 
 *Life's Data page, PM's pipeline, a circuit that runs the ceiling lights, and a real tablet in its printed stand. The other three show invented data.*
-
-## Try it on your computer
-
-Try the included swarm on your computer with invented data. The local run serves a control page, two web apps and a child’s kiosk. It captures email, tickets and pushes so you can follow the work from one agent to the next. The default run is free and needs no accounts.
-
-You need Node 22, Java 21 and the [Firebase CLI](https://firebase.google.com/docs/cli). From a clone of this repository:
-
-```sh
-for p in agents/life agents/pm/functions agents/home/functions agents/otto/functions agents/otto/kiosk agents/exchange; do npm --prefix "$PWD/$p" ci; done
-firebase setup:emulators:firestore
-npm run local
-```
-
-Open the control page at <http://127.0.0.1:4600>. Press **Wake up** to get a morning card, or send in one of the emails and watch it become a ticket. The page links to Rupert's app, the PM dashboard and Otto's kiosk. Press Ctrl+C to stop and delete the data.
-
-The default run uses scripted answers. [Install](docs/install.md) shows how to try a real model, enable Python and client data questions with Docker, or change the ports.
 
 ## Documentation
 
@@ -77,6 +79,18 @@ The default run uses scripted answers. [Install](docs/install.md) shows how to t
 | Change the code | [Contributing](CONTRIBUTING.md) and [Testing](docs/testing.md) |
 
 Explore the included components in detail — [Life](agents/life/README.md), [PM](agents/pm/README.md), [Home](agents/home/README.md), [Otto](agents/otto/README.md) and [Exchange](agents/exchange/README.md).
+
+## Common questions
+
+- **Which models can he use?** With your own Anthropic key, Claude. Through a [lens](docs/models.md), a gateway that carries his calls, each feature can use a model from Anthropic, OpenAI, Google or xAI. In mine, Claude does most of the work and Grok scores how PM sorts mail.
+- **What does he cost?** There's no fixed price. It depends on what you connect, how sensitive you make his thresholds and which models you pick. Mine, with everything on, uses about $30 a month in model calls, and more when I give him a lot of transcripts. With little mail and strict thresholds, most of his checks find nothing and call no model. Google Cloud is billed separately.
+- **Where does my data go?** Each agent keeps its own data, in your own Google Cloud project. What a feature needs for an answer, such as an email or last night's sleep, goes to the model provider you chose. PM also sends mail text to Google's Vertex AI, to find past replies like the one he's drafting. [Who can see what](docs/architecture.md#who-can-see-what)
+- **Does he run locally?** The demo does. Your own swarm runs on Firebase and Google Cloud, and the [house](surfaces/README.md) part runs on a Raspberry Pi at home.
+- **Can I use Ollama?** Not without some code. Life takes [a model caller of your own](docs/extending.md). In PM, Home and Otto you would change the caller.
+- **Will he send email by himself?** Not unless you turn it on. PM writes drafts, and you send them.
+- **Do I need every agent?** No. Any one of them [works alone](docs/architecture.md#choose-your-agents).
+- **Do I need Holonograph?** No. I make it: it's my company's paid lens, and Holonoport is the free one. Rupert works without either.
+- **How long has this been in use?** I've used mine since before July 2026, when I published [timestamped records](https://github.com/inspectorSlap/attestations) of an email he got wrong and how the fix was measured. This repository is new, so its history is short.
 
 ## Running your own swarm
 
