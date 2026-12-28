@@ -2,6 +2,7 @@ import { settings } from '../profile/settings';
 import { he } from '../profile/pronouns';
 import type { DayContext } from '../brain/day-context';
 import type { CalEvent } from './gather';
+import { HERE } from '../platform/here';
 import { clockOf } from '../platform/local-time';
 
 export type Load = 'light' | 'normal' | 'heavy' | 'very-heavy';
@@ -50,7 +51,7 @@ export function clock(t: string): string {
 const hrs = (min: number) => `${Math.round(min / 6) / 10} h`;
 const LABEL: Record<PmLevel, string> = { light: 'LIGHT', normal: 'normal', heavy: 'HEAVY', 'very-heavy': 'VERY HEAVY', 'no-baseline': 'no baseline yet' };
 const etMinutes = (iso: string): number => {
-  const at = clockOf(iso, settings.static.timezone)!;
+  const at = clockOf(iso, HERE)!;
   return at.hour * 60 + at.minute;
 };
 

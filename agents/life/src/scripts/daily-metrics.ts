@@ -1,5 +1,5 @@
+import { HERE } from '../platform/here';
 import { clockOf, type When } from '../platform/local-time';
-import { settings } from '../profile/settings';
 import { ScriptContext, ScriptDoc } from './types';
 
 function smoothStep(t: number): number {
@@ -7,7 +7,7 @@ function smoothStep(t: number): number {
 }
 
 function localMinutes(at: When): number | null {
-  const c = clockOf(at, settings.static.timezone);
+  const c = clockOf(at, HERE);
   return c && c.hour * 60 + c.minute;
 }
 

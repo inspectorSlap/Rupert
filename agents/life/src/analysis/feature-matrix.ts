@@ -1,6 +1,7 @@
 import { settings } from '../profile/settings';
 import { SignalReader } from '../signals/reader';
 import { startOfDay } from '../utils/date';
+import { HERE } from '../platform/here';
 import { clockOf, localDay, weekdayOf } from '../platform/local-time';
 
 export const SAMSUNG_RING_START = settings.firstRingFrom;
@@ -44,7 +45,7 @@ export const MATRIX_COLUMNS: Record<string, string> = {
 
 const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 const localMinutes = (iso: string | null | undefined) => {
-  const at = clockOf(iso, settings.static.timezone);
+  const at = clockOf(iso, HERE);
   return at && at.hour * 60 + at.minute;
 };
 const fromSix = (min: number | null) => (min == null ? null : (min - 18 * 60 + 1440) % 1440);
@@ -126,7 +127,7 @@ export async function buildFeatureMatrix(opts: { asOf: string; from?: string; in
     r.life_event_severity = Math.max(0, ...v.value.events.map(e => e.severity ?? 0)) || null;
   }
   for (const s of loc.value.stops as any[]) {
-    const d = s.arrivedAt ? localDay(s.arrivedAt, settings.static.timezone) : null;
+    const d = s.arrivedAt ? localDay(s.arrivedAt, HERE) : null;
     const r = d ? row(d) : null; if (!r) continue;
     r.stops = (Number(r.stops) || 0) + 1;
     const places = new Set(String(r._places ?? '').split('|').filter(Boolean)); if (s.placeName) places.add(String(s.placeName));

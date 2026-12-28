@@ -15,10 +15,10 @@
 //          window.renderMarkdown (shared with app.js for brief + insight cards, B7).
 
 import { esc } from './utils.js';
-import { addDays, localDay, sayWhen } from './local-time.js';
+import { addDays, HERE, localDay, sayWhen } from './local-time.js';
 import { renderMarkdown } from './markdown.js';
 
-const TZ = 'America/New_York';
+const TZ = HERE;
 
 const STORAGE_KEY  = 'rupert_chat_v1';          // the running conversation's messages
 const CONV_ID_KEY  = 'rupert_chat_conv_id';     // its conversation id (until Clear)

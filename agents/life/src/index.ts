@@ -1,6 +1,5 @@
 import './source-maps';
 import './function-defaults';
-import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { createSignal } from './signals/store';
 import { getPendingReminders, markReminderNotified, updateInsightScore } from './firestore/db';
 import { seedHrvSolarProgram, listPrograms } from './research/programs';
@@ -55,7 +54,7 @@ import { runHouseholdCheck } from './household/check';
 import { configureLifeProvider } from './platform/providers';
 import { sweepJudgeJobs } from './judges/queue';
 import { usesLens } from './judges/trigger';
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { HttpsError, onCall, onDocumentCreated, onDocumentWritten, onMessagePublished, onRequest, onTaskDispatched } from './platform/functions';
 import { requireOperator } from './platform/operator-auth';
 import { answerQuestion, type QueuedBug } from './chat/rupert';
 import { ChatTurn } from './chat/progress';
@@ -72,14 +71,12 @@ import { pollRing, backfillUltrahuman } from './ingest/ultrahuman';
 import { repairLocationStops } from './ingest/location-repair';
 import { ingestPrusaSnapshot, backfillPrintJobsFromReadings } from './ingest/prusa-jobs';
 import { ingestAiUsage as ingestAiUsageImpl } from './ingest/ai-usage';
-import { onRequest } from 'firebase-functions/v2/https';
 import { handleHealthIngest } from './ingest/bridge';
 import { handleHealthBackfill } from './ingest/backfill';
 import { handleBodyDataIngest } from './ingest/body';
 import { isBridgeAuthed } from './platform/bridge-auth';
 import * as logger from 'firebase-functions/logger';
 import { jobFailed, scheduledJob } from './platform/jobs';
-import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { randomUUID } from 'crypto';
 import { RUNTIME_OPTIONS, ALL_SECRETS } from './config';
 import { runBrainTick } from './brain/tick';
@@ -93,6 +90,7 @@ import { workQuestion } from './platform/pm-analytics';
 
 configureLifeProvider();
 import { includePersonalWarehouse } from './platform/personal-warehouse';
+import { HERE } from './platform/here';
 import { clockOf } from './platform/local-time';
 import { daysAgo } from './utils/date';
 includePersonalWarehouse();
@@ -279,7 +277,7 @@ export const pollUltrahuman = scheduledJob(
     timeoutSeconds: 120,
   },
   async () => {
-    const full = clockOf(new Date(), settings.static.timezone)!.minute === 0;
+    const full = clockOf(new Date(), HERE)!.minute === 0;
     const dates = full ? [etDate(-1), etDate(0)] : [etDate(0)];
     const results = await pollRing(dates, { lightOnly: !full });
     logger.info('pollUltrahuman: done', { full, results });
@@ -1648,7 +1646,6 @@ export const decidePendingScript = onCall(
   }
 );
 
-import { onTaskDispatched } from 'firebase-functions/v2/tasks';
 import { deleteExpiredReport } from './platform/pm-report';
 
 export const expirePmReport = onTaskDispatched<{name:string}>(

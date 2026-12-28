@@ -17,9 +17,10 @@ import { summarizeRecentVisits, RECENT_LOOKBACK_DAYS, type RecentStop, type Rece
 import { getLocationSettings } from '../location/settings';
 import { readHouseholdForBrief, type HouseholdForBrief } from '../household/read';
 import { pastClasses, type HouseholdDayRecord, type HouseholdNote, type PastClass } from '../household/brief-block';
+import { HERE } from '../platform/here';
 import { addDays, localDay, sayWhen } from '../platform/local-time';
 
-const TZ = settings.static.timezone;
+const TZ = HERE;
 
 export const HRV_CLEAN_FROM = settings.cleanStart;
 export { addDays };

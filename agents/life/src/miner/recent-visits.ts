@@ -1,6 +1,6 @@
-import { settings } from '../profile/settings';
 import { etDate } from '../brain/freshness';
 import { placeLabel, type PlaceSource } from '../location/stop-identity';
+import { HERE } from '../platform/here';
 import { daysBetween, sayWhen } from '../platform/local-time';
 
 export const RECENT_WEEK_DAYS = 7;
@@ -67,7 +67,7 @@ export function summarizeRecentVisits(stops: RecentStop[], date: string): Recent
   return { date, places: rows, unnamed };
 }
 
-const clock = (iso: string) => sayWhen(iso, settings.static.timezone, 'time');
+const clock = (iso: string) => sayWhen(iso, HERE, 'time');
 
 export function formatRecentVisits(rv: RecentVisits | null | undefined): string {
   if (!rv) return 'RECENT PLACES: not available (the location read failed).';

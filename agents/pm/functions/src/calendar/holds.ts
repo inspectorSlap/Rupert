@@ -1,3 +1,4 @@
+import { zoneAt } from '../platform/local-time';
 import * as logger from 'firebase-functions/logger';
 import { getCalendarApi } from '../gmail/auth';
 import { AvailableSlot } from './reader';
@@ -34,8 +35,8 @@ export async function placeHolds(input: PlaceHoldsInput): Promise<PlacedHold[]> 
           description:  `Tentative hold placed by Rupert while awaiting the meeting invite.\n` +
                         `Meeting ID: ${input.meetingId}${input.threadId ? `\nThread: ${input.threadId}` : ''}\n` +
                         `Released automatically when the meeting is booked/declined or on the expiry sweep.`,
-          start:        { dateTime: slot.start, timeZone: tz },
-          end:          { dateTime: slot.end,   timeZone: tz },
+          start:        { dateTime: slot.start, timeZone: zoneAt(slot.start, tz) },
+          end:          { dateTime: slot.end,   timeZone: zoneAt(slot.end, tz) },
           status:       'tentative',
           transparency: 'opaque',
           extendedProperties: {
@@ -81,7 +82,7 @@ export async function releaseAllHolds(): Promise<number> {
 
 export async function releaseHoldsToday(tz: string, now: Date = new Date()): Promise<number> {
   const { timeMin, timeMax } = operatorDayWindow(tz, now);
-  return deleteHoldsMatching({ privateExtendedProperty: 'rupertHold=true', timeMin, timeMax }, `today holds (${tz})`);
+  return deleteHoldsMatching({ privateExtendedProperty: 'rupertHold=true', timeMin, timeMax }, `today holds (${zoneAt(new Date(), tz)})`);
 }
 
 export function operatorDayWindow(tz: string, now: Date = new Date()): { timeMin: string; timeMax: string } {

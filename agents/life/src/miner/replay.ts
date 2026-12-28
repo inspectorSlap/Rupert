@@ -1,4 +1,3 @@
-import { settings } from '../profile/settings';
 import { db } from '../firestore/admin';
 import { COL } from '../firestore/collections';
 import { gather, type Gathered } from './gather';
@@ -9,6 +8,7 @@ import { writeCard, type Card } from './writer';
 import type { Investigation } from './investigate';
 import type { PhaseRecord } from './record';
 import { childFromStored } from '../household/stored';
+import { HERE } from '../platform/here';
 import { localDay } from '../platform/local-time';
 
 const savedGather = (g: Gathered): Gathered => (g.household
@@ -30,7 +30,7 @@ export async function replayFrom(date: string, from: ReplayFrom, opts: { leads?:
     usedSaved.push(phase);
     return rec.data as T;
   };
-  const today = localDay(new Date(), settings.static.timezone);
+  const today = localDay(new Date(), HERE);
 
   const g0: Gathered = from === 'gather' ? await gather(date) : savedGather(need<Gathered>('gather'));
   const g: Gathered = opts.workDay === undefined ? g0 : { ...g0, workload: { health: null, pendingItems: null, escalations: null, qualityFailures: null, components: null, attention: null, ...(g0.workload ?? {}), workDay: opts.workDay } };

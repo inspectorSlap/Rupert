@@ -3,9 +3,10 @@ import { SignalReader } from '../signals/reader';
 import { LATE_NIGHT, busyLevel } from '../environment/adapters/github';
 import { humanCalendarTitle } from '../otto/person-title';
 import { isJob, rollup } from '../swarm/health-parts';
+import { HERE } from '../platform/here';
 import { addDays, localDay, sayWhen } from '../platform/local-time';
 
-const TZ = settings.static.timezone;
+const TZ = HERE;
 const etDay = (iso: string) => localDay(iso, TZ);
 const etTime = (iso: string) => sayWhen(iso, TZ, 'time');
 

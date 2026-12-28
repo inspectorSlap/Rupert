@@ -13,7 +13,7 @@ import { SchedulingRequestSchema, BookingConfirmSchema, TicketCreateSchema, pars
 import { readBookingOptions, saveBookingProposal, requireBookingProposal } from './booking-proposals';
 import { approveBooking, bookingId, runBookingOperation, type BookingProgress } from '../calendar/booking-operations';
 import { zone } from '../profile/settings';
-import { sayWhen } from '../platform/local-time';
+import { sayWhen, zoneAt } from '../platform/local-time';
 
 async function postToExchange(type: string, payload: Record<string, unknown>): Promise<boolean> {
   const apiKey = await exchangeApiKey().catch(() => '');
@@ -182,7 +182,7 @@ export async function handleBookingConfirm(input: unknown): Promise<BookingProgr
   await approveBooking(id, bookingId('swarm-approval', JSON.stringify(payload)), {
     source: 'swarm',
     calendar: {
-      title, startTime: payload.slotStart, endTime: payload.slotEnd, timeZone: zone,
+      title, startTime: payload.slotStart, endTime: payload.slotEnd, timeZone: zoneAt(payload.slotStart, zone),
       attendees: attendeeEmails, description: payload.context,
     },
     zoom: 'none',

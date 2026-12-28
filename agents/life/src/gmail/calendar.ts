@@ -1,7 +1,7 @@
-import { settings } from '../profile/settings';
 import { getPersonalCalendarApi } from './auth';
 import * as logger from 'firebase-functions/logger';
 import { humanCalendarTitle } from '../otto/person-title';
+import { HERE } from '../platform/here';
 import { sayWhen } from '../platform/local-time';
 
 export interface PersonalCalendarEvent {
@@ -53,9 +53,9 @@ export function buildPersonalCalendarContext(events: PersonalCalendarEvent[]): s
 
   const lines = events.map(e => {
     if (e.isAllDay) {
-      return `- ${sayWhen(e.start.slice(0, 10), settings.static.timezone, 'day')} (all day): "${humanCalendarTitle(e.title)}"`;
+      return `- ${sayWhen(e.start.slice(0, 10), HERE, 'day')} (all day): "${humanCalendarTitle(e.title)}"`;
     }
-    return `- ${sayWhen(e.start, settings.static.timezone, 'day-time')}–${sayWhen(e.end, settings.static.timezone, 'time')}: "${humanCalendarTitle(e.title)}"${e.location ? ` @ ${e.location}` : ''}`;
+    return `- ${sayWhen(e.start, HERE, 'day-time')}–${sayWhen(e.end, HERE, 'time')}: "${humanCalendarTitle(e.title)}"${e.location ? ` @ ${e.location}` : ''}`;
   });
 
   return ['=== PERSONAL CALENDAR (next 7 days) ===', ...lines].join('\n');

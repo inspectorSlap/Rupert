@@ -1,5 +1,4 @@
 import { chosenWake } from '../signals/wake-sources';
-import { settings } from '../profile/settings';
 import { db } from '../firestore/admin';
 import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
@@ -8,6 +7,7 @@ import { loadExchangeChecks, summarizeExchange, exchangeComponent, type Exchange
 import { readLensHealth } from './lens-heartbeat';
 import { probeAnthropic } from '../platform/model-policy';
 import type { HealthComponent, HealthStatus } from './health-parts';
+import { HERE } from '../platform/here';
 import { localDay, sayWhen } from '../platform/local-time';
 
 export type { HealthComponent, HealthStatus } from './health-parts';
@@ -51,7 +51,7 @@ export function briefComponent(b: { date: string | null; deliverOk: boolean | nu
   return { id: 'morning_brief', category: 'service', status: 'green', detail: `Morning brief ${b.date}: delivered`, checkedAt };
 }
 
-const etClock = (iso: string) => sayWhen(iso, settings.static.timezone, 'weekday-time');
+const etClock = (iso: string) => sayWhen(iso, HERE, 'weekday-time');
 
 export const WAKE_OVERDUE_MIN = 180;
 export function wakeComponent(x: { sessionDate: string | null; endTime: string | null; totalMin: number | null; wakeConfirmedEnd: string | null; armMin: number; phoneStepsAt: string | null; countsSteps?: boolean }, nowMs: number): HealthComponent {
@@ -177,7 +177,7 @@ export async function lifeComponents(nowMs = Date.now()): Promise<HealthComponen
     const failedPhases = ['gather', 'leads', 'investigate', 'write'].filter(p => v3[p] && v3[p].ok === false);
     const wake = (await db.collection(COL.tick_queue).doc(`wake-${doc.id}`).get()).data() ?? {};
 
-    const day = (n: number) => localDay(nowMs - n * 864e5, settings.static.timezone);
+    const day = (n: number) => localDay(nowMs - n * 864e5, HERE);
     const missed: string[] = [];
     for (const d of [day(3), day(2), day(1)]) {
       const sl = await SignalReader.day('sleep', d).catch(() => null);
@@ -189,13 +189,13 @@ export async function lifeComponents(nowMs = Date.now()): Promise<HealthComponen
       failedPhases, wakeStatus: wake.status ?? null, wakeError: wake.error ?? null, missed }, nowMs)];
   });
   await safe('daily_rollups', async () => {
-    const day = (n: number) => localDay(nowMs - n * 864e5, settings.static.timezone);
+    const day = (n: number) => localDay(nowMs - n * 864e5, HERE);
     const got = new Set<string>();
     for (const sig of ['weather', 'solar'] as const) for (const r of (await SignalReader.daily(sig, { from: day(2), to: day(1) }).catch(() => [])) ?? []) got.add(r.key);
     const [y, b] = [got.has(day(1)), got.has(day(2))];
     // The first report ever made wrote this down for each job that hadn't run yet, so the earliest is when this installation began.
     const watchedSince = (await db.collection(COL.scheduledJobs).orderBy('watchedSince').limit(1).get()).docs[0]?.get('watchedSince');
-    const since = typeof watchedSince === 'number' ? localDay(watchedSince, settings.static.timezone) : null;
+    const since = typeof watchedSince === 'number' ? localDay(watchedSince, HERE) : null;
     return [rollupComponent({ yesterday: day(1), dayBefore: day(2), haveYesterday: y, haveDayBefore: b, since }, nowMs)];
   });
   await safe('wake', async () => {

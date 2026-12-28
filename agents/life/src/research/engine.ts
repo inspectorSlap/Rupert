@@ -15,6 +15,7 @@ import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
 import { scrubStoredRuleText, resolveRuleTokens } from '../scripts/threshold-render';
 import { loadSolarRules } from './solar-overnight-store';
+import { HERE } from '../platform/here';
 import { localIso } from '../platform/local-time';
 import { daysAgo, localDate } from '../utils/date';
 export interface AiFindings {
@@ -139,7 +140,7 @@ async function getRecentSignalEvents(windowHours: number): Promise<any[]> {
     return {
       signalName:  data.signalName,
       triggered:   data.triggered,
-      firedAt:     localIso(data.createdAt, installation.static.timezone) || null,
+      firedAt:     localIso(data.createdAt, HERE) || null,
     };
   });
 }

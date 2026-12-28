@@ -1,4 +1,3 @@
-import { settings } from '../profile/settings';
 import { z } from 'zod';
 import * as logger from 'firebase-functions/logger';
 import { saveHealthConnectSleep, saveHrvReadings, saveDailyMetrics, saveRawIngest, recordCurrentHr, saveStepRecords } from './health-store';
@@ -12,6 +11,7 @@ import { reverseGeocode } from '../utils/geocoding';
 import { COL } from '../firestore/collections';
 import { replacing } from '../firestore/replace';
 import { RAW } from '../signals/raw-collections';
+import { HERE } from '../platform/here';
 import { localDay } from '../platform/local-time';
 const HrvReadingSchema = z.object({
   timestamp: z.string(),
@@ -116,7 +116,7 @@ export async function handleHealthIngest(req: { body: any }): Promise<{ status: 
     const distMeters = haversineMeters(lat, lng, HOME_LAT!, HOME_LNG!);
     const atHome     = distMeters <= HOME_RADIUS_METERS;
     const now        = new Date().toISOString();
-    const todayDate  = localDay(new Date(), settings.static.timezone);
+    const todayDate  = localDay(new Date(), HERE);
 
     if (locationType === 'checkin') {
       const geo = atHome ? null : await reverseGeocode(lat, lng).catch(() => null);

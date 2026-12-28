@@ -35,7 +35,7 @@ import { withWispr } from '../wispr/meetings';
 import { WisprNotConnected } from '../wispr/auth';
 import { settings, op, org, ex, zone, isValidTimeZone } from '../profile/settings';
 import { meetingService, savedMeetingService } from '../conference/services';
-import { clockOf, daysBetween, fromClock, instantOf, localDay, sayWhen } from '../platform/local-time';
+import { clockOf, daysBetween, fromClock, instantOf, localDay, sayWhen, zoneAt } from '../platform/local-time';
 
 export interface ChatResponse {
   text?: string;
@@ -392,7 +392,7 @@ const FIND_SLOTS_TOOL: Anthropic.Tool = {
       days:            { type: 'number',  description: `How many calendar days to search ahead (default 5). Pass the full window when ${op.name} requests a specific period: "next two weeks" → 14, "this week" → 5, "next week" → 7. Slots are automatically spread across different days — wider windows give better distribution.` },
       workdayStart:    { type: 'number',  description: 'Earliest hour to offer (24h local, default 9)' },
       workdayEnd:      { type: 'number',  description: 'Latest hour meetings can end (24h local, default 18)' },
-      timeZone:        { type: 'string',  description: `IANA timezone (default ${zone})` },
+      timeZone:        { type: 'string',  description: `IANA timezone. Omit for the one ${op.name} is in.` },
       excludeSlots:    { type: 'array', items: { type: 'string' }, description: `ISO start times of slots already shown to ${op.name}. Pass ALL previously offered slot start times when ${op.he} ${op.verb('asks', 'ask')} for different/more options so results never repeat.` },
     },
     required: ['durationMinutes'],
@@ -1264,6 +1264,7 @@ ${context}`;
           const start = resolveEventTime(input.startTime, tz);
           const end = resolveEventTime(input.endTime, tz);
           if (end.instant <= start.instant) throw new Error('The end time must follow the start time.');
+          const named = zoneAt(start.instant, tz);
           const weekday = checkWeekday(question, start.iso, tz);
           if (!weekday.match) throw new Error(`Date mismatch: ${weekday.resolvedDate} is ${weekday.resolvedWeekday}, but the request asked for ${weekday.requested}. Recompute the date and try again.`);
           const zoom = input.usePersonalRoom === true ? 'personal' : input[meetingService.linkInput] === true || attendees.length ? 'meeting' : 'none';
@@ -1274,12 +1275,12 @@ ${context}`;
           const recurrence = typeof input.recurrence === 'string' ? input.recurrence.slice(0, 500) : undefined;
           const previewId = await saveChatBookingPreview(bookingTurn, {
             source, zoom, personalZoomUrl, ...(zoom === 'none' ? {} : savedMeetingService()), ...(meeting ? { meeting: bookingMeetingDetails(id, meeting) } : {}),
-            calendar: { title, startTime: start.iso, endTime: end.iso, timeZone: tz, attendees, location, description, recurrence },
+            calendar: { title, startTime: start.iso, endTime: end.iso, timeZone: named, attendees, location, description, recurrence },
           }, meeting);
           return [
             '📋 Ready to create:',
             `• **${title}**`,
-            `• ${fmtDateTime(start.iso, tz)} – ${fmtTime(end.iso, tz)} ${zoneLabel(tz, start.instant)}`,
+            `• ${fmtDateTime(start.iso, named)} – ${fmtTime(end.iso, named)} ${zoneLabel(named, start.instant)}`,
             attendees.length ? `• Attendees: ${attendees.join(', ')}` : '• No external attendees',
             zoom !== 'none' ? `• ${meetingService.label}: ${personalZoomUrl || 'new meeting'}` : '',
             location ? `• Location: ${location}` : '',

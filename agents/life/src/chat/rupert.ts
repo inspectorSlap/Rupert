@@ -10,7 +10,7 @@ import { agentInUse } from '../swarm/in-use';
 import { updateProgram } from '../research/programs';
 import { SignalReader } from '../signals/reader';
 import { saveTrace } from '../firestore/traces';
-import { daysAgo, fmtDate, fmtDateTime, fmtNowET, localDate, fmtTime } from '../utils/date';
+import { daysAgo, fmtDate, fmtDateTime, fmtNowET, localDate, fmtTime, withZone, zoneSaid } from '../utils/date';
 import { addAnnotation } from '../research/annotations';
 import { createSignal, updateSignal, pauseSignal, archiveSignal, listAllSignals } from '../signals/store';
 import { runSignal } from '../signals/processor';
@@ -60,6 +60,7 @@ import { kpForecastPeak } from '../signals/solar-view';
 import { householdNote } from '../household/notes';
 import { SELF_AGENTS, selfSpec } from '../self/lookup';
 import { openChatTools, type ChatTurnContext, type ChatOutcome } from './extensions';
+import { HERE, zoneAt } from '../platform/here';
 import { localIso, toLocal } from '../platform/local-time';
 const DIRECTOR_SOURCE = 'director';
 function childMessageTool(parents: OttoParent[]): Anthropic.Tool {
@@ -812,9 +813,9 @@ export const TOOLS: Anthropic.Tool[] = [
         action:    { type: 'string', enum: ['list', 'set', 'remove'] },
         placeName: { type: 'string', description: "For 'set'/'remove': the confirmed place this routine points at (matched case-insensitively by name or alias)." },
         label:     { type: 'string', description: `Human label, e.g. '${installation.routineExample} pickup'.` },
-        days:      { type: 'array', items: { type: 'number' }, description: `${installation.timeZoneLabel} days: 0=Sun … 6=Sat. Weekdays = [1,2,3,4,5].` },
-        startTime: { type: 'string', description: `"HH:mm" ${installation.timeZoneLabel} window start.` },
-        endTime:   { type: 'string', description: `"HH:mm" ${installation.timeZoneLabel} window end.` },
+        days:      { type: 'array', items: { type: 'number' }, description: `Local days: 0=Sun … 6=Sat. Weekdays = [1,2,3,4,5].` },
+        startTime: { type: 'string', description: `"HH:mm" window start, on the clock of the place itself.` },
+        endTime:   { type: 'string', description: `"HH:mm" window end, on the same clock.` },
         radiusM:   { type: 'number', description: 'How near the stop must be to the place to count (default 500 m — generous for a school + its pickup lanes).' },
         id:        { type: 'string', description: "For 'remove': exact routine id from 'list'." },
       },
@@ -823,7 +824,7 @@ export const TOOLS: Anthropic.Tool[] = [
   },
 ];
 
-const localClock = (iso: string): string => `${fmtTime(iso)} ${installation.timeZoneLabel}`;
+const localClock = (iso: string): string => withZone(fmtTime(iso), iso);
 
 async function handleGetHealth(include?: string[]): Promise<string> {
   const all = !include || include.length === 0;
@@ -856,7 +857,7 @@ async function handleGetHealth(include?: string[]): Promise<string> {
     date:  stepsV?.value.date ?? hrV?.value.date ?? recoveryV?.value.date ?? null,
     steps: stepsV?.value.steps ?? null, stepsBySource: stepsV?.value.stepsBySource,
     restingHeartRate: hrV?.value.restingHeartRate ?? null, currentHeartRate: hrV?.value.currentHeartRate ?? null,
-    currentHeartRateAt: localIso(hrV?.value.currentHeartRateAt, installation.static.timezone) || null,
+    currentHeartRateAt: localIso(hrV?.value.currentHeartRateAt, HERE) || null,
     ...(recoveryV?.value ?? {}),
   } : null;
   return JSON.stringify({ sleep, hrv: hrvSummary, bodyLatest, bodyHistory: bodyReadings, daily }, null, 0);
@@ -1339,7 +1340,7 @@ async function handleRunInlinePython(turn: string,
   }
 
   // The sandbox's own clock is UTC, so the local day and zone go in with the data.
-  const mergedInputs = toLocal({ today: localDate(Date.now()), time_zone: installation.static.timezone, ...sourceData, ...(inputs ?? {}) }, installation.static.timezone);
+  const mergedInputs = toLocal({ today: localDate(Date.now()), time_zone: zoneAt(), ...sourceData, ...(inputs ?? {}) }, HERE);
   const result = await runInlinePython(code, mergedInputs, timeoutSec ?? 60, {surface:'life.chat-response-v1',turn});
   logger.info('run_inline_python: sandbox complete', { ok: result.ok, durationMs: result.durationMs, hasError: !!result.error });
   return JSON.stringify(result, null, 0);
@@ -1638,7 +1639,7 @@ export async function answerQuestion(
   const systemPrompt = extensions.revise(inWords(installation.chatInstructions)
     .replace(/{{operator}}/g, () => installation.operatorName)
     .replace(/{{child}}/g, () => installation.childName)
-    .replace(/{{timeZoneLabel}}/g, () => installation.timeZoneLabel)
+    .replace(/{{timeZoneLabel}}/g, () => zoneSaid())
     .replace(/{{messageTool}}/g, () => installation.childMessageTool)
     .replace('${fmtNowET()}', () => fmtNowET())
     .replace('${today}', () => today)) + extensions.instructions + (work

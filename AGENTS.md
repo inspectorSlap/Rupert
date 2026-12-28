@@ -41,7 +41,7 @@ surfaces/tools/test-all.sh   # the house side; needs Docker
 - Keep authorization checks when you move or rewrite code, and test the refusal.
 - Don't change prompts, limits, schedules, stored formats or who gets notified as a side effect of something else.
 - Make a scheduled function with `scheduledJob`, never `onSchedule`, and call `jobFailed` where it catches an error of its own. A test checks the first.
-- Never format a date, read the clock or work out a day by hand: the servers run in UTC and people don't. Use `agents/local-time.ts`. Each agent's `lensCall` puts everything a model reads on the local clock with it. A test fails on date code anywhere else.
+- Never format a date, read the clock or work out a day by hand: the servers run in UTC and people don't. Use `agents/local-time.ts`, with `HERE` for the zone the operator is in. In Life and PM make a cloud function with `platform/functions.ts` or `platform/jobs.ts`, which look that up first. Each agent's `lensCall` puts everything a model reads on the local clock with it. A test fails on date code anywhere else.
 - After editing `agents/model-policy.ts`, `agents/scheduled-jobs.ts` or `agents/local-time.ts`, run `node scripts/sync-model-policy.mjs`. The copies inside each agent are generated.
 - `sdk/sse` and `functions/src/sealed` in the Exchange hold the same files. Change both.
 - When a feature's behaviour changes, update its note in `agents/life/src/self/features`. Tests check that the files it names exist. A feature in someone's private add-on needs [a note of its own](docs/private-extensions.md#his-notes-on-himself) there.

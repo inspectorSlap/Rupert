@@ -4,10 +4,8 @@ import { coldMark, withColdTiming } from './platform/cold-start';
 import type { CloudEvent } from 'firebase-functions/v2';
 import type { MessagePublishedData } from 'firebase-functions/v2/pubsub';
 import * as logger from 'firebase-functions/logger';
-import { onMessagePublished }          from 'firebase-functions/v2/pubsub';
-import { onRequest, onCall, HttpsError } from 'firebase-functions/v2/https';
+import { HttpsError, onCall, onDocumentCreated, onDocumentWritten, onMessagePublished, onRequest, onTaskDispatched } from './platform/functions';
 import { jobFailed, scheduledJob } from './platform/jobs';
-import { onDocumentWritten, onDocumentCreated } from 'firebase-functions/v2/firestore';
 
 import { fetchNewMessagesFromHistory, fetchEmailByMessageId, fetchAllNewMessageIds } from './gmail/reader';
 import { applyLabel, moveToFolder }    from './gmail/labeler';
@@ -84,13 +82,12 @@ import { resolveRunMode } from './platform/context';
 import { requireOperator } from './platform/operator-auth';
 import { authorizeOperatorHttp } from './platform/operator-http-auth';
 import { verifyPromptRenderCaller } from './platform/prompt-render-auth';
-import { onTaskDispatched } from 'firebase-functions/v2/tasks';
 import { getFunctions } from 'firebase-admin/functions';
 import { startWisprConnect as beginWisprSignIn, completeWisprConnect, wisprConnectionStatus as readWisprConnection } from './wispr/auth';
 import { queueUpcomingMeetings, syncCalendar, startCalendarWatch, renewCalendarWatch, verifyNotification, WATCH_DOC, type EnqueueCheck, type WatchState } from './meetings/calendar-watch';
 import { runMeetingCheck, defaultCheckDeps, type CheckTask } from './meetings/check';
 import { TRANSCRIPT_RUNS, processTranscriptRun, defaultRunDeps, openTranscriptRun as openRunForReview, listTranscriptRuns } from './meetings/runs';
-import { settings, op, zone } from './profile/settings';
+import { settings, op, homeZone, zone } from './profile/settings';
 
 async function _processNonClientFollowupsAsync(
   startHistoryId:      string,
@@ -609,7 +606,7 @@ export const setupWatch = onRequest(
 
 export const gmailCredentialHealth = scheduledJob(
   'gmailCredentialHealth',
-  { schedule: 'every 15 minutes', timeZone: zone, ...RUNTIME_OPTIONS, secrets: ALL_SECRETS },
+  { schedule: 'every 15 minutes', timeZone: homeZone, ...RUNTIME_OPTIONS, secrets: ALL_SECRETS },
   async () => {
     const r = await monitorGmailCredential();
     logger.info('gmailCredentialHealth', { ok: r.ok, error: r.error });
@@ -629,7 +626,7 @@ export const renewWatch = scheduledJob(
   'renewWatch',
   {
     schedule: 'every 24 hours',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -655,7 +652,7 @@ export const gmailWatchHealth = scheduledJob(
   'gmailWatchHealth',
   {
     schedule: 'every 30 minutes',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -669,7 +666,7 @@ export const sendScheduledEmails = scheduledJob(
   'sendScheduledEmails',
   {
     schedule: 'every 5 minutes',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -686,7 +683,7 @@ export const completionDraftWorker = onDocumentCreated(
 
 export const recoverCompletionDrafts = scheduledJob(
   'recoverCompletionDrafts',
-  { schedule: 'every 5 minutes', timeZone: zone, ...RUNTIME_OPTIONS, timeoutSeconds: 300, secrets: ALL_SECRETS },
+  { schedule: 'every 5 minutes', timeZone: homeZone, ...RUNTIME_OPTIONS, timeoutSeconds: 300, secrets: ALL_SECRETS },
   async () => { if ((await getConfig()).completionDraftRecoveryEnabled === true) await runCompletionDraftSweep(); }
 );
 
@@ -702,7 +699,7 @@ export const chatDraftWorker = onDocumentCreated(
 
 export const recoverCalendarBookings = scheduledJob(
   'recoverCalendarBookings',
-  { schedule: '* * * * *', timeZone: zone, ...RUNTIME_OPTIONS, timeoutSeconds: 300, secrets: ALL_SECRETS },
+  { schedule: '* * * * *', timeZone: homeZone, ...RUNTIME_OPTIONS, timeoutSeconds: 300, secrets: ALL_SECRETS },
   async () => { if ((await getConfig()).bookingRecoveryEnabled === true) await recoverBookingOperations(); }
 );
 
@@ -807,7 +804,7 @@ export const checkReminders = scheduledJob(
   'checkReminders',
   {
     schedule: 'every 5 minutes',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -860,7 +857,7 @@ export const sendSpamFolderReminder = scheduledJob(
   'sendSpamFolderReminder',
   {
     schedule: '0 9 * * 5',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -892,7 +889,7 @@ export const runProactiveEngineScheduled = scheduledJob(
   'runProactiveEngineScheduled',
   {
     schedule: 'every 15 minutes',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'],
   },
@@ -905,7 +902,7 @@ export const sweepSchedulingHolds = scheduledJob(
   'sweepSchedulingHolds',
   {
     schedule: 'every 6 hours',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -928,7 +925,7 @@ export const qualityScanClickupFn = scheduledJob(
   'qualityScanClickupFn',
   {
     schedule: 'every 24 hours',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: [process.env.RUPERT_PM_MODEL === 'direct' ? 'ANTHROPIC_API_KEY' : 'HOLONOGRAPH_AGENT_TOKEN', ...EXCHANGE_KEY],
   },
@@ -942,7 +939,7 @@ export const qualityScanCorpus = scheduledJob(
   'qualityScanCorpus',
   {
     schedule: 'every 24 hours',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     secrets: ALL_SECRETS,
   },
@@ -1425,7 +1422,7 @@ export const syncClickUpTasks = scheduledJob(
   'syncClickUpTasks',
   {
     schedule: 'every 30 minutes',
-    timeZone: zone,
+    timeZone: homeZone,
     ...RUNTIME_OPTIONS,
     timeoutSeconds: 300,
     memory: '512MiB' as const,
@@ -2054,7 +2051,7 @@ export const pmStatusHeartbeat = scheduledJob(
   'pmStatusHeartbeat',
   {
     schedule:  'every 15 minutes',
-    timeZone:  zone,
+    timeZone:  homeZone,
     ...RUNTIME_OPTIONS,
     secrets:   ALL_SECRETS,
   },
@@ -2147,7 +2144,7 @@ export const pmWorkDayAnalytics = scheduledJob(
   'pmWorkDayAnalytics',
   {
     schedule:  'every 30 minutes',
-    timeZone:  zone,
+    timeZone:  homeZone,
     ...RUNTIME_OPTIONS,
     memory:    '1GiB',
     secrets:   ALL_SECRETS,
@@ -2163,7 +2160,7 @@ export const pmAttentionScan = scheduledJob(
   'pmAttentionScan',
   {
     schedule:  'every 30 minutes',
-    timeZone:  zone,
+    timeZone:  homeZone,
     ...RUNTIME_OPTIONS,
     memory:    '1GiB',
     secrets:   ALL_SECRETS,
@@ -2179,7 +2176,7 @@ export const pipelineOutcomeSweep = scheduledJob(
   'pipelineOutcomeSweep',
   {
     schedule:  'every 30 minutes',
-    timeZone:  zone,
+    timeZone:  homeZone,
     ...RUNTIME_OPTIONS,
     secrets:   ALL_SECRETS,
   },
@@ -2208,7 +2205,7 @@ export const swarmChannelRecoveryProbe = scheduledJob(
   'swarmChannelRecoveryProbe',
   {
     schedule:  'every 5 minutes',
-    timeZone:  zone,
+    timeZone:  homeZone,
     ...RUNTIME_OPTIONS,
     secrets:   ALL_SECRETS,
   },

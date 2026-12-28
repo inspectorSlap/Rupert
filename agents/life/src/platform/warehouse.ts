@@ -7,6 +7,7 @@ import { BigQuery } from '@google-cloud/bigquery';
 import { SignalReader } from '../signals/reader';
 import { daysAgo, startOfDay } from '../utils/date';
 import { SIGNAL_IDS, SIGNALS, DAILY_IDS } from '../signals/registry';
+import { HERE } from './here';
 import { localDay } from './local-time';
 
 export const WAREHOUSE = settings.warehouse;
@@ -55,7 +56,7 @@ async function stopRows(sinceIso: string, exportedAt: string): Promise<Record<st
   return win.value.stops.map((s: any) => ({
     stop_id: String(s.id),
     arrived_at: iso(s.arrivedAt), departed_at: iso(s.leftAt),
-    date: s.arrivedAt ? localDay(s.arrivedAt, settings.static.timezone) : null,
+    date: s.arrivedAt ? localDay(s.arrivedAt, HERE) : null,
     place: s.placeName ?? null, place_source: s.placeSource ?? null,
     lat: typeof s.lat === 'number' ? s.lat : null, lng: typeof s.lng === 'number' ? s.lng : null,
     dwell_min: s.arrivedAt && s.leftAt ? Math.round((Date.parse(s.leftAt) - Date.parse(s.arrivedAt)) / 60000) : null,

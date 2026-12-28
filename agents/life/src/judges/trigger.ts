@@ -1,5 +1,5 @@
 import * as logger from 'firebase-functions/logger';
-import { onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { onDocumentWritten } from '../platform/functions';
 import { ALL_SECRETS, RUNTIME_OPTIONS } from '../config';
 import { COL } from '../firestore/collections';
 import { claimJudgeJob, JUDGE_TIMEOUT_S, settleJudgeJob } from './queue';

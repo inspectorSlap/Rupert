@@ -2,7 +2,7 @@ import { swarmLLM, anthropicModelToCanonical } from '../platform/swarm-llm';
 import * as logger from 'firebase-functions/logger';
 import { createHash } from 'crypto';
 import { wallToUTC as _wallToUTC } from './wall-time';
-import { addDays, clockOf, dayWritten, localDay, sayWhen, startOfDay } from '../platform/local-time';
+import { addDays, clockOf, dayWritten, localDay, sayWhen, startOfDay, zoneAt } from '../platform/local-time';
 import { startingWorkingDays, zone } from '../profile/settings';
 import { workWeek, type DayKey } from '../profile/working-days';
 
@@ -212,12 +212,12 @@ async function _parseWithClaude(constraint: string, now: Date, tz: string, worki
 
   const week = workWeek(workingDays);
   const system =
-    `Today is ${todayStr} (timezone ${tz}).\n\n` +
+    `Today is ${todayStr} (timezone ${zoneAt(now, tz)}).\n\n` +
     `You parse meeting date constraints and return ONLY valid JSON, no other text.\n\n` +
     `Required JSON shape:\n` +
     `{"searchFrom":"YYYY-MM-DD","searchDays":<integer 1-60>,"workdayStart":<24h hour or null>,"workdayEnd":<24h hour or null>}\n\n` +
     `Rules:\n` +
-    `- searchFrom: ISO date (YYYY-MM-DD) of the first day to search, in ${tz}\n` +
+    `- searchFrom: ISO date (YYYY-MM-DD) of the first day to search, in ${zoneAt(now, tz)}\n` +
     `- searchDays: how many calendar days the window covers\n` +
     `- workdayStart/workdayEnd: only if a time-of-day is explicitly mentioned, else null\n` +
     `- For "week of X", searchFrom = that week's ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][week.start]}, searchDays = ${week.span}`;

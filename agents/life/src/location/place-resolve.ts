@@ -1,3 +1,4 @@
+import { zoneSaid } from '../utils/date';
 import { settings } from '../profile/settings';
 import { he } from '../profile/pronouns';
 import {
@@ -175,7 +176,7 @@ export async function resolveStopGrounding(
   );
 
   const ctx = deriveTemporalContext(input.arrivedAtIso);
-  const when = ctx.dayOfWeek ? `${ctx.dayOfWeek} ${ctx.dateLocal} ${ctx.timeLocal} ${settings.timeZoneLabel}` : input.arrivedAtIso;
+  const when = ctx.dayOfWeek ? `${ctx.dayOfWeek} ${ctx.dateLocal} ${ctx.timeLocal} ${zoneSaid(input.arrivedAtIso)}` : input.arrivedAtIso;
 
   const routineMatch = matchRoutine(
     { lat: input.lat, lng: input.lng, arrivedAtIso: input.arrivedAtIso },

@@ -1,3 +1,4 @@
+import { zoneAt } from '../platform/local-time';
 import * as logger from 'firebase-functions/logger';
 import { getConfig } from '../firestore/config';
 import { zone } from '../profile/settings';
@@ -95,7 +96,7 @@ export async function createZoomMeeting(options: ZoomMeetingOptions): Promise<Zo
       type:       2,
       start_time: options.startTime,
       duration:   options.duration,
-      timezone:   options.timeZone ?? zone,
+      timezone:   zoneAt(options.startTime, options.timeZone ?? zone),
       settings: {
         use_pmi:           false,
         host_video:        false,

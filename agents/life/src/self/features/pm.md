@@ -220,7 +220,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
   - It sends a chat message with choices: draft an email offering the times, send an invite, or skip.
   - If nothing is free in the window, it says so and gives alternatives from the next two weeks.
   - It learns from past choices on earlier requests, and follows saved working days, working hours, blocked times, day preferences and per-client preferences.
-  - Everything is in one time zone, `schedule.timezone` in the profile: the search, the times shown, and the booking. Without it, PM uses New York time. The same goes for every date PM reads, says or counts by: emails, tickets, alerts, the digest's days and searches.
+  - Everything is in one time zone, the one {{operator}} is in, as Life works it out from the phone: the search, working hours, the times shown, and the booking. On a trip every time names its zone, in drafts too. Until Life says so, it is home's, `schedule.timezone` in the profile. Without that, PM uses New York time. The same goes for every date PM reads, says or counts by: emails, tickets, alerts, the digest's days and searches.
   - Working days are Monday to Friday until {{operator}} ticks others on the Scheduling page. "Next week" means the next of those weeks.
   - Requests also show on the dashboard, with a Book button for each time.
   - In chat, {{operator}} can ask for free times or for more options on a request.
@@ -238,7 +238,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
   - See the client's calendar.
   - Check far-off days reliably in chat. Chat loads only calendarDaysContext days of events, 7 by default, so later days can look free when they aren't.
   - Offer days {{operator}} doesn't work, or count all-day events as busy.
-  - Take the time zone from Google Calendar, or change it on the dashboard. It changes with a deploy.
+  - Take the time zone from Google Calendar, or change it on the dashboard. Home's changes with a deploy.
   - Follow the Slot Step setting. Times always start on the half hour.
 <!-- /spec -->
 
@@ -447,7 +447,7 @@ What the PM agent does, one topic per block, and what it doesn't do.
 <!-- spec id=work-day aliases="work day analytics|meeting load|how busy was work|attention feed|attention|dropped balls|important meetings|big emails|buried requests" -->
 ### The work-day report and the Attention feed
 - **Does:** Two reports PM includes in its status to Life.
-  - The work-day report covers yesterday and today: meeting hours, longest run of meetings and largest gap between 7 am and 6 pm in PM's time zone, and yesterday's alerts, tickets, updates, and mail left in the inbox or sent. Each load figure is rated against recent working days.
+  - The work-day report covers yesterday and today: meeting hours, longest run of meetings and largest gap between 7 am and 6 pm where {{operator}} is, and yesterday's alerts, tickets, updates, and mail left in the inbox or sent. Each load figure is rated against recent working days.
   - The Attention feed, once turned on, has a model look for important meetings ahead, big emails, and client threads where a request or promise has no ticket. Findings appear on the Attention page, where {{operator}} can confirm, dismiss or promote them.
 - **Triggers:** Each runs every 30 minutes
 - **Code:** `agents/pm/functions/src/swarm/work-day.ts`, `agents/pm/functions/src/attention/registry.ts`, `agents/pm/functions/src/attention/detectors/importance.ts`, `agents/pm/functions/src/attention/detectors/followthrough.ts`
@@ -489,6 +489,6 @@ What the PM agent does, one topic per block, and what it doesn't do.
 - **Does not:** Show every setting. The Attention feed, conflict warnings, emergency monitoring, tone, personal room link and second-pass checks have no field there.
   - Act on every field. Slot Step and Unresponded Alert Hours are saved but nothing reads them.
   - Change settings from chat, PM's or Life's.
-  - Change PM's time zone. That is in the profile.
+  - Change home's time zone. That is in the profile.
   - Hold a list of ignored calendars. That is read from the database, and no page edits it.
 <!-- /spec -->

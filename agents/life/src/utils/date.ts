@@ -1,6 +1,7 @@
-import { addDays, atClock, daysBetween, localDay, sayWhen, startOfDay as dayStart, type When } from '../platform/local-time';
+import { HERE, away } from '../platform/here';
+import { zoneName, addDays, atClock, daysBetween, localDay, sayWhen, startOfDay as dayStart, type When } from '../platform/local-time';
 import { settings } from '../profile/settings';
-const TZ = settings.static.timezone;
+const TZ = HERE;
 
 export { weekdayOf } from '../platform/local-time';
 export { addDays, daysBetween };
@@ -21,4 +22,8 @@ export const fmtDay = (at: When): string => sayWhen(at, TZ, 'day');
 export const fmtDateTime = (at: When): string => sayWhen(at, TZ, 'day-time');
 export const fmtTime = (at: When): string => sayWhen(at, TZ, 'time');
 export const fmtFullDate = (d: Date = new Date()): string => sayWhen(d, TZ, 'full-date');
+/** What the time zone is called where the operator is, or was at that moment. */
+export const zoneSaid = (at: When = new Date()): string => (away(at) ? zoneName(HERE, at) : settings.timeZoneLabel);
+/** A time already in words, with its zone. On a trip sayWhen has named it. */
+export const withZone = (text: string, at: When): string => (away(at) ? text : `${text} ${settings.timeZoneLabel}`);
 export const fmtNowET = (d: Date = new Date()): string => `${sayWhen(d, TZ, 'full-date')} — ${sayWhen(d, TZ, 'time-zone')}`;

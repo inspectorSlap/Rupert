@@ -8,6 +8,7 @@ import { resolveBookingReview } from '../src/calendar/booking-operations';
 import { PreferenceStore } from '../src/preferences/store';
 import * as functions from '../src/index';
 
+vi.mock('../src/platform/whereabouts', () => ({ findOperator: async () => {}, learnZones: async () => {} }));
 vi.mock('../src/firestore/config', async importOriginal => ({
   ...await importOriginal<typeof import('../src/firestore/config')>(),
   getConfig: vi.fn(),

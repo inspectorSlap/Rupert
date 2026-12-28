@@ -19,7 +19,7 @@ import {
 
 import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
-import { daysAgo, localMoment } from '../utils/date';
+import { addDays, localDate, localMoment } from '../utils/date';
 import { strictTool } from '../platform/strict-tools';
 /* ─────────────────────────────── the on-lens interpreter ─────────────────────── */
 
@@ -273,9 +273,9 @@ export async function flushProbeOttoInterpret(): Promise<{ event: { title: strin
   const cal = await SignalReader.current('calendar');
   const tagged = selectTaggedEvents(((cal?.value.events ?? []) as PersonalCalendarEvent[]));
   const synthetic = tagged.length === 0;
-  const tomorrow = daysAgo(-1);
+  const zone = installation.static.timezone, tomorrow = addDays(localDate(Date.now(), zone), 1);
   const event: PersonalCalendarEvent = tagged[tagged.length - 1]
-    ?? ({ id: 'flush-synthetic', title: 'Otto dentist #otto', start: new Date(localMoment(tomorrow, '15:30')).toISOString(), end: new Date(localMoment(tomorrow, '16:30')).toISOString() } as any);
+    ?? ({ id: 'flush-synthetic', title: 'Otto dentist #otto', start: new Date(localMoment(tomorrow, '15:30', zone)).toISOString(), end: new Date(localMoment(tomorrow, '16:30', zone)).toISOString() } as any);
   const when = parseEventWhen(event);
   const sched = await getOttoSchedule();
   const fixtures = (Array.isArray(sched.fixtures) ? sched.fixtures : []) as any[];

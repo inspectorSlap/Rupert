@@ -1,4 +1,4 @@
-import { settings } from '../profile/settings';
+import { HERE } from '../platform/here';
 import { localDay } from '../platform/local-time';
 export type SubjectKind =
   | 'sleep'
@@ -113,7 +113,7 @@ export function deriveProvenance(
 }
 
 export function etDate(iso: string): string {
-  return localDay(iso, settings.static.timezone);
+  return localDay(iso, HERE);
 }
 
 function ageMinutes(iso: string, nowIso: string): number {

@@ -14,7 +14,7 @@
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-import { addDays, localDay, sayWhen, weekdayOf, daysBetween } from './local-time.js';
+import { addDays, daysBetween, homeZone, localDay, sayWhen, weekdayOf } from './local-time.js';
 let _fns = null;
 let _sched = null;          // { revision?, tz, baseline, fixtures[], occurrences[], oneoffs[], updatedAt }
 let _days = {};             // date → { phases, flags } | { error }
@@ -30,7 +30,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const FRAME_NAME = { school: 'School days', friday: 'Fridays', open: 'Saturdays and days off', sunday: 'Sundays' };
 
 const esc = s => s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const todayET = () => localDay(new Date(), 'America/New_York');
+const todayET = () => localDay(new Date(), homeZone());
 const dnum = iso => daysBetween('1970-01-01', iso);
 const wdOf = weekdayOf;
 const dlabel = iso => `${DAY[wdOf(iso)]} ${MON[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}`;
@@ -106,7 +106,7 @@ async function loadWeek(only) {
 function meta() {
   const u = _sched && _sched.updatedAt ? new Date(_sched.updatedAt) : null;
   const el = document.getElementById('otto-meta');
-  if (el) el.textContent = u && !isNaN(u) ? `__CHILD__ · schedule changed ${sayWhen(u, 'America/New_York', 'stamp')}` : '__CHILD__';
+  if (el) el.textContent = u && !isNaN(u) ? `__CHILD__ · schedule changed ${sayWhen(u, homeZone(), 'stamp')}` : '__CHILD__';
 }
 
 function render(keepDrafts = true) {

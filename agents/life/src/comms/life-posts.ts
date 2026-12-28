@@ -1,10 +1,10 @@
-import { settings } from '../profile/settings';
 import * as logger from 'firebase-functions/logger';
 import { deliver, type DeliverySourceId } from './deliver';
 import { CODE } from './made-by';
+import { HERE } from '../platform/here';
 import { sayWhen } from '../platform/local-time';
 
-const TZ = settings.static.timezone;
+const TZ = HERE;
 const clock = (iso: string) => sayWhen(iso, TZ, 'time');
 const dayClock = (iso: string) => sayWhen(iso, TZ, 'day-time');
 const dayOnly = (ymd: string) => sayWhen(ymd, TZ, 'day');

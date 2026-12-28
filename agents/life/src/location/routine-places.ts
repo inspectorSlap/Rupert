@@ -1,9 +1,9 @@
-import { settings } from '../profile/settings';
 import { db } from '../firestore/admin';
 import { haversineMeters } from '../utils/geo';
 import type { ConfirmedPlace, PlaceCategory } from './place-corpus';
 
 import { COL } from '../firestore/collections';
+import { HERE } from '../platform/here';
 import { clockOf } from '../platform/local-time';
 export interface RoutinePlace {
   id:       string;
@@ -31,7 +31,7 @@ export interface RoutineMatch {
 const DAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function etDayAndMinutes(iso: string): { day: number; minutes: number } | null {
-  const at = clockOf(iso, settings.static.timezone);
+  const at = clockOf(iso, HERE);
   return at && { day: at.weekday, minutes: at.hour * 60 + at.minute };
 }
 

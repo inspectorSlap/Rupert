@@ -6,6 +6,9 @@
 // Every function takes the time zone, and takes a moment in any form the services use: a Date, a database timestamp,
 // milliseconds or seconds since 1970, an ISO date with or without an offset, or an email's Date header. A date with no offset
 // is a local clock's.
+//
+// A zone is a name, like "Europe/Berlin", or HERE: wherever the person is. HERE goes by the moment, so a day before a trip stays
+// the day it was. An agent says where that is with follow(); until then HERE is home.
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -14,6 +17,37 @@ const two = (n        )         => String(n).padStart(2, '0');
 
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
+
+// ─── Where the person is ────────────────────────────────────────────────────────────────────────
+
+export const HERE = 'here';
+/** From this moment on, in milliseconds, the person was in this zone. */
+
+let home = 'UTC';
+let stays         = [];
+
+/** Where home is, and each zone the person has gone to since, oldest first. Before the first they were home. */
+export function follow(homeZone        , moves                  = [])       {
+  home = homeZone;
+  stays = moves.filter((s) => Number.isFinite(s?.from) && isZone(s.zone)).sort((a, b) => a.from - b.from);
+}
+
+/** Home's zone, for what stays there: the house, and a child's kiosk. */
+export const homeZone = ()         => home;
+/** The zone this computer or phone is set to. A server's says nothing about anyone. */
+export const zoneOfThisDevice = ()         => new Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+/** A zone's name, for a service that asks for one. HERE becomes the zone the person was in at that moment, or is in now. */
+export function zoneAt(when       = new Date(), zone         = HERE)         {
+  if (zone !== HERE) return zone;
+  if (!stays.length) return home;
+  const at = instantOf(when, HERE)?.getTime() ?? Date.now();
+  return [...stays].reverse().find((s) => s.from <= at)?.zone ?? home;
+}
+
+/** Whether clocks where the person is, or was at that moment, differ from the ones at home. */
+export const away = (when       = new Date())          => stays.length > 0 && [new Date(), instantOf(when, HERE)].some(
+  (at) => at !== null && aheadBy(at.getTime(), zoneAt(at)) !== aheadBy(at.getTime(), home));
 
 const readers = new Map                             ();
 function reader(zone        )                      {
@@ -31,7 +65,7 @@ function reader(zone        )                      {
 export function clockOf(when      , zone        )               {
   const at = instantOf(when, zone);
   if (!at) return null;
-  const p = Object.fromEntries(reader(zone).formatToParts(at).map((x) => [x.type, Number(x.value)]));
+  const p = Object.fromEntries(reader(zoneAt(at, zone)).formatToParts(at).map((x) => [x.type, Number(x.value)]));
   return {
     year: p.year, month: p.month, day: p.day, hour: p.hour, minute: p.minute, second: p.second,
     weekday: new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(),
@@ -45,6 +79,11 @@ const aheadBy = (at        , zone        )         => {
 
 /** The moment a clock in `zone` shows this. A time the clocks skip becomes the one an hour later; one they repeat, the first. */
 export function fromClock(year        , month        , day        , hour        , minute        , second        , zone        )       {
+  if (zone === HERE) {
+    // The latest place whose clock showed this while the person was there. After a flight east no clock did: then the newest.
+    const read = [...stays.map((s) => s.zone).reverse(), home].map((z) => ({ z, at: fromClock(year, month, day, hour, minute, second, z) }));
+    return (read.find(({ z, at }) => zoneAt(at) === z) ?? read[0]).at;
+  }
   const shown = Date.UTC(year, month - 1, day, hour, minute, second);
   const before = aheadBy(shown - DAY_MS, zone), after = aheadBy(shown + DAY_MS, zone);
   const ahead = [before, after].find((o) => aheadBy(shown - o, zone) === o) ?? before;
@@ -59,7 +98,7 @@ export function isZone(name         )                 {
 
 /** What people call the zone at that moment, such as "Germany Time". */
 export function zoneName(zone        , at       = new Date())         {
-  return new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortGeneric' })
+  return new Intl.DateTimeFormat('en-US', { timeZone: zoneAt(at, zone), timeZoneName: 'shortGeneric' })
     .formatToParts(instantOf(at, zone) ?? new Date()).find((p) => p.type === 'timeZoneName')?.value ?? zone;
 }
 
@@ -158,10 +197,12 @@ const STYLES                                            = {
   'full': { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' },   // … at 4:38 PM EST
 };
 
-/** For a person. `unknown` is what to say when there is no date. */
+/** For a person. `unknown` is what to say when there is no date. On a trip every time names its zone, so none is taken for home's. */
 export function sayWhen(when      , zone        , style        = 'day-time', unknown = 'unknown')         {
   const at = instantOf(when, zone);
-  return at ? new Intl.DateTimeFormat('en-US', { ...STYLES[style], timeZone: zone }).format(at).replace(/\u202f/g, ' ') : unknown;
+  if (!at) return unknown;
+  const named = zone === HERE && 'hour' in STYLES[style] && away(at) ? { timeZoneName: 'short'          } : {};
+  return new Intl.DateTimeFormat('en-US', { ...STYLES[style], ...named, timeZone: zoneAt(at, zone) }).format(at).replace(/\u202f/g, ' ');
 }
 
 // ─── The converter ──────────────────────────────────────────────────────────────────────────────

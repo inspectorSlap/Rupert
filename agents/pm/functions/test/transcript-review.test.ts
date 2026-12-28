@@ -3,7 +3,7 @@ import { createContext, runInContext } from 'node:vm';
 import { expect, it, vi } from 'vitest';
 import { hostingScript } from './helpers/installation';
 
-const script = hostingScript(['transcript']);
+const script = hostingScript(['clock', 'transcript']);
 
 it('restores the submitted IDs and files in a new tab and completes only the confirmed item', async () => {
   const rows = new Map<string, unknown>();

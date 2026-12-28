@@ -3,15 +3,16 @@
  * This file reads all five agents and both dashboards, so the pull request checks run it for a change to any of them.
  */
 import './fixtures/profile';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import {
-  addDays, atClock, clockOf, daysBetween, dayWritten, instantOf, isZone, localDay, localIso, modelInputInLocalTime, sayWhen, startOfDay, toLocal, weekdayOf,
+  addDays, atClock, away, clockOf, daysBetween, dayWritten, follow, HERE, instantOf, isZone, localDay, localIso, modelInputInLocalTime, sayWhen, startOfDay, toLocal, weekdayOf, zoneAt, zoneName,
 } from '../src/platform/local-time';
 import { bindLifeModel, lensCall } from '../src/platform/lens-call';
+import { clockAfter } from '../src/platform/whereabouts';
 import { settings } from '../src/profile/settings';
-const { datesByHand } = require('../../../scripts/dates-by-hand.cjs') as { datesByHand: (text: string) => string[] };
+const { datesByHand, makesUnlocatedFunction } = require('../../../scripts/dates-by-hand.cjs') as { datesByHand: (text: string) => string[]; makesUnlocatedFunction: (text: string) => boolean };
 
 const NY = 'America/New_York', BERLIN = 'Europe/Berlin', KATHMANDU = 'Asia/Kathmandu';
 const REPO = path.join(__dirname, '../../..');
@@ -95,6 +96,59 @@ describe('days and moments', () => {
   });
 });
 
+describe('where the operator is', () => {
+  const LA = 'America/Los_Angeles', left = Date.parse('2026-12-24T20:00:00Z'), back = Date.parse('2026-12-27T20:00:00Z');
+  const NOW = Date.parse('2026-12-26T18:00:00Z');
+  beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }); follow(NY, [{ from: left, zone: LA }]); });
+  afterEach(() => { vi.useRealTimers(); follow(settings.static.timezone); });
+
+  it('is home until they are somewhere else', () => {
+    follow(NY);
+    expect([zoneAt(), away(), sayWhen('2026-12-25T21:38:00Z', HERE), zoneName(HERE)]).toEqual([NY, false, 'Fri, Dec 25, 4:38 PM', 'ET']);
+    follow(NY, [{ from: left, zone: 'Mars/Olympus' }, { from: NaN, zone: LA }]);
+    expect(zoneAt()).toBe(NY);
+  });
+
+  it('each time is on the clock where they were then, and on a trip it names the zone', () => {
+    expect([sayWhen('2026-12-22T21:38:00Z', HERE), sayWhen('2026-12-25T21:38:00Z', HERE, 'time'), sayWhen('2026-12-25', HERE, 'day')])
+      .toEqual(['Tue, Dec 22, 4:38 PM EST', '1:38 PM PST', 'Fri, Dec 25']);
+    expect(toLocal('2026-12-22T21:38:00Z and 2026-12-25T21:38:00Z', HERE)).toBe('2026-12-22T16:38:00-05:00 and 2026-12-25T13:38:00-08:00');
+    expect([localDay('2026-12-23T04:30:00Z', HERE), localDay('2026-12-26T06:30:00Z', HERE)]).toEqual(['2026-12-22', '2026-12-25']);
+    expect([zoneAt('2026-12-22T21:38:00Z'), zoneAt(), zoneAt(new Date(), BERLIN)]).toEqual([NY, LA, BERLIN]);
+  });
+
+  it('a time they say is on the clock where they are, and each day starts where it did', () => {
+    expect(instantOf('2026-12-26T15:00:00', HERE)?.toISOString()).toBe('2026-12-26T23:00:00.000Z');
+    expect(instantOf('2026-12-24T14:30:00', HERE)?.toISOString()).toBe('2026-12-24T22:30:00.000Z');   // the clock showed it twice: the later place
+    expect([startOfDay('2026-12-24', HERE).toISOString(), startOfDay('2026-12-25', HERE).toISOString()]).toEqual(['2026-12-24T05:00:00.000Z', '2026-12-25T08:00:00.000Z']);
+  });
+
+  it('back home nothing names a zone but what happened on the trip', () => {
+    vi.setSystemTime(Date.parse('2026-12-28T18:00:00Z'));
+    follow(NY, [{ from: left, zone: LA }, { from: back, zone: NY }]);
+    expect([sayWhen('2026-12-28T21:38:00Z', HERE), sayWhen('2026-12-25T21:38:00Z', HERE, 'time')]).toEqual(['Mon, Dec 28, 4:38 PM', '1:38 PM PST']);
+    expect(instantOf('2026-12-27T13:30:00', HERE)?.toISOString()).toBe('2026-12-27T18:30:00.000Z');   // the clock skipped it
+  });
+
+  it('comes from the location Life works out, once two fixes agree', () => {
+    const home = { home: NY, stays: [] };
+    expect(clockAfter(home, 40.71, -74.0, 1)).toBeNull();
+    const once = clockAfter(home, 34.05, -118.24, 1000)!;
+    expect(once).toEqual({ home: NY, stays: [], maybe: { from: 1000, zone: LA } });
+    expect(clockAfter(once, 40.71, -74.0, 2000)).toEqual({ home: NY, stays: [], maybe: null });
+    const twice = clockAfter(once, 34.1, -118.3, 2000)!;
+    expect(twice).toEqual({ home: NY, stays: [{ from: 1000, zone: LA }], maybe: null });
+    expect(clockAfter(twice, 34.05, -118.24, 3000)).toBeNull();
+    expect(clockAfter(home, 999, 0, 1)).toBeNull();
+  });
+
+  it('is looked up before any function of Life or PM runs', () => {
+    const roots = ['agents/life/src', 'agents/pm/functions/src'].flatMap((r) => fs.readdirSync(path.join(REPO, r), { recursive: true }).map((f) => `${r}/${f}`)).filter((f) => f.endsWith('.ts'));
+    expect(makesUnlocatedFunction("import { HttpsError, onCall } from 'firebase-functions/v2/https';")).toBe(true);
+    expect(roots.filter((f) => makesUnlocatedFunction(fs.readFileSync(path.join(REPO, f), 'utf8')))).toEqual(['agents/life/src/platform/scheduled-jobs.ts', 'agents/pm/functions/src/platform/scheduled-jobs.ts']);
+  });
+});
+
 describe('no other file does it by hand', () => {
   /** These may, and why. A new one needs a reason as good. */
   const MAY: Record<string, string> = {
@@ -105,6 +159,8 @@ describe('no other file does it by hand', () => {
     'agents/otto/functions/src/services/adminSchedule.ts': 'hands compile.ts a local day', 'agents/otto/functions/src/services/dayState.ts': 'hands compile.ts a local day',
     'agents/otto/functions/src/scripts/ottoctl.ts': 'a command for the test database, on the clock of whoever runs it', 'agents/otto/functions/src/scripts/device-enrollment.ts': 'a command, on the clock of whoever runs it',
     'agents/exchange/functions/src/sealed/exchange.ts': 'counts messages per UTC day for a limit nobody reads', 'agents/exchange/functions/src/routes.ts': 'counts calls per hour for a limit nobody reads',
+    'agents/pm/functions/src/profile/settings.ts': 'home, when a profile names none', 'agents/home/functions/src/platform/home.ts': 'home, when the settings name none', 'agents/exchange/functions/src/zone.ts': 'the zone of its nightly summary',
+    'agents/pm/hosting/modules/config.js': 'an example in an empty box',
     'agents/home/functions/src/groceries/feed.ts': 'rounds a UTC time to the second for the tablets, which show their own',
   };
   const walk = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -113,7 +169,7 @@ describe('no other file does it by hand', () => {
   const slips: (text: string) => string[] = datesByHand;
 
   it('finds each way it was done before', () => {
-    for (const line of ["d.toLocaleTimeString('en-US')", "d.toLocaleString('en-US', {\n  timeZone: z })", 'new Date().getHours()', 'new Date().toISOString().slice(0, 10)', 'r.timestamp.slice(0,10)', '(r.occurredAt || a).x; r.occurredAt?.slice(0, 10)', 'new Date(`${d}T12:00:00Z`)'])
+    for (const line of ["d.toLocaleTimeString('en-US')", "d.toLocaleString('en-US', {\n  timeZone: z })", 'new Date().getHours()', 'new Date().toISOString().slice(0, 10)', 'r.timestamp.slice(0,10)', '(r.occurredAt || a).x; r.occurredAt?.slice(0, 10)', 'new Date(`${d}T12:00:00Z`)', "sayWhen(d, 'America/New_York')"])
       expect(slips(line), line).not.toEqual([]);
     for (const line of ["n.toLocaleString('en-US')", 'sha.slice(0, 12)', '// new Date().getHours()']) expect(slips(line), line).toEqual([]);
   });

@@ -1,3 +1,4 @@
+import { ZONE } from './clock.js';
 import { sayWhen } from './local-time.js';
 let _recommended      = [];
 let _nearMiss         = [];
@@ -734,7 +735,7 @@ window._pushTranscriptGroup = async function(groupKey) {
     const completed = new Set();
     const byId = new Map(toPush.map(item => [item.id, item]));
     const listName = _lists.find(list => list.id === listKey)?.displayName ?? listKey;
-    const pushedAt = sayWhen(new Date(), '{{dashboard.timezone}}', 'stamp');
+    const pushedAt = sayWhen(new Date(), ZONE, 'stamp');
     for (const outcome of data.results) {
       const item = byId.get(outcome.itemId);
       if (!item) continue;
@@ -1014,7 +1015,7 @@ async function _loadRunList() {
     return;
   }
   if (!runs.length) { el.style.display = 'none'; return; }
-  const when = iso => iso ? sayWhen(iso, '{{dashboard.timezone}}', 'day-time') : '';
+  const when = iso => iso ? sayWhen(iso, ZONE, 'day-time') : '';
   const rows = runs.map(r => {
     const c = r.counts;
     const detail = r.status === 'ready' && c
@@ -1136,7 +1137,7 @@ window.loadTranscriptTab = async function () {
 function _renderSession({ trace: t, items }, _tsMs) {
   const tsMs    = t ? _tsMs(t.timestamp) : (items[0] ? _tsMs(items[0].pushedAt) : Date.now());
   const ts      = new Date(tsMs);
-  const dateStr = sayWhen(ts, '{{dashboard.timezone}}', 'date');
+  const dateStr = sayWhen(ts, ZONE, 'date');
   const total   = t?.totalExtracted ?? items.length;
   const pushed  = items.length;
   const allPushed = pushed > 0 && pushed >= total;

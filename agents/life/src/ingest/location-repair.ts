@@ -1,4 +1,3 @@
-import { settings } from '../profile/settings';
 import * as logger from 'firebase-functions/logger';
 import { db, admin } from '../firestore/admin';
 import { COL } from '../firestore/collections';
@@ -11,12 +10,13 @@ import { listRoutinePlaces } from '../location/routine-places';
 import { HOME_LAT, HOME_LNG } from '../utils/constants';
 import { buildStopDoc, LOCATION_SIGNAL_SCRIPT_ID } from './location';
 import { refreshLocation } from './refresh';
+import { HERE } from '../platform/here';
 import { addDays, localIso } from '../platform/local-time';
 import { localDate, startOfDay } from '../utils/date';
 
 
 const isDate = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
-const etClock = (ms: number) => localIso(ms, settings.static.timezone).slice(11, 16);
+const etClock = (ms: number) => localIso(ms, HERE).slice(11, 16);
 
 async function loadFixes(from: string, to: string): Promise<Fix[]> {
   const snap = await db.collection(RAW.rawHealthIngests).where('sessionDate', '>=', from).where('sessionDate', '<=', to)

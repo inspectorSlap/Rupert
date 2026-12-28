@@ -11,6 +11,7 @@ import type { PlaceGuess, StopObservation, EscalationDecision } from './place-gu
 
 import { COL } from '../firestore/collections';
 import { recordConfirmedPlace, recordRejectedPlaces } from './stop-identity';
+import { HERE, zoneAt } from '../platform/here';
 import { clockOf, localDay, localIso, sayWhen } from '../platform/local-time';
 
 export const PLACE_IDENTITY_SURFACE = 'life.location-place-identity-v1';
@@ -299,15 +300,15 @@ export async function getPendingPlaceConfirmations(limit = 10): Promise<PendingP
   return rows.slice(0, limit).map(({ _expiresMs, ...r }) => r);
 }
 
-const LESSON_TZ = settings.static.timezone;
+const LESSON_TZ = HERE;
 
 export function deriveTemporalContext(iso: string) {
   const at = clockOf(iso, LESSON_TZ);
   if (!at) {
-    return { tz: LESSON_TZ, dateLocal: null, dayOfWeek: null, timeLocal: null, hourLocal: null, isWeekend: null };
+    return { tz: zoneAt(), dateLocal: null, dayOfWeek: null, timeLocal: null, hourLocal: null, isWeekend: null };
   }
   return {
-    tz:        LESSON_TZ,
+    tz:        zoneAt(iso, LESSON_TZ),
     dateLocal: localDay(iso, LESSON_TZ),
     dayOfWeek: sayWhen(iso, LESSON_TZ, 'weekday'),
     timeLocal: localIso(iso, LESSON_TZ).slice(11, 16),

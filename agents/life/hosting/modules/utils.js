@@ -1,5 +1,5 @@
 import { store } from './store.js';
-import { sayWhen } from './local-time.js';
+import { HERE, sayWhen } from './local-time.js';
 
 export function esc(str) {
   if (str == null) return '';
@@ -11,7 +11,7 @@ export function esc(str) {
 }
 
 export function fmtTimestamp(ts, tz = false) {
-  return sayWhen(ts, 'America/New_York', tz ? 'stamp-zone' : 'stamp', '—');
+  return sayWhen(ts, HERE, tz ? 'stamp-zone' : 'stamp', '—');
 }
 
 export function brandChip(brandId) {
@@ -50,5 +50,5 @@ export function emailSentDate(classification, asDate = false) {
 
   if (asDate) return d;
   if (!d || isNaN(d.getTime())) return '—';
-  return sayWhen(d, 'America/New_York', 'stamp');
+  return sayWhen(d, HERE, 'stamp');
 }

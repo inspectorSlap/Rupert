@@ -2,6 +2,7 @@ import { settings } from '../profile/settings';
 import { etDate } from '../brain/freshness';
 import { placeLabel, type PlaceSource } from '../location/stop-identity';
 import { clock12, shortDate, weekdayOf, WEEKDAYS, type ChildDay, type ChildItem, type HouseholdChange } from './child-day';
+import { away } from '../platform/here';
 import { addDays, localDay, sayWhen } from '../platform/local-time';
 import { localMoment } from '../utils/date';
 
@@ -15,9 +16,10 @@ export interface PastClass { date: string; label: string; start: string | null; 
 
 
 export function etInstant(date: string, hhmm: string): number {
-  return localMoment(date, hhmm);
+  return localMoment(date, hhmm, settings.static.timezone);
 }
-const etClock = (iso: string) => sayWhen(iso, settings.static.timezone, 'time');
+// The house keeps its own time. When the operator is on another, say whose it is.
+const etClock = (iso: string) => sayWhen(iso, settings.static.timezone, away() ? 'time-zone' : 'time');
 
 export function pastClasses(date: string, today: ChildDay | null, tomorrow: ChildDay | null, history: HouseholdDayRecord[], stops: PastStop[], days = CHILD_PAST_DAYS): PastClass[] {
   const fixtures = (today ?? tomorrow)?.fixtures ?? [];

@@ -14,6 +14,7 @@ const firestore = vi.hoisted(() => ({
   set: vi.fn(),
   now: vi.fn(),
 }));
+vi.mock('../src/platform/whereabouts', () => ({ findOperator: async () => {}, learnZones: async () => {} }));
 vi.mock('../src/firestore/admin', () => ({
   db: { collection: firestore.collection, doc: () => ({ get: firestore.configGet }) },
   admin: { firestore: { Timestamp: { now: firestore.now } } },

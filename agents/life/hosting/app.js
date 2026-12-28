@@ -1,8 +1,8 @@
 // ─── Rupert Dashboard ─────────────────────────────────────────────────────────
 
-import { addDays, atClock, daysBetween, localDay, sayWhen, startOfDay } from './modules/local-time.js';
+import { addDays, atClock, daysBetween, follow, HERE, localDay, sayWhen, startOfDay, zoneOfThisDevice } from './modules/local-time.js';
 
-const _TZ = 'America/New_York';
+const _TZ = HERE;
 
 const FIREBASE_CONFIG = __WEB_CONFIG__;
 
@@ -73,11 +73,19 @@ function _readingFor(adapterId, s) {
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
+// Every time on the page is on the clock where he is, as Life worked it out from his phone. Until that arrives, and when there
+// is none, it's this device's own. A slow answer doesn't hold the page up.
+follow(zoneOfThisDevice());
+const _findHim = () => Promise.race([
+  new Promise(done => db.collection('devices').doc('primary').onSnapshot(s => { const c = s.data()?.clock; if (c?.home) follow(c.home, c.stays ?? []); done(); }, done)),
+  new Promise(done => setTimeout(done, 2000)),
+]);
+
 auth.onAuthStateChanged(user => {
   if (user && user.email === ALLOWED_EMAIL) {
     document.getElementById('signin-screen').hidden = true;
     document.getElementById('app').hidden = false;
-    onSignedIn();
+    _findHim().then(onSignedIn);
   } else if (user) {
     auth.signOut();
   } else {
@@ -285,7 +293,7 @@ function _fcDay(dt) {
 function _stopTime(a, l) {
   const da = _tsToDate(a), dl = _tsToDate(l);
   if (!da) return '';
-  const day = sayWhen(da, 'America/New_York', 'weekday-short');
+  const day = sayWhen(da, HERE, 'weekday-short');
   const at  = _dTime(da);
   const lt  = dl ? _dTime(dl) : '';
   return `${day} ${at}${lt ? `–${lt}` : ''}`;
@@ -675,10 +683,10 @@ const FEED_PAGE_DAYS = 14;
 const _dayStartMs = ms => startOfDay(localDay(ms, _TZ), _TZ).getTime();
 let _feedFloor = 0;                // ms: the feed holds EVERY entry from every source at or after this
 const _floorTs   = ms => firebase.firestore.Timestamp.fromMillis(ms);
-const _floorDate = ms => localDay(ms, 'America/New_York');
+const _floorDate = ms => localDay(ms, HERE);
 let _feedMoreExhausted = false;   // set once a "Load earlier" page finds nothing older in EITHER collection
 let _deepFeedId = null;           // a push deep-links to its own feed entry (?open=<feedId>) → scroll + flash
-const _todayET = () => localDay(new Date(), 'America/New_York');
+const _todayET = () => localDay(new Date(), HERE);
 
 function _feedTs(v) {
   if (!v) return 0;
@@ -1208,16 +1216,16 @@ function renderBriefHero(brief, opts = {}) {
   // Label with the BRIEF's own date (its doc key), never "now" — a past brief must read as its day.
   const bDate = brief && brief.date ? brief.date : new Date();
   const isToday = !brief || !brief.date || brief.date === _todayET();
-  const day = sayWhen(bDate, 'America/New_York', 'weekday');
+  const day = sayWhen(bDate, HERE, 'weekday');
   // Stamp the card with the brief's FROZEN GENERATION time (meta.at = when it was composed, ~your
 
   // 2026-09-15); meta.at is written once at compose, so it never creeps. (meta.eventAt = the wake it's
   // about, kept as a fallback for older briefs.)
   const ev = _tsToDate(meta.at || meta.eventAt);
-  const evStr = ev ? sayWhen(ev, 'America/New_York', 'time') : '';
+  const evStr = ev ? sayWhen(ev, HERE, 'time') : '';
   const dayShort = isToday
-    ? sayWhen(bDate, 'America/New_York', 'weekday-short')
-    : sayWhen(bDate, 'America/New_York', 'day');
+    ? sayWhen(bDate, HERE, 'weekday-short')
+    : sayWhen(bDate, HERE, 'day');
   const when = evStr ? `${dayShort} · ${evStr}` : dayShort;
 
   // with a fixed 62px label column — the composed titles are full sentences and cram/wrap in 62px
@@ -1245,11 +1253,11 @@ function renderBriefCardV3(brief, opts = {}) {
   const meta = brief.meta || {};
   const bDate = brief.date;
   const isToday = brief.date === _todayET();
-  const day = sayWhen(bDate, 'America/New_York', 'weekday');
+  const day = sayWhen(bDate, HERE, 'weekday');
   const ev = _tsToDate(meta.at || meta.eventAt);
-  const evStr = ev ? sayWhen(ev, 'America/New_York', 'time') : '';
-  const dayShort = isToday ? sayWhen(bDate, 'America/New_York', 'weekday-short')
-    : sayWhen(bDate, 'America/New_York', 'day');
+  const evStr = ev ? sayWhen(ev, HERE, 'time') : '';
+  const dayShort = isToday ? sayWhen(bDate, HERE, 'weekday-short')
+    : sayWhen(bDate, HERE, 'day');
   const when = evStr ? `${dayShort} · ${evStr}` : dayShort;
   const ref = `morningBrief/${brief.date}`;
   const cardText = `${meta.openingLine || ''}\n\n${meta.body || ''}`;
@@ -1293,7 +1301,7 @@ function _chatCls(key) {
 
 function _fmtWhen(d) {
   if (!d) return '';
-  const tz = 'America/New_York';
+  const tz = HERE;
   const key = x => localDay(x, tz);
   const today = key(new Date()), yest = addDays(today, -1), k = key(d);
   const day = k === today ? 'Today' : k === yest ? 'Yesterday' : sayWhen(d, tz, 'short-date');
@@ -1514,7 +1522,7 @@ async function loadInsights() {
     snap.docs.forEach(doc => {
       const item = doc.data();
       const d    = _tsToDate(item.createdAt);
-      const key  = d ? sayWhen(d, 'America/New_York', 'date') : 'Unknown';
+      const key  = d ? sayWhen(d, HERE, 'date') : 'Unknown';
       if (!keyMap[key]) { keyMap[key] = []; groups.push({ key, items: keyMap[key] }); }
       keyMap[key].push(item);
     });
@@ -1524,7 +1532,7 @@ async function loadInsights() {
         const channel = item.channel ?? '';
         const src     = item.sourceId ?? '';
         const d       = _tsToDate(item.createdAt);
-        const timeStr = d ? sayWhen(d, 'America/New_York', 'time') : '';
+        const timeStr = d ? sayWhen(d, HERE, 'time') : '';
         return `<div class="insight-row">
           <div class="insight-row-top">
             ${item.title ? `<span class="insight-title">${esc(item.title)}</span>` : ''}
@@ -2171,7 +2179,7 @@ function renderDataGithub(githubState) {
 
   const commitRows = recentCommits.map(c => {
     const d = new Date(c.timestamp);
-    const dt = sayWhen(d, 'America/New_York', 'day');
+    const dt = sayWhen(d, HERE, 'day');
     return `<div class="lm-commit"><span class="lm-commit-repo">${esc(c.repo)}</span> ${esc(c.message)}<span class="lm-commit-date">${dt}</span></div>`;
   }).join('');
 
@@ -2201,11 +2209,11 @@ function renderDataCalendar(calendarData) {
   _setAge('data-calendar-age', calendarData.syncedAt);
 
   const now   = Date.now();
-  const today = sayWhen(new Date(), 'America/New_York', 'day');
+  const today = sayWhen(new Date(), HERE, 'day');
 
   const rows = calendarData.events.map(ev => {
     if (ev.isAllDay) {
-      const d = sayWhen(ev.start, 'America/New_York', 'day');
+      const d = sayWhen(ev.start, HERE, 'day');
       return `<tr><td class="fc-td-day">${d === today ? 'Today' : d}</td><td class="fc-td-desc">${esc(ev.title)}</td><td class="fc-td-temp">all day</td></tr>`;
     }
     const s    = new Date(ev.start);
@@ -2259,7 +2267,7 @@ const _CFG_DEFAULTS = {
   'wake-detection': { wakeSource: 'sleep-and-steps', armSleepMinutes: 120, fireStepThreshold: 10, sleepEndedMinutes: 30, wakeEarliest: '05:00', wakeAt: '07:00' },
   'sleep-quality': { sleepSource: 'ultrahuman' },
 };
-const _cfgTime = v => { const [h, m] = String(v).split(':').map(Number); return _dTime(atClock('2000-01-01', `${h}:${m}`, _TZ)); };
+const _cfgTime = v => { const [h, m] = String(v).split(':').map(Number); return sayWhen(atClock('2000-01-01', `${h}:${m}`, 'UTC'), 'UTC', 'time'); };   // a clock time, on no day in no zone
 const _cfgLabel = k => _CONFIG_LABELS[k] || k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
 // A config key in minutes shows as a duration (hours, days…); everything else keeps its unit.
 const _cfgIsDur = k => /Minutes$|_min$|WindowMin$/.test(k);
@@ -3279,5 +3287,5 @@ function fmtTs(ts) {
   else if (ts?.seconds) d = new Date(ts.seconds * 1000);
   else                  d = new Date(ts);
   if (isNaN(d.getTime())) return '—';
-  return sayWhen(d, 'America/New_York', 'stamp');
+  return sayWhen(d, HERE, 'stamp');
 }

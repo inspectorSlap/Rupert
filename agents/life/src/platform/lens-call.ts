@@ -1,5 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk';
-import { settings } from '../profile/settings';
+import { HERE } from './here';
 import { modelInputInLocalTime } from './local-time';
 
 export interface LensRequest {
@@ -44,5 +44,5 @@ export function bindLifeModel(call: LifeModel): void { model = call; }
 export function lensCall(surfaceId: string, request: LensRequest): Promise<LensResponse> {
   if (!model) throw new Error('A Life model binding is required for ' + surfaceId);
   // The servers run in UTC. Everything the model reads goes in on the local clock, whoever wrote it.
-  return model(surfaceId, modelInputInLocalTime(request, settings.static.timezone));
+  return model(surfaceId, modelInputInLocalTime(request, HERE));
 }

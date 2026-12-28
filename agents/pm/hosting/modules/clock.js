@@ -1,8 +1,17 @@
-import { addDays, instantOf, localDay, localIso, weekdayOf } from './local-time.js';
+import { addDays, follow, HERE, instantOf, localDay, localIso, weekdayOf, zoneName } from './local-time.js';
 
-/** The one time zone PM works in, from his profile. It is written in when the pages are built. */
-export const ZONE       = '{{dashboard.timezone}}';
-export const ZONE_LABEL = '{{dashboard.zoneLabel}}';
+// Home's time zone, from PM's profile. It is written in when the pages are built.
+const HOME = '{{dashboard.timezone}}';
+follow(HOME);
+/** The one time zone PM works in: wherever the operator is, as he heard it from Life. Until that arrives it is home's. */
+export const ZONE = HERE;
+export const zoneLabel = () => zoneName(ZONE);
+
+/** Hears where the operator is, and keeps hearing. A slow answer doesn't hold the page up. */
+export const findOperator = (db) => Promise.race([
+  new Promise((done) => db.collection('settings').doc('clock').onSnapshot((s) => { follow(HOME, s.data()?.stays ?? []); done(); }, done)),
+  new Promise((done) => setTimeout(done, 2000)),
+]);
 
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export const DAY_LABELS = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };

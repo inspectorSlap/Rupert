@@ -1,12 +1,13 @@
 import { settings } from '../../profile/settings';
 import * as logger from 'firebase-functions/logger';
 import { DataAdapter, NormalizedReading } from './base';
+import { HERE } from '../../platform/here';
 import { addDays, localIso } from '../../platform/local-time';
 import { daysAgo } from '../../utils/date';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const ZERO_SHA = '0000000000000000000000000000000000000000';
-const TZ = settings.static.timezone;
+const TZ = HERE;
 const EVENT_PAGES = 3;
 const MAX_PUSHES = 300;
 const COMPARE_BATCH = 20;
@@ -291,7 +292,7 @@ export class GitHubAdapter implements DataAdapter {
         byDay,
         lateNightDays7d: Object.entries(byDay).filter(([d, v]) => d >= localParts(new Date(weekAgo).toISOString()).date && v.lateNight).length,
         history: { ...base, since: Object.keys(base.dailyCounts)[0] ?? null },
-        lateNightWindow: `${LATE_NIGHT.fromHour}:00–0${LATE_NIGHT.toHour - 1}:59 ${TZ}`,
+        lateNightWindow: `${LATE_NIGHT.fromHour}:00–0${LATE_NIGHT.toHour - 1}:59, local time`,
         accounts: GITHUB_ACCOUNTS.filter(a => process.env[a.secret]).map(a => a.user),
       },
     }];

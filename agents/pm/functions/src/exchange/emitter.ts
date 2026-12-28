@@ -1,3 +1,4 @@
+import { learnZones } from '../platform/whereabouts';
 import * as logger from 'firebase-functions/logger';
 import { db, admin } from '../firestore/admin';
 import { _recordExchangeHealth } from '../swarm/exchange-client';
@@ -77,6 +78,7 @@ function sleep(ms: number): Promise<void> {
 async function postWithRetry(
   body: Record<string, unknown>,
   idempotencyKey: string,
+  answered?: (reply: unknown) => Promise<void>,
 ): Promise<boolean> {
   const apiKey = await exchangeApiKey().catch(() => '');
   if (!apiKey) {
@@ -105,6 +107,7 @@ async function postWithRetry(
       if (res.ok) {
         logger.info('Exchange emit succeeded', { idempotencyKey, attempt: attempt + 1 });
         await _recordExchangeHealth({ ok: true, status: res.status, attempts: attempt + 1 }, String(body.type));
+        if (answered) await res.json().then((said: any) => answered(said?.reply)).catch((err: any) => logger.warn('Exchange reply was not used', { idempotencyKey, err: err?.message }));
         return true;
       }
 
@@ -204,6 +207,7 @@ export async function emitAgentStatusSummary(
   const success = await postWithRetry(
     { type: 'AGENT_STATUS_SUMMARY', payload: fullPayload },
     idempotencyKey,
+    learnZones,
   );
 
   await writeReplayLog(idempotencyKey, 'AGENT_STATUS_SUMMARY', fullPayload as unknown as Record<string, unknown>, success);

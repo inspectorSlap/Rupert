@@ -1,6 +1,6 @@
 import { store }                                                    from './modules/store.js';
 import { sayWhen } from './modules/local-time.js';
-import { ZONE, today, addDays }                                     from './modules/clock.js';
+import { ZONE, today, addDays, findOperator, zoneLabel }            from './modules/clock.js';
 import { renderDynamicFilters, populateListDropdown,
          loadDashboard, loadReminders, loadDrafts,
          loadCalendarBookings }                                      from './modules/dashboard.js';
@@ -52,9 +52,11 @@ async function loadWorkingDays() {
   }
 }
 
-auth.onAuthStateChanged((user) => {
+auth.onAuthStateChanged(async (user) => {
   if (user) {
     document.getElementById('signin-screen').style.display = 'none';
+    await findOperator(db);
+    document.getElementById('reminder-zone').textContent = zoneLabel();
     loadConfig();
     loadWorkingDays();
     loadDashboard();

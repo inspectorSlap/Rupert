@@ -7,10 +7,10 @@
 // uses) and returns data or HTML. Nothing here touches the page, so functions/test/place-chip.test.ts loads it
 // without a browser. The wiring is in app.js (watchPlace).
 
-import { addDays, localDay, sayWhen } from './local-time.js';
+import { addDays, HERE, localDay, sayWhen } from './local-time.js';
 export function esc(s) { return s == null ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
-const TZ = 'America/New_York';
+const TZ = HERE;
 /** Milliseconds from an ISO string, a number or a Firestore Timestamp; null when it can't be read. Pure. */
 export function ms(x) {
   if (x == null) return null;

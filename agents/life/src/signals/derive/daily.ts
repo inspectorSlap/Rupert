@@ -1,11 +1,11 @@
-import { settings } from '../../profile/settings';
 import type { DailyOutputs } from '../value';
 import { summarizeByDay, workspaceOf } from '../../environment/adapters/github';
 import { kpForecastPeak } from '../solar-view';
 import { startOfDay } from '../../utils/date';
+import { HERE } from '../../platform/here';
 import { addDays, localDay, localIso } from '../../platform/local-time';
 
-export const TZ = settings.static.timezone;
+export const TZ = HERE;
 
 const round = (x: number, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
 const nums = (xs: unknown[]) => xs.filter((x): x is number => typeof x === 'number' && Number.isFinite(x));

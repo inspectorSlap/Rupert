@@ -19,6 +19,7 @@ import { COL } from '../firestore/collections';
 import { replacing } from '../firestore/replace';
 import { RAW } from '../signals/raw-collections';
 import { getLocationSettings } from '../location/settings';
+import { noteZone } from '../platform/whereabouts';
 export const LOCATION_SIGNAL_SCRIPT_ID = 'location-signal-v1';
 const LOCATION_SIGNAL_ID = 'location-signal';
 
@@ -173,6 +174,7 @@ export async function handleLocationSignal(loc: LocationEvent): Promise<void> {
     },
   };
   await db.collection(COL.devices).doc('primary').set(devLoc, replacing(devLoc));
+  await noteZone(lat, lng, nowMs);
 
   if (closed && !closed.atHome && closed.walk) {
     logger.info('LocationSignal: a walk, not a stop', {

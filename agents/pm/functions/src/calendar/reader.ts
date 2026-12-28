@@ -6,7 +6,7 @@ import type { calendar_v3 } from 'googleapis';
 import { zone } from '../profile/settings';
 import { isWorkingDate, type DayKey } from '../profile/working-days';
 import { localDateOf, offsetMs } from './wall-time';
-import { clockOf, localDay, localIso, sayWhen } from '../platform/local-time';
+import { clockOf, localDay, localIso, sayWhen, zoneAt } from '../platform/local-time';
 
 export interface CalendarEvent {
   id:             string;
@@ -315,7 +315,7 @@ export async function createCalendarEvent(
   booking?: { id: string; beforeInsert: () => Promise<void> },
 ): Promise<CreatedEvent> {
   const calendar = getCalendarApi();
-  const tz = event.timeZone ?? zone;
+  const tz = zoneAt(event.startTime, event.timeZone ?? zone);
 
   const hasAttendees = (event.attendees?.length ?? 0) > 0;
   if (booking) await booking.beforeInsert();

@@ -1,3 +1,4 @@
+import { zonesForPm } from '../platform/whereabouts';
 import * as logger from 'firebase-functions/logger';
 import { deliver } from '../comms/deliver';
 import { relayedFrom } from '../comms/made-by';
@@ -33,7 +34,7 @@ export async function handleSwarmSignal(
 
   webhookSecret: string | readonly string[] | undefined,
   incomingSecret: string | undefined,
-): Promise<{ ok: boolean; error?: string }> {
+): Promise<{ ok: boolean; error?: string; reply?: unknown }> {
   const accepted = (typeof webhookSecret === 'string' ? [webhookSecret] : webhookSecret ?? []).map((s) => s.trim()).filter(Boolean);
   if (!incomingSecret || !accepted.includes(incomingSecret.trim())) {
     logger.warn('swarmSignal: unauthorized request — secret mismatch');
@@ -50,7 +51,7 @@ export function devswarmSenderRefusal(type: string, fromAgentId: string | undefi
   return FROM_RUPERTDEV.has(fromAgentId) ? null : `${type} is RupertDev's to send`;
 }
 
-async function dispatchSwarmSignal(body: SwarmSignalBody): Promise<{ ok: boolean; error?: string }> {
+async function dispatchSwarmSignal(body: SwarmSignalBody): Promise<{ ok: boolean; error?: string; reply?: unknown }> {
   const refused = devswarmSenderRefusal(String(body.type ?? ''), body.fromAgentId);
   if (refused) { logger.warn('swarmSignal: refused', { type: body.type, from: body.fromAgentId ?? null }); return { ok: false, error: refused }; }
   if (body.type === 'SEALED_READY') return onSealedReady(body.payload, body.fromAgentId);
@@ -118,7 +119,8 @@ async function dispatchSwarmSignal(body: SwarmSignalBody): Promise<{ ok: boolean
 
   if (body.type === 'AGENT_STATUS_SUMMARY') {
     await handleAgentStatusSummary(body.payload);
-    return { ok: true };
+    // PM works on the operator's clock too. His report is answered with the time zones they have been in, and no place.
+    return body.fromAgentId === 'rupert-pm' ? { ok: true, reply: { stays: await zonesForPm() } } : { ok: true };
   }
 
   logger.error('swarmSignal: unhandled type', { type: body.type, commandId: body.commandId, signalId: body.signalId });

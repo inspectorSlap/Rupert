@@ -1,4 +1,5 @@
 import { settings } from '../profile/settings';
+import { HERE } from '../platform/here';
 import { isDay, sayWhen } from '../platform/local-time';
 export type Severity = 'low' | 'medium' | 'high';
 export interface AttentionItem {
@@ -68,8 +69,8 @@ export function parseAttention(raw: unknown, date: string): AttentionReport | nu
 
 export function etWhen(iso: string | null | undefined): string {
   if (!iso) return '';
-  const day = sayWhen(iso, settings.static.timezone, 'day', iso);
-  return isDay(iso) || day === iso ? day : `${day} ${sayWhen(iso, settings.static.timezone, 'time')}`;
+  const day = sayWhen(iso, HERE, 'day', iso);
+  return isDay(iso) || day === iso ? day : `${day} ${sayWhen(iso, HERE, 'time')}`;
 }
 
 const line = (i: AttentionItem): string => {

@@ -1,6 +1,6 @@
-import { settings } from '../profile/settings';
 import { localGeoFeatures, type GeoFeatures, type GeoFeaturesInput } from '../utils/geo';
 import type { ConfirmedPlace, PlaceCategory } from './place-corpus';
+import { HERE } from '../platform/here';
 import { clockOf, sayWhen } from '../platform/local-time';
 
 export interface StopObservation {
@@ -49,7 +49,7 @@ export interface GuessContext {
 
 export interface SpotPlace { place: ConfirmedPlace; distanceM: number; score: number; visits: number; similarVisits: number; rejections: number; similarRejections: number }
 
-const TZ = settings.static.timezone;
+const TZ = HERE;
 
 function weekHour(iso: string): { day: string; hour: number } | null {
   const at = clockOf(iso, TZ);

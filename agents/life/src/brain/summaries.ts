@@ -111,7 +111,7 @@ export async function composeSummary(kind: SummaryKind, wokenDate: string, runMo
     readAnalysisProposals().then(s => s.docs.map(d => d.data()).filter((b: any) => !['trashed', 'done'].includes(b.state))).catch(() => [] as any[]),
   ]);
   const system = `You are Rupert, ${settings.operatorName}'s personal assistant, writing ${settings.possessivePronoun} ${kind} summary for ${p.from} → ${p.to}. The reader is ${settings.operatorName} ("you"); you are Rupert — never call ${settings.objectPronoun} Rupert.
-Current ${settings.timeZoneLabel} time: ${fmtNowET()}.
+Current time: ${fmtNowET()}.
 What a good ${kind} summary is:
 - ${settings.possessivePronoun[0].toUpperCase() + settings.possessivePronoun.slice(1)} TRAJECTORY: what moved, in which direction, and whether it matters for ${settings.objectPronoun.toUpperCase()} — using the computed trajectory (period vs previous, and vs ${settings.possessivePronoun} own baseline). Never recompute those verdicts; "normal for you" movement is context, not news.
 - What the ANALYSIS LIBRARY found that holds over the period (moderate/strong findings only; weak ones are not news). Say plainly when nothing stands out.

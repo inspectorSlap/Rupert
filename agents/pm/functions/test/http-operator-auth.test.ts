@@ -22,6 +22,7 @@ const effects = vi.hoisted(() => ({
   fetch: vi.fn(),
 }));
 
+vi.mock('../src/platform/whereabouts', () => ({ findOperator: async () => {}, learnZones: async () => {} }));
 vi.mock('firebase-admin/auth', () => ({ getAuth: () => ({ verifyIdToken }) }));
 vi.mock('firebase-admin/firestore', async original => ({ ...await original<object>(), getFirestore: effects.getFirestore }));
 vi.mock('firebase-functions/logger', () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() }));

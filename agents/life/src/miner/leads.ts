@@ -3,6 +3,7 @@ import { SignalReader } from '../signals/reader';
 import { MARGINS, nearFiring } from '../scripts/margins';
 import { weekdayLabel, type Gathered } from './gather';
 import { METRICS as NOTABILITY_METRICS } from '../brain/notability';
+import { HERE } from '../platform/here';
 import { addDays, clockOf } from '../platform/local-time';
 
 export type LeadKind = 'threshold' | 'record' | 'near' | 'geomagnetic' | 'outlook' | 'notable' | 'trend' | 'follow-up'
@@ -95,7 +96,7 @@ export function groupLeadsByTheme(leads: Lead[]): { theme: Theme; leads: Lead[];
 }
 
 const fmt = (x: number) => (Math.abs(x) >= 1000 ? Math.round(x) : Math.round(x * 10) / 10).toLocaleString('en-US');
-const etHour = (iso: string): number => clockOf(iso, settings.static.timezone)!.hour;
+const etHour = (iso: string): number => clockOf(iso, HERE)!.hour;
 
 function hrvRead(g: Gathered): Record<string, unknown> | null {
   return g.hrv ? { lastNights: g.hrv.lastNights, sevenDayAvgMs: g.hrv.sevenDayAvgMs, thirtyDayAvgMs: g.hrv.thirtyDayAvgMs, weekVsMonthPct: g.hrv.weekVsMonthPct } : null;

@@ -1622,15 +1622,15 @@ ALREADY ON ALEX'S KIOSK (upcoming):
     "items": {
      "type": "number"
     },
-    "description": "ET days: 0=Sun … 6=Sat. Weekdays = [1,2,3,4,5]."
+    "description": "Local days: 0=Sun … 6=Sat. Weekdays = [1,2,3,4,5]."
    },
    "startTime": {
     "type": "string",
-    "description": "\"HH:mm\" ET window start."
+    "description": "\"HH:mm\" window start, on the clock of the place itself."
    },
    "endTime": {
     "type": "string",
-    "description": "\"HH:mm\" ET window end."
+    "description": "\"HH:mm\" window end, on the same clock."
    },
    "radiusM": {
     "type": "number",
