@@ -347,7 +347,7 @@ function extractEmail(from: string): string {
   return (match ? match[1] : from).toLowerCase().trim();
 }
 
-function extractBody(payload: any): string {
+export function extractBody(payload: any): string {
   const parts: string[] = [];
   _collectBodyText(payload, parts);
   return parts.filter(Boolean).join('\n\n').trim();

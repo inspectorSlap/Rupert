@@ -1,4 +1,4 @@
-import { sentSince } from '../attention/sent-since';
+import { flaggedIn, sentSince, type Flagged } from '../attention/sent-since';
 import { LABELS as ATTENTION_LABELS, readClosedFindings, readOpenFindings, reviewFinding, type AttentionFinding } from '../attention/schema';
 import * as logger from 'firebase-functions/logger';
 import type { VerifiedChatEvent } from './access';
@@ -371,14 +371,16 @@ async function attentionContext(): Promise<string> {
   const title = '=== ATTENTION (the live list on the Attention page, complete) ===';
   try {
     const [open, closed] = await Promise.all([readOpenFindings(), readClosedFindings(Date.now() - ATTENTION_CLOSED_DAYS * 86_400_000)]);
-    const line = (f: AttentionFinding) => `- ID:${f.id} | ${ATTENTION_LABELS[f.needleType]} | "${f.subject ?? '(no subject)'}" | ${f.senderEmail ?? 'no sender'}${f.brandId ? ` | ${f.brandId}` : ''} | ${f.needleType === 'important-meeting' ? 'starts' : 'flagged email from'} ${sayWhen(f.when, zone)} | flagged: "${f.evidence}"`;
+    const line = (f: AttentionFinding, flagged: Flagged) => `- ID:${f.id} | ${ATTENTION_LABELS[f.needleType]} | "${f.subject ?? '(no subject)'}"${f.brandId ? ` | ${f.brandId}` : ''} | ${f.needleType === 'important-meeting' ? 'starts' : 'last email in the thread when flagged'} ${sayWhen(f.when, zone)} | flagged: ${flagged.text}`;
     const how = { confirmed: `${op.name} marked it handled`, dismissed: `${op.name} dismissed it`, promoted: `${op.name} promoted it`, 'auto-resolved': 'you cleared it', open: '' };
+    const [openFacts, closedFacts] = await Promise.all([open, closed].map((list) => Promise.all(list.map(flaggedIn))));
+    const sent = await sentSince(open.map((f, i) => ({ id: f.id, threadId: f.threadId, at: f.needleType === 'important-meeting' ? NaN : openFacts[i].at })));
     return [
       title,
-      open.length ? open.map(line).join('\n') : 'Nothing is open.',
-      await sentSince(open),
+      open.map((f, i) => line(f, openFacts[i])).join('\n') || 'Nothing is open.',
+      ...(sent ? [sent] : []),
       `Closed in the last ${ATTENTION_CLOSED_DAYS} days:`,
-      closed.map((f) => `${line(f)} | ${how[f.status]} ${sayWhen(f.reviewedAt, zone)}${f.status === 'auto-resolved' && f.resolutionDetail ? `: ${f.resolutionDetail}` : ''}`).join('\n') || 'None.',
+      closed.map((f, i) => `${line(f, closedFacts[i])} | ${how[f.status]} ${sayWhen(f.reviewedAt, zone)}${f.status === 'auto-resolved' && f.resolutionDetail ? `: ${f.resolutionDetail}` : ''}`).join('\n') || 'None.',
     ].join('\n');
   } catch (err: any) {
     logger.warn('attention list not read for chat', { err: err?.message });
@@ -1066,7 +1068,7 @@ A preview is awaiting ${op.name}’s confirmation. When ${op.name} declines: cal
 **Search before you say no — this is not optional.** Never tell ${op.name} an email or record isn't there, that you can't find it, that there are none, or that you don't have access — based on what you don't see in the snapshot. The snapshot is partial by design. If ${op.he} ${op.verb('asks', 'ask')} about something you don't already see, call the tool FIRST (search_gmail for any mail, query_classifications for classified counts) and only say "nothing found" AFTER the tool itself returns empty. You do NOT need an exact address — start from a name (search_gmail with from:${ex.searchName}, or just the name as a term), sender, subject, or date, then refine. "I don't see it in my recent context / classifications" is never a valid answer when a search would settle it — and being asked to "try again" means you should already have searched.
 
 For anything beyond what's shown, call the matching tool; they're authoritative and always available to you:
-- **The Attention list** → the ATTENTION section below is live and complete. When ${op.name} says "dropped ball", "my attention queue" or "the open item", ${op.he} ${op.verb('means', 'mean')} what is on it, so start from those items. An item says what was asked or promised, never whether it has been dealt with since: judge that from the emails ${op.name} has sent, listed with it, and read one with get_gmail_message when its preview doesn't settle it. If one looks like it settles the item, say which and offer to close it. You clear an item by yourself when an email ${op.he} ${op.verb('sends', 'send')} settles it. When ${op.name} says one is handled, or wants one back, call update_attention_item.
+- **The Attention list** → the ATTENTION section below is what ${op.name} calls the dropped balls, the open items or the attention queue. It has each open item, the email it was flagged from, and every email ${op.he} ${op.verb('has', 'have')} sent since. When ${op.name} says one is handled, or wants one back, call update_attention_item.
 - **Classified work email** → query_classifications: the structured record of classified INBOUND email (brand / action / ticket / urgency / counts). Best for "how many alerts from ${ex.brandOne} since January?", "what did we classify from [sender]?", and ticket-linked questions.
 - **Full mailbox** → search_gmail runs a native Gmail query over ${op.name}'s ENTIRE mailbox — sent, received, every label, threads, attachments — far beyond the classified subset. Use it to find or recall any actual email: "find the email about [X]", "what did I write to [person]?", "did [company] ever send [Y]?", "search my sent mail for [Z]". Compose real Gmail syntax (from: / to: / subject: / after: / has:attachment / in:sent / OR). It returns id + threadId + from + to + subject + date + snippet; then call get_gmail_message with the id(s) to read or summarize full bodies.
 - **Tickets** → query_clickup_tasks for counts, status, assignee filters, or "what's in [list]?" (its matchedCount is authoritative — the task summary above only has titles/status/due, and misses tickets not created from email). For pasted ClickUp URLs or bare task IDs asking for a report — effort, time tracked, comments, description, "who worked on this" — call get_many_clickup_tasks_full (or get_clickup_task_full for one); it returns full description + custom fields + comments + per-user time entries.

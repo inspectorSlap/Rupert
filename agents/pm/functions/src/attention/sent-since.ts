@@ -1,16 +1,44 @@
-// The emails the operator has sent since the oldest open Attention item, for PM's chat to read beside the list. An item says
-// what was asked. Whether it is still owed is in the mail, and the answer can have gone to someone else in another thread.
+// The facts about the open Attention items: the email each quote was written in (by whom, to whom, when), and every email the
+// operator has sent since. PM's chat reads them, and its judge reads the same text. They are looked up, never inferred.
 import * as logger from 'firebase-functions/logger';
 import { getGmailApi } from '../gmail/auth';
+import { extractBody } from '../gmail/reader';
 import { sayWhen } from '../platform/local-time';
 import { op, zone } from '../profile/settings';
 import type { AttentionFinding } from './schema';
 
 const MOST = 50;
 
-export async function sentSince(open: AttentionFinding[]): Promise<string> {
-  const items = open.filter((f) => f.needleType !== 'important-meeting');
-  const times = items.map((f) => Date.parse(f.when ?? '')).filter((ms) => !Number.isNaN(ms));
+export interface Flagged { text: string; at: number }
+
+const plain = (s: string): string => s.normalize('NFKC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+/** What the sender wrote, without the older emails their mail program repeats below it. */
+const own = (body: string): string => body.split(/\n\s*>|\bOn [^\n]{5,120}(?:\n[^\n]{0,120})?\bwrote:|-{5,} ?Forwarded message|\n\s*\*?From:\*?\s/)[0];
+const headerOf = (message: any) => (name: string): string =>
+  (message.payload?.headers ?? []).find((h: any) => h.name?.toLowerCase() === name)?.value ?? '';
+const people = (h: (name: string) => string): string => `to ${h('to') || '(nobody named)'}${h('cc') ? `, cc ${h('cc')}` : ''}`;
+
+/** The quote on an item, with the email it was written in. When that email isn't found, only the thread's client is named. */
+export async function flaggedIn(f: Pick<AttentionFinding, 'evidence' | 'threadId' | 'senderEmail' | 'when'>): Promise<Flagged> {
+  const quote = `"${f.evidence}"`;
+  const fallback = { text: f.senderEmail ? `${quote}, in a thread with ${f.senderEmail}` : quote, at: Date.parse(f.when ?? '') };
+  const wanted = plain(f.evidence ?? '');
+  if (!f.threadId || !wanted) return fallback;
+  try {
+    const thread = await getGmailApi().users.threads.get({ userId: 'me', id: f.threadId, format: 'full' });
+    const source = (thread.data.messages ?? []).find((m) => plain(own(extractBody(m.payload))).includes(wanted));
+    if (!source) return fallback;
+    const h = headerOf(source);
+    return { text: `${quote}, written by ${h('from')} ${people(h)}, ${sayWhen(Number(source.internalDate), zone)}`, at: Number(source.internalDate) };
+  } catch (err: any) {
+    logger.warn('attention: the flagged email was not read', { err: err?.message });
+    return fallback;
+  }
+}
+
+/** Every email the operator has sent since the oldest of these moments. */
+export async function sentSince(items: Array<{ id?: string; threadId?: string | null; at: number }>): Promise<string> {
+  const times = items.map((i) => i.at).filter((ms) => !Number.isNaN(ms));
   if (!times.length) return '';
   const since = Math.min(...times);
   const title = `Every email ${op.name} has sent since ${sayWhen(since, zone)}, newest first:`;
@@ -22,19 +50,19 @@ export async function sentSince(open: AttentionFinding[]): Promise<string> {
     const lines = read.flatMap((r) => {
       if (r.status !== 'fulfilled') return [];
       const m = r.value.data;
-      const h = (name: string) => (m.payload?.headers ?? []).find((x) => x.name?.toLowerCase() === name)?.value ?? '';
-      const same = items.filter((f) => f.threadId && f.threadId === m.threadId).map((f) => f.id);
-      return [`- id:${m.id} | ${sayWhen(Number(m.internalDate), zone)} | To: ${h('to') || '(none)'}${h('cc') ? ` | Cc: ${h('cc')}` : ''} | "${h('subject') || '(no subject)'}"${same.length ? ` | same thread as item ${same.join(', ')}` : ''} | ${m.snippet ?? ''}`];
+      const h = headerOf(m);
+      const same = items.filter((i) => i.threadId && i.threadId === m.threadId).map((i) => i.id);
+      return [`- id:${m.id} | ${sayWhen(Number(m.internalDate), zone)} | ${people(h)} | "${h('subject') || '(no subject)'}"${same.length ? ` | in the thread of item ${same.join(', ')}` : ''} | ${m.snippet ?? ''}`];
     });
     const missing = ids.length - lines.length;
     return [
       title,
       lines.join('\n') || 'None.',
-      found.data.nextPageToken ? `There are older ones than these ${MOST}. search_gmail finds them.` : '',
+      found.data.nextPageToken ? `There are older ones than these ${MOST}.` : '',
       missing ? `${missing} more could not be read just now.` : '',
     ].filter(Boolean).join('\n');
   } catch (err: any) {
-    logger.warn('sent mail not read for the attention list', { err: err?.message });
-    return `${title}\nThey could not be read just now. Use search_gmail before you say what ${op.name} has or hasn't sent.`;
+    logger.warn('attention: sent mail was not read', { err: err?.message });
+    return `${title}\nThey could not be read just now.`;
   }
 }

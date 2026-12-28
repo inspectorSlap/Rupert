@@ -389,18 +389,26 @@ describe('the Attention list', () => {
     expect(seen).not.toContain('Old one');
   });
 
-  it('he sees what the operator has sent since the item was flagged, to anyone, and is told when it cannot be read', async () => {
+  it('he sees who wrote the flagged words, to whom, and everything the operator has sent since, and is told when it cannot be read', async () => {
     item('a1', { threadId: 't-robin' });
     const list = vi.fn(async () => ({ data: { messages: [{ id: 's1' }, { id: 's2' }] } }));
     const sent: Record<string, any> = {
       s1: { id: 's1', threadId: 't-new', internalDate: String(Date.parse('2026-12-28T13:20:00Z')), snippet: 'Here is the signed brief', payload: { headers: [{ name: 'To', value: 'sam@client.test' }, { name: 'Subject', value: 'Signed brief' }] } },
       s2: { id: 's2', threadId: 't-robin', internalDate: String(Date.parse('2026-12-23T15:00:00Z')), snippet: 'On it', payload: { headers: [{ name: 'To', value: 'robin@client.test' }, { name: 'Subject', value: 'Re: Spring launch' }] } },
     };
-    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list, get: async ({ id }: any) => ({ data: sent[id] }) } } } as any);
+    const email = (from: string, to: string, at: string, body: string) => ({
+      internalDate: String(Date.parse(at)), payload: { mimeType: 'text/plain', body: { data: Buffer.from(body).toString('base64url') }, headers: [{ name: 'From', value: from }, { name: 'To', value: to }] },
+    });
+    // The first email only repeats the words. The second is where they were written.
+    const thread = async () => ({ data: { messages: [
+      email('robin@client.test', 'operator@agency.test', '2026-12-22T14:00:00Z', "Any news?\n\nOn Mon, Dec 21, 2026 at 9:00 AM Someone wrote:\n> I'll get the signed brief to Sam"),
+      email('operator@agency.test', 'lee@client.test', '2026-12-22T18:50:00Z', "Lee,\nI'll get the signed\nbrief to Sam"),
+    ] } });
+    vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list, get: async ({ id }: any) => ({ data: sent[id] }) }, threads: { get: thread } } } as any);
     fake.reply(text('It went to Sam this morning.'));
     await say('Is the dropped ball still open?');
-    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T21:38:00Z') / 1000}` }));
-    for (const part of ['Mon, Dec 28, 8:20 AM | To: sam@client.test', 'Here is the signed brief', 'same thread as item a1']) expect(sentAll()).toContain(part);
+    expect(list).toHaveBeenCalledWith(expect.objectContaining({ labelIds: ['SENT'], q: `after:${Date.parse('2026-12-22T18:50:00Z') / 1000}` }));
+    for (const part of ['written by operator@agency.test to lee@client.test, Tue, Dec 22, 1:50 PM', 'Mon, Dec 28, 8:20 AM | to sam@client.test', 'Here is the signed brief', 'in the thread of item a1']) expect(sentAll()).toContain(part);
 
     vi.mocked(getGmailApi).mockReturnValue({ users: { messages: { list: async () => { throw new Error('Gmail is down'); } } } } as any);
     fake.reply(text('I could not check.'));

@@ -10,6 +10,7 @@ import { strictTool } from '../platform/strict-tools';
 import { swarmLLM } from '../platform/swarm-llm';
 import { op, zone } from '../profile/settings';
 import { fmtNow } from '../utils/date';
+import { flaggedIn } from './sent-since';
 import { LABELS, readOpenFindings, settleFinding, type AttentionFinding } from './schema';
 
 const SETTLE_MODEL = 'anthropic/claude-sonnet/5';
@@ -49,12 +50,12 @@ const SYSTEM = `You are Rupert, ${op.name}'s work assistant. You keep a list of 
 
 Report on every item.`;
 
-const describe = (f: AttentionFinding, n: number, history: string): string => [
+const describe = (f: AttentionFinding, n: number, flagged: string, history: string): string => [
   `### Item ${n}: ${LABELS[f.needleType]}`,
   `- Subject: ${f.subject ?? '(none)'}`,
-  `- From: ${f.senderEmail ?? '(unknown)'}${f.brandId ? ` (${f.brandId})` : ''}`,
+  f.brandId ? `- Client: ${f.brandId}` : '',
   `- Last activity: ${sayWhen(f.when, zone)}`,
-  `- What was flagged: "${f.evidence}"`,
+  `- What was flagged: ${flagged}`,
   history ? `- Its thread, oldest first:\n${history}` : '',
 ].filter(Boolean).join('\n');
 
@@ -67,6 +68,7 @@ export async function settleBySentEmail(email: ParsedEmail): Promise<string[]> {
 
     const histories = await Promise.all(open.map(async (f) =>
       (f.threadId ? formatPriorThreadContext((await fetchPriorThreadContext(f.threadId, '')).filter((t) => t.messageId !== email.messageId)) : '')));
+    const flagged = await Promise.all(open.map(flaggedIn));
     const user = `CURRENT DATE & TIME: ${fmtNow()}
 
 ## The email ${op.name} just sent
@@ -79,7 +81,7 @@ ${email.body}
 
 ## Open items (${open.length})
 
-${open.map((f, i) => describe(f, i + 1, histories[i])).join('\n\n')}`;
+${open.map((f, i) => describe(f, i + 1, flagged[i].text, histories[i])).join('\n\n')}`;
 
     const response = await swarmLLM({
       intent:        'attention-settle',
