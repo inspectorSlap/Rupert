@@ -53,6 +53,7 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.14.7"
-    }
+    },
+    "fast-xml-parser": "^5.12.1"
   }
 }

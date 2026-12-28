@@ -6,11 +6,11 @@ import { z } from 'zod';
 import { GoogleAuth } from 'google-auth-library';
 
 const inquiry = z.strictObject({
-  requestId: z.string().uuid(),
+  requestId: z.guid(),
   query: z.string().trim().min(1),
 });
 const answer = z.strictObject({
-  requestId: z.string().uuid(),
+  requestId: z.guid(),
   transient: z.literal(true),
   columns: z.array(z.string()).min(1),
   rows: z.array(z.array(z.string().nullable())),
@@ -52,11 +52,11 @@ export function authenticatedReceiver(
 }
 
 export const pythonRequest = z.strictObject({
-  requestId: z.string().uuid(),
+  requestId: z.guid(),
   scriptId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
   inputs: z.record(z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/), z.unknown()),
 });
-const pythonReply = z.strictObject({ requestId: z.string().uuid(), result: z.record(z.unknown()) });
+const pythonReply = z.strictObject({ requestId: z.guid(), result: z.record(z.string(), z.unknown()) });
 
 export function forwardPython(payload: z.infer<typeof pythonRequest>, key: string, mode: string) {
   return relay('rupert-pm', key, mode, async (commandId) => {
