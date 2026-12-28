@@ -13,7 +13,7 @@ is in (the green **Code** button on its GitHub page gives the address), and go i
 
 ```sh
 computer$ git clone THE-ADDRESS
-computer$ cd THE-FOLDER
+computer$ cd Rupert/surfaces
 computer$ sh tools/tryout/tryout.sh
 ```
 

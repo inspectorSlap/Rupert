@@ -29,7 +29,7 @@ From the repository root:
 for p in agents/life agents/pm/functions agents/home/functions agents/otto/functions agents/otto/kiosk agents/exchange; do npm --prefix "$PWD/$p" ci; done
 npm run build
 scripts/check-agent.sh life   # or pm, home, otto, exchange, life-database, phone
-npm run local
+npm run demo                 # what npm run local needs, then the local run
 surfaces/tools/test-all.sh   # the house side; needs Docker
 ```
 

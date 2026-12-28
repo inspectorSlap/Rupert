@@ -100,29 +100,8 @@ const solar = {
   '/json/goes/primary/xrays-7-day.json': (now) => minutes(now, 180, 1, (time_tag, i) => ({ time_tag: `${time_tag}Z`, satellite: 18, flux: 4e-7 + (i % 5) * 1e-8, energy: '0.1-0.8nm' })),
 };
 
-/** Whole answers the pretend model gives where a placeholder would stop the work: sorting an email, and the morning card. */
-function answers(body) {
-  const said = JSON.stringify(body.messages ?? []);
-  if (body.tools?.some((t) => t.name === 'write_card')) return { tool: 'write_card', input: { opening_line: 'A pretend morning card from the local run.', body_markdown: '**Your day**\n\nNo model wrote this card. It shows that waking up still builds and delivers one.', questions: [] } };
-  if (body.tools?.some((t) => t.name === 'run_inline_python') && said.includes(question)) {
-    const results = (body.messages.at(-1)?.content ?? []).filter?.((b) => b.type === 'tool_result');
-    if (results?.length) return { text: `Pretend answer. The numbers came from PM through the Exchange: ${JSON.stringify(results[0].content).slice(0, 600)}` };
-    return { tool: 'run_inline_python', input: { code: "result = {'rows': inputs['pm']}", data_sources: { pm: 'SELECT client, SUM(total) AS total FROM `demo-rupert-pm.reports.sales` GROUP BY client ORDER BY client' }, inputs: {}, timeout_sec: 30, reason: 'Pretend client data question' } };
-  }
-  if (body.tools?.length || !/meetingRequest/.test(JSON.stringify(body.system ?? ''))) return undefined;
-  // The newest message only: an answer in the same thread is no new request.
-  const newest = said.split('**Body:**').at(-1);
-  const meeting = /30 minutes on Thursday/.test(newest), bug = /Sunday hours/.test(newest);
-  return { text: JSON.stringify({
-    action: bug ? 'create' : 'monitor', label: bug ? 'Rupert-Bug' : 'Rupert-Monitored', list: bug ? 'customer_website' : null,
-    task: bug ? { title: 'Correct the Sunday hours on the Riverside store page', description: 'The page says 9 to 5. The hours are now 10 to 4.', priority: 3, tags: ['bug'] } : null,
-    reasoning: 'Pretend sorting from the local run.', confidence: 'high', urgencyTier: 'low', thread_context: 'new-thread', references_resolved_ticket_id: null,
-    meetingRequest: meeting ? { durationMinutes: 30, dateConstraints: 'Thursday after 1pm', notes: 'Portal search results' } : null,
-  }) };
-}
-
-/** The one question the pretend model answers with real steps: Life asks PM, PM asks the database, Python reads the rows. */
-const question = 'What are total sales by client?';
+/** The question that goes from Life to PM and back, and needs Docker. */
+const SALES = 'What are total sales by client?';
 const statuses = ['to do', 'in progress', 'validate', 'complete'];
 /** What ClickUp says about them, and one list with names of its own. */
 const about = { 'to do': ['open', '#87909e'], 'in progress': ['custom', '#1090e0'], validate: ['custom', '#f8ae00'], complete: ['closed', '#008844'], 'awaiting sign-off': ['custom', '#b660e0'] };
@@ -130,4 +109,4 @@ const listStatuses = (id) => (id === '300000003' ? ['to do', 'in progress', 'awa
   .map((status, orderindex) => ({ status, orderindex, type: about[status][0], color: about[status][1] }));
 const sales = [['Harbor', 'Riverside', 4200317], ['Harbor', 'Hilltop', 3100446], ['Compass', 'Lakeside', 5253197]];
 
-module.exports = { DAY, HOUR, answers, at, events, iso, listStatuses, localDate, mail, place, question, ringDay, sales, solar, statuses, tickets, weather, zone };
+module.exports = { DAY, HOUR, SALES, at, events, iso, listStatuses, localDate, mail, place, ringDay, sales, solar, statuses, tickets, weather, zone };

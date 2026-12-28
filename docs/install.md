@@ -14,12 +14,10 @@ You need:
 From a clone of this repository:
 
 ```sh
-for p in agents/life agents/pm/functions agents/home/functions agents/otto/functions agents/otto/kiosk agents/exchange; do npm --prefix "$PWD/$p" ci; done
-firebase setup:emulators:firestore
-npm run local
+npm run demo
 ```
 
-The last command builds the agents, starts them with invented data, and prints four addresses: the control page, Rupert's app, the PM dashboard and Otto's kiosk. Open them as printed: `localhost` is refused. The sign-in buttons sign you in as an invented person.
+It checks those programs, installs the agents' packages and the database emulator if they aren't there, then builds the agents and starts them with invented data. It takes the same options as `npm run local`, which starts without checking. It prints four addresses: the control page, Rupert's app, the PM dashboard and Otto's kiosk. Open them as printed: `localhost` is refused. The sign-in buttons sign you in as an invented person.
 
 Try these on the control page:
 
@@ -39,11 +37,11 @@ docker build -t rupert-life-compute:local agents/life/sandbox
 docker pull ghcr.io/goccy/bigquery-emulator@sha256:f4e428d265a93dc5ce36c294e1c584c7c9b384117d47ab8ddbb63d8d50b7f393
 ```
 
-Start it again, then ask Rupert "What are total sales by client?".
+Start it again, and the control page adds "What are total sales by client?" to the questions to ask.
 
 ### Real answers
 
-By default no model is asked, and every answer is a placeholder. To get real ones, use your own Anthropic key. This costs money.
+By default no model is asked. The answers are scripted, with numbers worked out from the invented data, and Rupert can answer only the few questions on the control page. To ask anything, use your own Anthropic key. This costs money.
 
 ```sh
 export ANTHROPIC_API_KEY=your-key
@@ -63,7 +61,7 @@ Without `exchange` in the list, each agent works alone, as he would in [an insta
 
 ### Other ports
 
-The run uses 24 ports in a row, starting at 4600. If they are taken, pick another start:
+The run uses 24 ports in a row, starting at 4600. If one is taken, it says which and stops. Pick another start:
 
 ```sh
 npm run local -- --port 5200

@@ -13,13 +13,14 @@ const { World } = require('./world.cjs');
 const { due } = require('./clock.cjs');
 const day = require('./day.cjs');
 const control = require('./control.cjs');
+const { claim, listen } = require('./ports.cjs');
 
 const root = resolve(__dirname, '../..');
 const run = promisify(execFile);
 
 const HELP = `npm run local -- [options]
 
-  --model pretend   Free. No model is asked, so answers are placeholders. This is the default.
+  --model pretend   Free. No model is asked, so answers are scripted. This is the default.
   --model claude    Asks Claude directly. Costs money. Needs ANTHROPIC_API_KEY.
   --model lens      Asks Claude through a lens on this computer. Costs money. Needs RUPERT_LOCAL_LENS (its address)
                     and RUPERT_LOCAL_LENS_TOKEN (an agent token). Register agents/aperture/contract.template.json first.
@@ -90,6 +91,7 @@ function wanted(folder, url) {
 async function start({ model, clock = false, port = 4600, build: rebuild = true, only = NAMES, addon, scripted, say = console.log }) {
   const names = NAMES.filter((n) => only.includes(n)), on = (...all) => all.every((n) => names.includes(n));
   const ports = Object.fromEntries(['control', 'web', 'pmWeb', 'world', 'events', 'database', 'databaseSocket', 'exchange', 'life', 'pm', 'home', 'lifeAuth', 'lifeAuthHub', 'lifeAuthLog', 'pmAuth', 'pmAuthHub', 'pmAuthLog', 'otto', 'kiosk', 'ottoAuth', 'ottoAuthHub', 'ottoAuthLog', 'smtp', 'imap'].map((name, i) => [name, port + i]));
+  await claim(ports);
   const folder = mkdtempSync(join(tmpdir(), 'rupert-local-'));
   const children = [], servers = [], records = [], jobs = new Map(), agents = {}, logs = Object.fromEntries([...names, 'database', 'sign-in'].map((n) => [n, []]));
   const calls = [];
@@ -165,7 +167,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
       if (!agents[owner]) { req.resume(); res.writeHead(404).end(); return; }
       req.pipe(http.request({ host: '127.0.0.1', port: ports[owner], method: 'POST', path: `/_event/${trigger}`, headers: req.headers }, (r) => { res.writeHead(r.statusCode); r.pipe(res); })).on('error', () => res.writeHead(502).end());
     });
-    await new Promise((ready) => events.listen(ports.events, '127.0.0.1', ready));
+    await listen(events, ports.events);
     servers.push(events);
     const up = (p, path = '/') => async () => (await fetch(`http://127.0.0.1:${p}${path}`)).status < 500;
     await Promise.all([until('The database', up(ports.database)), ...signedInto.map((name) => until(`Sign-in for ${name}`, up(ports[`${name}Auth`])))]);
@@ -230,6 +232,9 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
       return added;
     };
 
+    /** One of the phone's own step records, five minutes long and ending a minute before `now`. */
+    const steps = (now, count) => ({ deviceId: 'local-phone', sessionDate: day.localDate(now), stepRecords: [{ origin: 'com.android.healthconnect.phone.local', start: day.iso(now - 5 * 60_000), end: day.iso(now - 60_000), count }] });
+
     say('Loading the invented data…');
     const registrations = JSON.parse(readFileSync(join(packages, 'registrations.json'), 'utf8'));
     for (const { agentId, name, trustLevel, accessScopes, webhookUrl } of registrations) {
@@ -246,6 +251,8 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
       for (const fn of ['seedSignals', 'seedScripts', 'seedTickConfigFn', 'seedProfileData', 'seedResearchProgram', 'seedResearchProjectsFn']) await must('life', fn, {}, bridge);
       await must('life', 'ultrahumanBackfill', { start: day.localDate(Date.now() - 34 * day.DAY), end: day.localDate(Date.now()) }, bridge);
       await must('life', 'registerDevice', { fcmToken: 'local-phone', deviceModel: 'Local phone' }, bridge);
+      // The phone was carried yesterday, so Rupert knows its step count works.
+      await must('life', 'ingestHealth', steps(Date.now() - day.DAY, 3200), bridge);
     }
 
     // Otto's own commands, run from his package as his README says, on this database.
@@ -262,7 +269,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
     for (const name of ['life', 'pm', 'home', 'otto']) if (jobs.has(`${name}/${name}StatusHeartbeat`)) await job(name, `${name}StatusHeartbeat`).catch(() => {});
 
     /** The phone's own step records after a night's sleep: what tells Rupert the operator is up. */
-    const wake = (steps = 40) => must('life', 'ingestHealth', { deviceId: 'local-phone', sessionDate: day.localDate(Date.now()), stepRecords: [{ origin: 'com.android.healthconnect.phone.local', start: day.iso(Date.now() - 5 * 60_000), end: day.iso(Date.now() - 4 * 60_000), count: steps }] }, bridge);
+    const wake = () => must('life', 'ingestHealth', steps(Date.now(), 40), bridge);
 
     // The web apps, with only their addresses changed so they talk to this computer. The browser refuses any other address
     // they try to send data to. The pages still load Google's Firebase library and fonts, as the real ones do.
@@ -287,7 +294,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
         return res.end(body);
       });
       servers.push(server);
-      return new Promise((ready) => server.listen(webPort, '127.0.0.1', ready));
+      return listen(server, webPort);
     };
     // The kiosk's page takes its addresses from its settings, so only those change.
     const kioskSite = () => {
@@ -300,7 +307,7 @@ async function start({ model, clock = false, port = 4600, build: rebuild = true,
         res.writeHead(200, { ...WEB, 'content-type': TYPES[extname(found)] ?? 'text/plain' }).end(found.endsWith('/dist/index.html') ? kioskPage : readFileSync(found));
       });
       servers.push(kiosk);
-      return new Promise((ready) => kiosk.listen(ports.kiosk, '127.0.0.1', ready));
+      return listen(kiosk, ports.kiosk);
     };
     await Promise.all([on('life') && site('life', ports.web, ports.lifeAuth), on('pm') && site('pm', ports.pmWeb, ports.pmAuth), on('otto') && kioskSite()]);
 
@@ -353,4 +360,4 @@ ${[local.agents.life && `  Rupert's app   http://127.0.0.1:${local.ports.web}   
 `);
 }
 if (require.main === module) main().catch((err) => { console.error(`\nThe local run did not start.\n${err.message}`); process.exit(1); });
-module.exports = { BIGQUERY, options, start };
+module.exports = { BIGQUERY, main, options, start };

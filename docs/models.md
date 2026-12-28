@@ -1,6 +1,6 @@
 # Models
 
-Choose how each agent reaches its model. You can start with a direct Anthropic key and later route selected agents through a lens you run. A lens lets you see what Rupert asked, how the model answered and how the answer scored where judging is enabled. Prompt visibility depends on your capture settings.
+Choose how each agent reaches its model. You can start with a direct Anthropic key and later route selected agents through a lens you run, which can also send a feature to a model from OpenAI, Google or xAI. A lens lets you see what Rupert asked, how the model answered and how the answer scored where judging is enabled. Prompt visibility depends on your capture settings.
 
 | | Direct | Holonoport | Holonograph |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Start with direct. You can move an agent to a lens later by changing its setting
 A lens sits between an agent and the model provider. The agent sends its call to the lens, the lens passes it on with its own provider key, and keeps a record: the model, tokens, cost, time and labels saying which feature asked. Both lenses speak the same protocol, so the agents' settings are the same for either.
 
 - **Holonoport** is free to run, including for business. It isn't open source: its licence doesn't allow changing it or passing it on. This repository doesn't include it. [Download it](https://releases.holonograph.ai/).
-- **Holonograph** is the full product.
+- **Holonograph** is the full product. Rupert's author makes both.
 
 **Aperture** is Holonograph's older name. The settings and code still use it, so `APERTURE_ENDPOINT` means the address of your lens, and `APERTURE_TOKEN` means its operator token.
 
@@ -85,6 +85,8 @@ Press **Wake up** or ask something in chat, then look at <http://localhost:8787/
 
 ## Other providers
 
-The included direct caller uses Anthropic’s Claude. PM also uses Google’s Vertex AI in every mode to find past replies similar to the one he is drafting.
+**Through a lens**, the contract names the model for each feature, and the agent doesn't know or care whose it is. Give the lens that provider's key, change `lightSourceId` on the feature's route, and register the contract again. Holonoport takes keys for Anthropic, OpenAI, Google and xAI. The contract here names only Claude models. In the author's own installation, on Holonograph, xAI's Grok scores how PM sorts mail. Nobody has compared the features on other models, so try one before you rely on it.
+
+**Without a lens**, the included direct caller uses Anthropic’s Claude. PM also uses Google’s Vertex AI in every mode to find past replies similar to the one he is drafting.
 
 Life lets you [bind a model caller](extending.md) through `bindLifeModel`. To change the provider in PM, Home or Otto, update the caller in that agent’s package.
