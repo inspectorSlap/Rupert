@@ -90,6 +90,19 @@ describe('the judge', () => {
     for (const s of [`judge.subject-event=${job.subjectEventId}`, 'judge.verdict-linked=sample_quality', '"passed":false', JUDGE.file]) expect(event).toContain(s);
   });
 
+  it('lets the judge think before it scores: it is asked for its tool, never made to call it', async () => {
+    lens.setPassMark(7);
+    lens.reply(toolReply('report_quality', { rationale: 'ok', score: 8 }));
+    await runJudgeJob(job, worker);
+    expect(lens.dispatches[0]).toMatchObject({ toolChoice: { type: 'auto' }, vendorOptions: { thinking: { type: 'adaptive' } } });
+  });
+
+  it("says when the judge's model refused, and why", async () => {
+    lens.setPassMark(7);
+    lens.reply(toolReply('report_quality', {}, { stopReason: 'refusal', rawResponse: { stop_details: { category: 'reasoning_extraction' } } }));
+    await expect(runJudgeJob(job, worker)).rejects.toThrow('refused: reasoning_extraction');
+  });
+
   it('spends no model call when the contract declares no mark', async () => {
     lens.setPassMark(undefined);
     await expect(runJudgeJob(job, worker)).rejects.toThrow(/no pass threshold/);
@@ -121,9 +134,8 @@ describe('our own tools', () => {
   it('are strict', async () => {
     const { QUALITY_JUDGE_TOOL } = await import('../src/judges/quality');
     expect(strictToolProblems(QUALITY_JUDGE_TOOL)).toEqual([]);
-    // A model fills these in order, so a score that isn't last is given before the reasoning.
-    expect(Object.keys(QUALITY_JUDGE_TOOL.input_schema.properties)).toEqual(['reasoning', 'rationale', 'score']);
-    expect(QUALITY_JUDGE_TOOL.input_schema.required).toEqual(['reasoning', 'rationale', 'score']);
+    // The score comes last, and nothing asks for the model's reasoning, which Claude refuses.
+    expect(Object.keys(QUALITY_JUDGE_TOOL.input_schema.properties)).toEqual(['rationale', 'score']);
     expect(vi.isMockFunction(fetch)).toBe(true);
   });
 });

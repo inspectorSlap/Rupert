@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { strictTool } from '../platform/strict-tools';
 
 export const JUDGE_MODEL_ANTHROPIC = 'claude-haiku-5-5';
-/** Room for the reasoning, which comes before the score. */
+/** Room to think, which counts toward it. */
 export const JUDGE_MAX_TOKENS = 8192;
 
 export interface JudgeResult {
@@ -44,18 +44,18 @@ export function extractChatResponseText(content: any[]): string {
     .trim();
 }
 
-// A model writes the fields in this order. The score is last, so it is given on the reasoning and not explained afterwards.
+// The judge thinks before it answers, and a model asked for one tool by name skips that. So it is told to call this one, not
+// made to. Never ask for its reasoning in a field: Claude refuses the whole call (`reasoning_extraction`, 2026-12-27).
 export const QUALITY_JUDGE_TOOL = strictTool({
   name: 'report_quality',
-  description: 'Work the judgment out, then report the continuous (0-10) quality score for this surface output.',
+  description: 'Report the continuous (0-10) quality score for this surface output.',
   input_schema: {
     type: 'object' as const,
     properties: {
-      reasoning: { type: 'string', description: 'Written first. Take the output claim by claim: what the input says about it, and whether the claim holds. Then weigh what you found against the rubric.' },
-      rationale: { type: 'string', description: 'One sentence from that reasoning: what decided the score (persisted on the DimensionResult).' },
-      score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors, as the reasoning supports it.' },
+      rationale: { type: 'string', description: 'One sentence: what decided the score (persisted on the DimensionResult).' },
+      score:     { type: 'number', description: 'Continuous 0-10 quality score per the rubric anchors.' },
     },
-    required: ['reasoning', 'rationale', 'score'],
+    required: ['rationale', 'score'],
   },
 });
 
@@ -107,7 +107,7 @@ export async function runQualityJudge(
     `[SYSTEM]\n${shown(surfaceSystem, MAX_SYSTEM)}\n\n` +
     `[INPUT]\n${shown(surfaceInput, MAX_INPUT)}\n\n` +
     `─── SURFACE OUTPUT ───\n\n${shown(judgeableOutput, MAX_OUTPUT)}\n\n` +
-    `Rate this output per the rubric. Return a single tool call.`;
+    `Rate this output per the rubric. Answer only by calling report_quality, once.`;
   try {
     const judgeResp = await client.messages.create({
       model:       JUDGE_MODEL_ANTHROPIC,
@@ -115,7 +115,8 @@ export async function runQualityJudge(
       system:      rubric,
       messages:    [{ role: 'user', content: judgeUser }],
       tools:       [QUALITY_JUDGE_TOOL as any],
-      tool_choice: { type: 'tool', name: 'report_quality' } as any,
+      tool_choice: { type: 'auto' },
+      thinking:    { type: 'adaptive' },
     });
     const latencyMs = Date.now() - start;
     const toolUse = (judgeResp.content as any[]).find((b: any) => b?.type === 'tool_use');
