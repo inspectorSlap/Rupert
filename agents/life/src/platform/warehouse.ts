@@ -5,8 +5,10 @@ import os from 'os';
 import path from 'path';
 import { BigQuery } from '@google-cloud/bigquery';
 import { SignalReader } from '../signals/reader';
-import { startOfDay } from '../utils/date';
+import { daysAgo, startOfDay } from '../utils/date';
 import { SIGNAL_IDS, SIGNALS, DAILY_IDS } from '../signals/registry';
+import { HERE } from './here';
+import { localDay } from './local-time';
 
 export const WAREHOUSE = settings.warehouse;
 
@@ -54,7 +56,7 @@ async function stopRows(sinceIso: string, exportedAt: string): Promise<Record<st
   return win.value.stops.map((s: any) => ({
     stop_id: String(s.id),
     arrived_at: iso(s.arrivedAt), departed_at: iso(s.leftAt),
-    date: s.arrivedAt ? new Date(s.arrivedAt).toLocaleDateString('en-CA', { timeZone: settings.static.timezone }) : null,
+    date: s.arrivedAt ? localDay(s.arrivedAt, HERE) : null,
     place: s.placeName ?? null, place_source: s.placeSource ?? null,
     lat: typeof s.lat === 'number' ? s.lat : null, lng: typeof s.lng === 'number' ? s.lng : null,
     dwell_min: s.arrivedAt && s.leftAt ? Math.round((Date.parse(s.leftAt) - Date.parse(s.arrivedAt)) / 60000) : null,
@@ -76,11 +78,11 @@ async function loadTable(bq: BigQuery, table: keyof typeof SCHEMAS, rows: Record
 
 export async function exportWarehouse(opts: { from?: string; to?: string } = {}): Promise<{ signal_days: number; location_stops: number }> {
   const exportedAt = new Date().toISOString();
-  const to = opts.to ?? new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  const to = opts.to ?? daysAgo(-1);
   const from = opts.from ?? WAREHOUSE_FROM;
   if (!WAREHOUSE.project) throw new Error('Configure warehouse.project before exporting');
   const bq = new BigQuery({ projectId: WAREHOUSE.project });
-  const [days, stops] = await Promise.all([signalDayRows({ from, to }, exportedAt), stopRows(new Date(Math.min(startOfDay(from), Date.parse(`${from}T00:00:00Z`))).toISOString(), exportedAt)]);
+  const [days, stops] = await Promise.all([signalDayRows({ from, to }, exportedAt), stopRows(new Date(startOfDay(from)).toISOString(), exportedAt)]);
   const out = { signal_days: await loadTable(bq, 'signal_days', days), location_stops: await loadTable(bq, 'location_stops', stops) };
   logger.info('warehouse: exported', out);
   return out;

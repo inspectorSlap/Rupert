@@ -3,6 +3,8 @@
 // test/home-data-contract.test.ts. Nothing leaves RupertHome for the house without passing these schemas. Pure.
 import { z } from 'zod';
 
+const isDay = (s: string): boolean => z.iso.date().safeParse(s).success;
+
 export const MAX_TOPIC_BYTES = 8192;
 export const MAX_BUNDLE_BYTES = 72 * 1024;
 export const MAX_TOPICS = 8;
@@ -14,14 +16,13 @@ const text = (min: number, max: number) => z.string().refine(
   `plain text of ${min} to ${max} characters`,
 );
 
-const realDate = (s: string): boolean => { const d = new Date(`${s}T00:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s); };
 /** A clock time. JavaScript reads 24:00:00 as the next midnight and the house doesn't, so it is spelled out. */
 const CLOCK = '(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d';
-const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(realDate, 'a real date');
-const utcTime = z.string().regex(new RegExp(`^\\d{4}-\\d{2}-\\d{2}T${CLOCK}Z$`)).refine((s) => realDate(s.slice(0, 10)) && !Number.isNaN(Date.parse(s)), 'a real UTC time');
+const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isDay, 'a real date');
+const utcTime = z.string().regex(new RegExp(`^\\d{4}-\\d{2}-\\d{2}T${CLOCK}Z$`)).refine((s) => isDay(s.slice(0, 10)) && !Number.isNaN(Date.parse(s)), 'a real UTC time');
 /** Home-local wall-clock time with its offset. */
 const localTime = z.string().regex(new RegExp(`^\\d{4}-\\d{2}-\\d{2}T${CLOCK}[+-](?:(?:0\\d|1[0-3]):[0-5]\\d|14:00)$`))
-  .refine((s) => realDate(s.slice(0, 10)) && !Number.isNaN(Date.parse(s)), 'a real local time');
+  .refine((s) => isDay(s.slice(0, 10)) && !Number.isNaN(Date.parse(s)), 'a real local time');
 
 export const CONDITIONS = ['clear', 'partly-cloudy', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'sleet', 'thunderstorm', 'wind', 'unknown'] as const;
 export const ConditionSchema = z.enum(CONDITIONS);

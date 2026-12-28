@@ -1,4 +1,5 @@
 import { store } from './store.js';
+import { sayWhen } from './local-time.js';
 import { ZONE, wallClock, fromWallClock, today, addDays, workWeekOf } from './clock.js';
 import { esc, fmtTimestamp, draftTriggerLabel, emailSentDate, brandChip, listLabel } from './utils.js';
 
@@ -86,7 +87,7 @@ document.getElementById('clear-alerts-btn').addEventListener('click', async () =
 
 export async function loadDashboard() {
   const dateEl = document.getElementById('dash-date');
-  if (dateEl) dateEl.textContent = new Date().toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'long', month: 'long', day: 'numeric' });
+  if (dateEl) dateEl.textContent = sayWhen(new Date(), ZONE, 'long-day');
 
   try {
     const [classSnap, alertSnap, bookedSnap] = await Promise.all([
@@ -228,9 +229,7 @@ function renderStats({ emails, emailsDelta, created, createdDelta, meetings, mee
 
 function updateLastUpdated() {
   const el = document.getElementById('last-updated');
-  if (el) el.textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', {
-    hour: 'numeric', minute: '2-digit', timeZone: ZONE,
-  });
+  if (el) el.textContent = 'Updated ' + sayWhen(new Date(), ZONE, 'time');
 }
 
 function renderAlerts(alerts) {
@@ -486,11 +485,7 @@ export async function loadCalendarBookings() {
 
 function _fmtMeetingTime(isoString) {
   try {
-    return new Date(isoString).toLocaleString('en-US', {
-      timeZone: ZONE,
-      weekday: 'short', month: 'short', day: 'numeric',
-      hour: 'numeric', minute: '2-digit',
-    });
+    return sayWhen(isoString, ZONE, 'day-time');
   } catch { return isoString || '—'; }
 }
 
@@ -524,7 +519,7 @@ function _renderMeetingRequests(meetings) {
     const isActive = m.status === 'pending' || m.status === 'conflict' || m.status === 'superseded' || answered(m);
     const isDone   = !isActive;
     const ts       = m.createdAt?.toDate ? m.createdAt.toDate() : new Date(m.createdAt);
-    const age      = ts.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric' });
+    const age      = sayWhen(ts, ZONE, 'short-date');
 
     let slotsHtml = '';
     if (isActive && m.proposedSlots?.length) {
@@ -636,11 +631,7 @@ window.bookMeetingSlotFromDashboard = async function(meetingId, slotIndex, btn) 
 
     const slotRow = btn.closest('div[style*="display:flex"]');
     if (slotRow) {
-      const fmt = new Date(start).toLocaleString('en-US', {
-        timeZone: ZONE,
-        weekday: 'short', month: 'short', day: 'numeric',
-        hour: 'numeric', minute: '2-digit',
-      });
+      const fmt = sayWhen(start, ZONE, 'day-time');
       slotRow.innerHTML = `
         <span style="font-size:0.8rem;color:var(--green);font-weight:600">✅ Booked — ${fmt}${result.data.needsReview ? ' · follow-up needs review' : result.data.followUpPending ? ' · follow-up pending' : ''}</span>
         <a href="${esc(calendarUrl)}" target="_blank" rel="noopener noreferrer"
@@ -819,9 +810,9 @@ function renderActivity(classifications) {
     }
 
     if (e._type === 'booking') {
-      const dateStr = e._ts.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const dateStr = sayWhen(e._ts, ZONE, 'stamp');
       const bookedFmt = e.bookedAt
-        ? new Date(e.bookedAt).toLocaleDateString('en-US', { timeZone: ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+        ? sayWhen(e.bookedAt, ZONE, 'day-time')
         : '';
       rows.push(`
         <div class="activity-item${thisWeek ? ' activity-item--this-week' : ''}" id="activity-booking-${e.id}">

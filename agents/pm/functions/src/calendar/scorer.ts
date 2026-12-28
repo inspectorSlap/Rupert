@@ -5,6 +5,7 @@ import {
 } from '../preferences/schema';
 import type { DayKey } from '../profile/working-days';
 import { zone } from '../profile/settings';
+import { clockOf, sayWhen } from '../platform/local-time';
 
 const MIN_SPREAD_HOURS = 3;
 
@@ -166,22 +167,15 @@ function _hard(slot: AvailableSlot, dow: string, localHour: number, note: string
 }
 
 function _getDayOfWeek(d: Date, tz: string): string {
-  return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' })
-    .format(d)
-    .toLowerCase()
-    .slice(0, 3);
+  return sayWhen(d, tz, 'weekday').toLowerCase().slice(0, 3);
 }
 
 function _getLocalHour(d: Date, tz: string): number {
-  return parseInt(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hour12: false }).format(d)
-  ) % 24;
+  return clockOf(d, tz)!.hour;
 }
 
 function _getLocalMinute(d: Date, tz: string): number {
-  return parseInt(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, minute: 'numeric' }).format(d)
-  );
+  return clockOf(d, tz)!.minute;
 }
 
 function _parseHHMM(hhmm: string): number {

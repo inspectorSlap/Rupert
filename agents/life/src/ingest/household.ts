@@ -11,11 +11,11 @@ import { etDate } from '../brain/freshness';
 import { previewOttoDay, getOttoSchedule, type OttoScheduleV2 } from '../otto/admin-client';
 import { childDay, itemChanges, shortDate, type HouseholdChange, type ChildDay } from '../household/child-day';
 import { lifeWriteDoc, dryRunDay, keepDryRunDay } from '../household/state';
+import { addDays } from '../platform/local-time';
 
 export type HouseholdValue = SignalOutputs['household'];
 export interface HouseholdRead { date: string; value: HouseholdValue | null; newChanges: HouseholdChange[]; wrote: boolean; error?: string }
 
-const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 export function dayWord(date: string, today: string): string {
   return date === today ? 'today' : date === addDays(today, 1) ? 'tomorrow' : `on ${shortDate(date)}`;

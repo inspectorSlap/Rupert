@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { NarrativeId } from './schema';
 import type { CorpusMessage } from './extractor';
 import { strictTool } from '../platform/strict-tools';
+import { localDate } from '../utils/date';
 
 export const NarrativeExtractionZodSchema = z.object({
   professional_context: z.string().min(20, 'professional_context must be a substantive paragraph'),
@@ -139,7 +140,7 @@ export function buildNarrativeUserMessage(
   const sorted = [...samples].sort((a, b) => b.sentAt.localeCompare(a.sentAt));
 
   const formatted = sorted.map((m, i) => {
-    const date    = m.sentAt.slice(0, 10);
+    const date    = localDate(m.sentAt);
     const recency = i < recentCutoff ? '' : ' [OLDER]';
     return `[${i + 1}]${recency} ${date} | Subject: ${m.subject} | ~${m.wordCount} words\n${m.body}`;
   }).join('\n\n---\n\n');

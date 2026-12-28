@@ -5,8 +5,10 @@
 // rotated and nothing said so, though `keyRotatedAt` was in every registration. Once a week this reads it and pages.
 import { getFirestore } from 'firebase-admin/firestore';
 import { scheduledJob } from './jobs';
+import { localDay } from './platform/local-time';
 import { raiseUnhandled } from './alerts';
 import type { AgentRegistration } from './types';
+import { ZONE } from './zone';
 
 /** Agents rotate every 30 days; this leaves room for a failed run and a late one. */
 export const KEY_MAX_AGE_DAYS = 45;
@@ -24,7 +26,7 @@ export function overdueKeys(agents: AgentKey[], nowMs: number): { agentId: strin
     const why: string[] = [];
     // Written so an unreadable date (NaN) counts as overdue.
     if (!(age <= KEY_MAX_AGE_DAYS)) why.push(a.keyRotatedAt ? `last rotated ${age} days ago` : `never rotated in ${age} days`);
-    if (a.pendingSince && days(a.pendingSince) >= PENDING_MAX_DAYS) why.push(`a rotation started ${a.pendingSince.slice(0, 10)} was never confirmed`);
+    if (a.pendingSince && days(a.pendingSince) >= PENDING_MAX_DAYS) why.push(`a rotation started ${localDay(a.pendingSince, ZONE)} was never confirmed`);
     return why.length ? [{ agentId: a.agentId, reason: `${why.join('; ')}. Run scripts/agent-keys.mjs status` }] : [];
   });
 }

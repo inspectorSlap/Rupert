@@ -4,6 +4,7 @@ import { sendCommand } from '../exchange/se-client';
 import { hasExchange } from '../exchange/url';
 import * as logger from 'firebase-functions/logger';
 import type { VoiceDoc } from './schema';
+import { localDate } from '../utils/date';
 
 const SKILLS_BUCKET = settings.skillsBucket;
 const VOICES_PREFIX = 'voices';
@@ -32,7 +33,7 @@ ${q.description}
   const { uses_bullets, uses_emphasis, paragraph_norm } = doc.structure.formatting;
 
   return `# Voice: ${doc.display_name}
-Version: ${doc.version} | Status: ${doc.status} | Updated: ${doc.last_modified_at.slice(0, 10)}
+Version: ${doc.version} | Status: ${doc.status} | Updated: ${localDate(doc.last_modified_at)}
 Corpus: ${doc.source_corpus_size} sent messages
 
 ## Description

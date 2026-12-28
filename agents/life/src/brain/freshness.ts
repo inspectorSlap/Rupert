@@ -1,4 +1,5 @@
-import { settings } from '../profile/settings';
+import { HERE } from '../platform/here';
+import { localDay } from '../platform/local-time';
 export type SubjectKind =
   | 'sleep'
   | 'hrv'
@@ -112,12 +113,7 @@ export function deriveProvenance(
 }
 
 export function etDate(iso: string): string {
-  const d = new Date(iso);
-  const p = new Intl.DateTimeFormat('en-CA', {
-    timeZone: settings.static.timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(d);
-  const get = (t: string) => p.find(x => x.type === t)?.value ?? '';
-  return `${get('year')}-${get('month')}-${get('day')}`;
+  return localDay(iso, HERE);
 }
 
 function ageMinutes(iso: string, nowIso: string): number {

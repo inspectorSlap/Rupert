@@ -62,7 +62,9 @@ describe('the setting', () => {
   it('is New York and Monday to Friday when a profile has neither', async () => {
     use({});
     const settings = await import('../src/profile/settings');
-    expect([settings.zone, settings.startingWorkingDays]).toEqual(['America/New_York', ['mon', 'tue', 'wed', 'thu', 'fri']]);
+    const { zoneAt } = await import('../src/platform/local-time');
+    expect([settings.homeZone, settings.startingWorkingDays]).toEqual(['America/New_York', ['mon', 'tue', 'wed', 'thu', 'fri']]);
+    expect(zoneAt(new Date(), settings.zone)).toBe('America/New_York');
   });
 
   it.each(['Mars/Olympus', 'Berlin', '', '+02:00', 5, null])('stops at start, and when the pages are built, on %j', async timezone => {
@@ -79,8 +81,8 @@ describe('the setting', () => {
   it('reaches every scheduled job, the reports and the dashboard', async () => {
     const profile = use({ timezone: 'Asia/Kolkata' });
     const source = readFileSync(join(__dirname, '..', 'src', 'index.ts'), 'utf8');
-    expect(source.match(/timeZone: +zone\b/g)).toHaveLength(source.match(/timeZone:/g)!.length);
-    expect(renderHosting('modules/clock.js', profile)).toContain(`ZONE       = 'Asia/Kolkata'`);
+    expect(source.match(/timeZone: +homeZone\b/g)).toHaveLength(source.match(/timeZone:/g)!.length);
+    expect(renderHosting('modules/clock.js', profile)).toContain(`HOME = 'Asia/Kolkata'`);
     at('2026-10-29T20:00:00Z');
     const { fmtNow, fmtDateTime } = await import('../src/utils/date');
     expect(fmtNow()).toBe('Friday, October 30, 2026 — 1:30 AM GMT+5:30');

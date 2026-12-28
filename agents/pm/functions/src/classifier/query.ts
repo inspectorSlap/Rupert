@@ -1,4 +1,6 @@
 import { db } from '../firestore/admin';
+import { instantOf, localDay, localIso } from '../platform/local-time';
+import { zone } from '../profile/settings';
 
 export interface ClassificationQueryFilter {
   brand?:           string;
@@ -46,8 +48,8 @@ export async function queryClassifications(
   const cap = Math.min(filter.maxRows ?? 100, 1000);
 
   let query: FirebaseFirestore.Query = db.collection('classifications');
-  if (filter.after)  query = query.where('timestamp', '>=', new Date(filter.after));
-  if (filter.before) query = query.where('timestamp', '<',  new Date(filter.before));
+  if (filter.after)  query = query.where('timestamp', '>=', instantOf(filter.after, zone));
+  if (filter.before) query = query.where('timestamp', '<',  instantOf(filter.before, zone));
 
   const snap = await query.get();
 
@@ -94,15 +96,14 @@ export async function queryClassifications(
     byBrand[b]  = (byBrand[b]  ?? 0) + 1;
     byAction[a] = (byAction[a] ?? 0) + 1;
     if (d.timestamp?.toDate) {
-      const dt = d.timestamp.toDate();
-      const k  = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+      const k = localDay(d.timestamp, zone).slice(0, 7);
       byMonth[k] = (byMonth[k] ?? 0) + 1;
     }
   }
 
   const rows = filtered.slice(0, cap).map(({ id, data: d }) => ({
     id,
-    timestamp:   d.timestamp?.toDate?.()?.toISOString() ?? '',
+    timestamp:   localIso(d.timestamp, zone),
     brand:       d.brand     ?? '',
     action:      d.action    ?? '',
     fromEmail:   d.fromEmail ?? '',

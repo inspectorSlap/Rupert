@@ -1,4 +1,5 @@
 import { settings } from '../profile/settings';
+import { addDays, sayWhen, weekdayOf } from '../platform/local-time';
 export type ChildItemStatus = 'as-usual' | 'new-time' | 'moved-here' | 'moved-away' | 'cancelled' | 'one-off' | 'changed';
 
 export interface ChildItem {
@@ -47,8 +48,7 @@ export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as con
 type Json = Record<string, any>;
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
 const num = (v: unknown): number | null => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
-export const weekdayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
-const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+export { weekdayOf };
 
 const weekStart = (date: string) => addDays(date, -weekdayOf(date));
 const minus = (hhmm: string | null, min: number | null): string | null => {
@@ -65,7 +65,7 @@ export function clock12(hhmm: string | null): string {
 }
 
 export function shortDate(date: string): string {
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00Z`)).replace(',', '');
+  return sayWhen(date, settings.static.timezone, 'day').replace(',', '');
 }
 
 function fixtureOf(f: Json): ChildFixture {

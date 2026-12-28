@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import defaults from './defaults.json';
 import type { StaticProfile, PersonalProfile, WorkProfile } from './schema';
 import type { OperatorProfile } from './operator';
+import { zoneName } from '../platform/local-time';
 
 type ProfileSettings = {
   industryExample: string;
@@ -147,7 +148,7 @@ if (!file && deployed) throw Error('RUPERT_LIFE_PROFILE is required for deployed
 /** What times are called in text. A file that kept the shipped "UTC" but lives elsewhere gets its zone's own name, such as "Germany Time". */
 export function zoneLabel(label: string, timeZone: string): string {
   if (label && (label !== defaults.timeZoneLabel || /^(Etc\/)?(UTC|GMT)$/.test(timeZone))) return label;
-  return new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortGeneric' }).formatToParts(new Date()).find(p => p.type === 'timeZoneName')!.value;
+  return zoneName(timeZone);
 }
 function loadProfile(path: string): ProfileSettings {
   let value;

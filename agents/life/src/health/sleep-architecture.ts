@@ -1,3 +1,5 @@
+import { HERE } from '../platform/here';
+import { localDay } from '../platform/local-time';
 export interface SleepArchitecture {
   night:          string | null;
   sleepScore:     number | null;
@@ -28,7 +30,7 @@ export function readSleepArchitecture(session: any): SleepArchitecture | null {
 
   return {
     night:          typeof session.sessionDate === 'string' ? session.sessionDate
-                    : (typeof session.startTime === 'string' ? session.startTime.slice(0, 10) : null),
+                    : (localDay(session.startTime, HERE) || null),
     sleepScore:     (num(session.sleepScore) != null && session.sleepScore > 0) ? session.sleepScore : null,
     totalMin:       num(session.totalDurationMinutes) ?? num(session.durationMinutes),
     deepMin:        pick(session.deepMinutes,  'DEEP_SLEEP'),

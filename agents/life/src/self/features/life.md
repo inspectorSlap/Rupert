@@ -633,7 +633,7 @@
   - Every night: the daily rollups at 5:10 and the personal warehouse at 5:40.
   - Hourly: the lens contract, only where that is turned on.
 - **Code:** `agents/life/src/index.ts`
-- **Settings:** the time zone is the installation's. Feed intervals and each signal's interval can be changed on the dashboard.
+- **Settings:** the time zone is home's, also when {{operator}} travels. Feed intervals and each signal's interval can be changed on the dashboard.
 - **Depends on:** signals, brain-queue, feeds, reminders, warehouse, backups
 - **Does not:** send the morning card or the summaries by the clock (they follow the wake); let {{operator}} add a scheduled job or change these times from chat.
 <!-- /spec -->
@@ -666,9 +666,12 @@
 ### Installation settings and add-ons
 - **Does:** Holds what makes this Rupert {{operator}}'s: names, home location, time zone, accounts, buckets, feeds and wording. They live in a private settings file outside the code, so the repository holds none of them.
   - Life won't start with settings that are missing or wrong; the error names the fields.
+  - Every date Rupert reads, says or counts by goes through one converter, `agents/local-time.ts`, including everything a model reads. The settings' time zone is home's.
+  - Life and PM go by the zone {{operator}} is in. Life works it out from the location the phone reports, once two reports agree, and looks it up without any outside service. A day before a trip keeps the zone it had. On a trip every time names its zone.
+  - PM gets the zone in Life's answer to his status report, every 15 minutes, and never the place. Home and Otto stay on home's time.
   - An add-on is private server code, and optionally dashboard pages, installed beside Life. It can add chat tools, judges, card types, health checks and cloud functions, or supply its own model provider or feature notes.
   - Day-to-day settings don't need a release: signals, feed intervals, location, skills, analyses, the brain's limits and school email.
-- **Code:** `agents/life/src/profile/settings.ts`, `agents/life/src/profile/defaults.json`, `agents/life/src/profile/validate.ts`, `agents/life/src/addon.ts`, `agents/life/scripts/package-profile.cjs`, `agents/life/scripts/package-addon.cjs`
+- **Code:** `agents/local-time.ts`, `agents/life/src/platform/whereabouts.ts`, `agents/life/src/profile/settings.ts`, `agents/life/src/profile/defaults.json`, `agents/life/src/profile/validate.ts`, `agents/life/src/addon.ts`, `agents/life/scripts/package-profile.cjs`, `agents/life/scripts/package-addon.cjs`
 - **Settings:** `RUPERT_LIFE_PROFILE` points at the file and `RUPERT_LIFE_ADDON` at the add-on. Keys and passwords are in Secret Manager; the file only names them.
 - **Depends on:** lens, pwa-pages, data-stores
 - **Limits:** a change to the file takes effect at the next release.

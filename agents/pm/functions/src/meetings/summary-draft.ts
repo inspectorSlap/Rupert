@@ -1,5 +1,6 @@
 import { getGmailApi } from '../gmail/auth';
 import { zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -51,8 +52,7 @@ export function buildSummaryMime(to: string[], subject: string, summary: string)
 const toRaw = (mime: string) => Buffer.from(mime, 'utf8').toString('base64url');
 
 export function summarySubject(title: string, startMs: number, timeZone = zone): string {
-  const day = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(startMs));
-  return `Notes: ${title} (${day})`;
+  return `Notes: ${title} (${sayWhen(startMs, timeZone, 'day')})`;
 }
 
 export async function createSummaryDraft(to: string[], subject: string, summary: string): Promise<string> {

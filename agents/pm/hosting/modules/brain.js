@@ -1,4 +1,5 @@
 import { esc, listLabel } from './utils.js';
+import { sayWhen } from './local-time.js';
 import { ZONE }           from './clock.js';
 
 let _allTraces       = [];
@@ -65,7 +66,7 @@ function renderTraces() {
     _traceCache.set(t.id, t);
 
     const ts      = t.timestamp?.toDate ? t.timestamp.toDate() : new Date(t.timestamp);
-    const timeStr = ts.toLocaleDateString('en-US', { timeZone: ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const timeStr = sayWhen(ts, ZONE, 'stamp');
     const cfg     = TYPE_CFG[t.type] ?? { cls: 'manual', label: t.type ?? '—' };
     const tokens  = `${(t.inputTokens  || 0).toLocaleString()} → ${(t.outputTokens || 0).toLocaleString()} tokens`;
     const latency = t.latencyMs ? `${(t.latencyMs / 1000).toFixed(1)}s` : '—';

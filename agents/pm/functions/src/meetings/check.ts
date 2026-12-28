@@ -8,6 +8,7 @@ import { recordingForCalendarEvent, withWispr, type CalendarRecording } from '..
 import { MEETING_CHECKS, type MeetingCheck, type MeetingOutcome, type EnqueueCheck } from './calendar-watch';
 import { createSummaryDraft, summarySubject } from './summary-draft';
 import { triageMeeting, type TriageVerdict } from './triage';
+import { sayWhen } from '../platform/local-time';
 
 export interface CheckTask { key: string; endMs: number; attempt: number }
 
@@ -27,7 +28,7 @@ export const defaultCheckDeps = (enqueue: EnqueueCheck, notify: CheckDeps['notif
 });
 
 function when(startMs: number, tz: string): string {
-  return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(startMs));
+  return sayWhen(startMs, tz, 'weekday-time');
 }
 
 export type CheckResult = 'stale' | 'disabled' | 'requeued' | 'not-recorded' | 'no-summary' | 'done' | 'error';

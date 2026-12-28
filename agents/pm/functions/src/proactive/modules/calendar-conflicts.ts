@@ -7,6 +7,7 @@ import { isConflictSuppressed }    from '../../calendar/conflict-suppression';
 import { zone }                    from '../../profile/settings';
 import { RupertConfig }            from '../../firestore/config';
 import { fmtDateTime, fmtTime }    from '../../utils/date';
+import { localDay } from '../../platform/local-time';
 
 const MODULE_ID = 'calendar-conflicts';
 const MAX_LISTED = 6;
@@ -37,7 +38,7 @@ export async function runCalendarConflictsModule(config: RupertConfig): Promise<
     return;
   }
 
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const today = localDay(new Date(), zone);
   const key   = `digest:${today}`;
 
   if (await hasAlerted(MODULE_ID, key)) {

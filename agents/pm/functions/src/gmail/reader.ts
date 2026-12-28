@@ -3,7 +3,8 @@ import { GMAIL_USER } from '../config';
 import { getSenderMap } from '../firestore/db';
 import { MAX_ATTACHMENT_BYTES, MIN_INLINE_IMAGE_BYTES } from '../utils/constants';
 import * as logger from 'firebase-functions/logger';
-import { settings, op } from '../profile/settings';
+import { settings, op, zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 export interface SenderConfig {
   brand: string;
@@ -462,7 +463,7 @@ export function formatPriorThreadContext(priors: PriorThreadTurn[]): string {
   } as const;
   const blocks = priors.map((p, i) => {
     const label = labelMap[p.author];
-    return `--- Prior turn ${i + 1} of ${priors.length} — ${label} — ${p.date} ---\nFrom: ${p.from}\n\n${p.body}`;
+    return `--- Prior turn ${i + 1} of ${priors.length} — ${label} — ${sayWhen(p.date, zone, 'full', p.date)} ---\nFrom: ${p.from}\n\n${p.body}`;
   });
   return blocks.join('\n\n');
 }

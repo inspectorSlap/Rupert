@@ -113,6 +113,7 @@ describe('scoring', () => {
     vi.stubEnv('RUPERT_LIFE_MODEL', 'lens');
     vi.resetModules();
     const settled = vi.fn();
+    vi.doMock('../src/platform/whereabouts', () => ({ findOperator: async () => {} }));
     vi.doMock('../src/judges/queue', () => ({ JUDGE_TIMEOUT_S: 120, claimJudgeJob: async () => ({ attemptId: 'a', attempts: 1, kind: 'own' }), settleJudgeJob: settled }));
     const { bindJudgeWorker, judgeJobWorker } = await import('../src/judges/trigger');
     bindJudgeWorker(async (job) => { expect(job).toMatchObject({ kind: 'own' }); return { score: 9 }; });
@@ -120,6 +121,7 @@ describe('scoring', () => {
     await judgeJobWorker!.run({ params: { id: 'j' }, data: { before: undefined, after: doc('queued') } } as any);
     expect(settled).toHaveBeenCalledWith('j', 'a', { ok: true, score: 9 });
     vi.doUnmock('../src/judges/queue');
+    vi.doUnmock('../src/platform/whereabouts');
     vi.unstubAllEnvs();
   });
 });

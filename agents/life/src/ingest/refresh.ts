@@ -12,6 +12,8 @@ import { withStopIdentities } from '../location/stop-identity';
 import {
   deriveSleep, deriveSteps, deriveHeartRate, deriveRecovery, deriveHrv, deriveBody,
 } from '../signals/derive/health';
+import { addDays } from '../platform/local-time';
+import { daysAgo } from '../utils/date';
 
 export type DaySignal = 'sleep' | 'steps' | 'heart-rate' | 'hrv' | 'recovery';
 export const DAILY_METRIC_SIGNALS: DaySignal[] = ['steps', 'heart-rate', 'hrv', 'recovery'];
@@ -43,7 +45,7 @@ async function refreshOne(signal: DaySignal, date: string, daily: Record<string,
       return publishSignalOutput('recovery', date, deriveRecovery(date, daily), { from: from(RAW.dailyMetrics), sources: sourcesOf(daily) });
     case 'hrv': {
       if (!daily) return;
-      const since = new Date(Date.parse(`${date}T00:00:00Z`) - HRV_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
+      const since = addDays(date, -HRV_WINDOW_DAYS);
       const prior = await db.collection(RAW.dailyMetrics).where('date', '>=', since).where('date', '<', date).get();
       const recent = prior.docs.map(d => d.data());
       const spots = await intradaySpots(date);
@@ -56,7 +58,7 @@ async function refreshOne(signal: DaySignal, date: string, daily: Record<string,
 
 async function intradaySpots(date: string): Promise<Record<string, any>[]> {
   const now = Date.now();
-  const isRecent = now - Date.parse(`${date}T00:00:00Z`) < 2 * 86_400_000;
+  const isRecent = date > daysAgo(2);
   const q = isRecent
     ? db.collection(RAW.hrvReadings).where('timestamp', '>=', admin.firestore.Timestamp.fromMillis(now - 86_400_000)).orderBy('timestamp', 'desc').limit(50)
     : db.collection(RAW.hrvReadings).where('sessionDate', '==', date).limit(500);

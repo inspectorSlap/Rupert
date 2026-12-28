@@ -15,6 +15,7 @@ Rupert is a framework for personal agent swarms. This repository ships Life, PM,
 | `agents/aperture` | The lens contract |
 | `agents/model-policy.ts` | Model settings shared by Life, PM, Home and Otto |
 | `agents/scheduled-jobs.ts` | How every agent's scheduled functions are watched |
+| `agents/local-time.ts` | The one place a date is read, said or turned into a day |
 | `agents/life/src/self/features` | What each feature does. Rupert reads these to users |
 | `phone` | The Android app that serves Life |
 | `surfaces` | The wall tablets, the Raspberry Pi's gateway, the Home Assistant setup and the TV helper. No agent runs here. It has [its own README](surfaces/README.md) and tests |
@@ -40,7 +41,8 @@ surfaces/tools/test-all.sh   # the house side; needs Docker
 - Keep authorization checks when you move or rewrite code, and test the refusal.
 - Don't change prompts, limits, schedules, stored formats or who gets notified as a side effect of something else.
 - Make a scheduled function with `scheduledJob`, never `onSchedule`, and call `jobFailed` where it catches an error of its own. A test checks the first.
-- After editing `agents/model-policy.ts` or `agents/scheduled-jobs.ts`, run `node scripts/sync-model-policy.mjs`. The copies inside each agent are generated.
+- Never format a date, read the clock or work out a day by hand: the servers run in UTC and people don't. Use `agents/local-time.ts`, with `HERE` for the zone the operator is in. In Life and PM make a cloud function with `platform/functions.ts` or `platform/jobs.ts`, which look that up first. Each agent's `lensCall` puts everything a model reads on the local clock with it. A test fails on date code anywhere else.
+- After editing `agents/model-policy.ts`, `agents/scheduled-jobs.ts` or `agents/local-time.ts`, run `node scripts/sync-model-policy.mjs`. The copies inside each agent are generated.
 - `sdk/sse` and `functions/src/sealed` in the Exchange hold the same files. Change both.
 - When a feature's behaviour changes, update its note in `agents/life/src/self/features`. Tests check that the files it names exist. A feature in someone's private add-on needs [a note of its own](docs/private-extensions.md#his-notes-on-himself) there.
 - In `surfaces`, never run a tool against a real tablet, Pi or TV unless the person asks for it. Writing to a tablet can end it for good.

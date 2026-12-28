@@ -9,14 +9,14 @@ import type { Detector, SweepContext, AttentionCandidate, ClassRow } from './typ
 import { importanceDetector } from './detectors/importance';
 import { followthroughDetector, checkResolution } from './detectors/followthrough';
 import { zone } from '../profile/settings';
+import { localDay } from '../platform/local-time';
 
 export const DETECTORS: Detector[] = [importanceDetector, followthroughDetector];
 
 const CACHE_DOC = () => db.collection('swarm').doc('attention');
 export const MAX_REPORT_AGE_MS = 60 * 60_000;
 
-const localDate = (d: Date): string =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+const localDate = (d: Date): string => localDay(d, zone);
 
 async function fetchRecentClassifications(windowStartMs: number): Promise<ClassRow[]> {
   const since = admin.firestore.Timestamp.fromMillis(windowStartMs);

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { kioskWindowsFrom } from '../src/otto/admin-client';
+import { pageScript } from './helpers/page';
 
 const page = readFileSync(join(__dirname, '../hosting/modules/otto.js'), 'utf8');
 
@@ -33,7 +34,7 @@ describe('kiosk screen timing follows the school day', () => {
 function editor(snapshot: unknown, call: (name: string, body: unknown) => Promise<unknown>) {
   const renders: boolean[] = [];
   const context = { snapshot, call, renders, document: { getElementById: () => null } } as Record<string, unknown>;
-  runInNewContext(page.replace(/^export /gm, '') + `
+  runInNewContext(pageScript('otto') + `
     _sched = snapshot;
     _fns = { httpsCallable: name => body => call(name, body) };
     render = (keepDrafts = true) => { renders.push(keepDrafts); };

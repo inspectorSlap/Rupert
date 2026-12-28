@@ -1,4 +1,4 @@
-import { onRequest } from 'firebase-functions/v2/https';
+import { onRequest } from '../platform/functions';
 import { handlePmAnalytics } from './analytics.js';
 import { pmCatalog, pmReader, refusal } from './reader.js';
 

@@ -1,3 +1,4 @@
+import { zoneAt } from '../platform/local-time';
 import { randomUUID } from 'node:crypto';
 import { db } from '../firestore/admin';
 import { type PendingMeetingDoc } from '../firestore/db';
@@ -160,7 +161,7 @@ export async function approveDashboardBooking(
     const snapshot = bookingMeetingDetails(id, meeting);
     createApprovedBooking(tx, op, approvalKey, {
       source: 'dashboard', meeting: snapshot, zoom: 'meeting', ...savedMeetingService(),
-      calendar: { title: meeting.subject, startTime: slot.start, endTime: slot.end, timeZone: zone, attendees: [meeting.fromEmail] },
+      calendar: { title: meeting.subject, startTime: slot.start, endTime: slot.end, timeZone: zoneAt(slot.start, zone), attendees: [meeting.fromEmail] },
     }, released ? existing : undefined);
   });
   return runBookingOperation(operationId, true);

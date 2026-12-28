@@ -1,3 +1,4 @@
+import { localDay, sayWhen } from '../platform/local-time';
 import { zone } from '../profile/settings';
 
 export function requestedWeekday(text: string): string | null {
@@ -6,11 +7,11 @@ export function requestedWeekday(text: string): string | null {
 }
 
 export function weekdayOf(iso: string, tz = zone): string {
-  return new Date(iso).toLocaleDateString('en-US', { weekday: 'long', timeZone: tz }).toLowerCase();
+  return sayWhen(iso, tz, 'weekday').toLowerCase();
 }
 
 export function dateInTz(iso: string, tz = zone): string {
-  return new Date(iso).toLocaleDateString('en-CA', { timeZone: tz });
+  return localDay(iso, tz);
 }
 
 export interface WeekdayCheck {

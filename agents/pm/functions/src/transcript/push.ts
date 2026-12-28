@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { HttpsError, onCall } from '../platform/functions';
 import * as logger from 'firebase-functions/logger';
 import { createAttachmentForm } from '../clickup/attachment-form';
 import { resolveAssigneeIds } from '../clickup/actions';

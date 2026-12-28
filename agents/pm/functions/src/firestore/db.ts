@@ -6,6 +6,7 @@ import { db, admin } from './admin';
 import { makeCache } from '../utils/cache';
 import { CACHE_TTL_MS, CLAIM_TTL_MS, MEETING_TTL_DAYS, CHAT_HISTORY_MAX_MESSAGES, CHAT_MSG_MAX_CHARS, CHAT_NOTICE_TTL_MS, CHAT_NOTICES_MAX, CHAT_NOTICE_MAX_CHARS } from '../utils/constants';
 import * as logger from 'firebase-functions/logger';
+import { localDay, localIso, sayWhen } from '../platform/local-time';
 
 export function mapDocs<T = any>(snap: admin.firestore.QuerySnapshot): (T & { id: string })[] {
   return snap.docs.map(d => ({ id: d.id, ...d.data() } as T & { id: string }));
@@ -656,7 +657,7 @@ export async function getActivePendingPreviewFact(): Promise<{ previewId: string
     .limit(20)
     .get();
   const current = snap.docs.find(doc => doc.get('state') === 'pending');
-  return current ? { previewId: current.id, expiresAt: new Date(current.get('expiresAtMs')).toISOString() } : null;
+  return current ? { previewId: current.id, expiresAt: localIso(current.get('expiresAtMs'), zone) } : null;
 }
 
 export async function getPendingMeetings(): Promise<(PendingMeetingDoc & { id: string })[]> {
@@ -805,27 +806,14 @@ export async function getChatHistory(spaceId: string, limit = 20): Promise<ChatT
   ]);
   const msgs = rawMsgs.filter(m => kept.has(m));
 
-  const today = new Date().toLocaleDateString('en-US', {
-    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
-  });
+  const today = localDay(new Date(), zone);
 
   return msgs.map((m): ChatTurn => {
     if (m.notice) {
-      const at = new Date(m.ts).toLocaleString('en-US', {
-        timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-      });
-      return { role: m.role, content: `[Notice you posted here, ${at}]\n${m.content}`, notice: true };
+      return { role: m.role, content: `[Notice you posted here, ${sayWhen(m.ts, zone)}]\n${m.content}`, notice: true };
     }
     if (m.ts) {
-      const msgDay = new Date(m.ts).toLocaleDateString('en-US', {
-        timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
-      });
-      if (msgDay !== today) {
-        const label = new Date(m.ts).toLocaleDateString('en-US', {
-          timeZone: zone, weekday: 'short', month: 'short', day: 'numeric',
-        });
-        return { role: m.role, content: `[${label}] ${m.content}` };
-      }
+      if (localDay(m.ts, zone) !== today) return { role: m.role, content: `[${sayWhen(m.ts, zone, 'day')}] ${m.content}` };
     }
     return { role: m.role, content: m.content };
   });
@@ -1044,7 +1032,7 @@ import type { DailyDigest, DigestAction, DigestStatus } from '../digest/types';
 export type { DailyDigest, DigestAction };
 
 function todayDateKey(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDay(new Date(), zone);
 }
 
 export async function appendDigestAction(

@@ -7,6 +7,7 @@ import { recordSteps, recordCurrentHr } from './health-store';
 import { refreshDay } from './refresh';
 
 import { RAW } from '../signals/raw-collections';
+import { addDays } from '../platform/local-time';
 const UH_BASE  = 'https://partner.ultrahuman.com/api/v1/metrics';
 const UH_EMAIL = settings.ringAccountEmail;
 
@@ -212,12 +213,6 @@ export async function ingestUltrahumanDay(date: string, opts: { lightOnly?: bool
 
 export async function backfillUltrahuman(startDate: string, endDate: string): Promise<UltrahumanDayResult[]> {
   const out: UltrahumanDayResult[] = [];
-  const d = new Date(`${startDate}T00:00:00Z`);
-  const end = new Date(`${endDate}T00:00:00Z`);
-  while (d.getTime() <= end.getTime()) {
-    const iso = d.toISOString().slice(0, 10);
-    out.push(await ingestUltrahumanDay(iso));
-    d.setUTCDate(d.getUTCDate() + 1);
-  }
+  for (let day = startDate; day <= endDate; day = addDays(day, 1)) out.push(await ingestUltrahumanDay(day));
   return out;
 }

@@ -6,6 +6,7 @@ import type { calendar_v3 } from 'googleapis';
 import { zone } from '../profile/settings';
 import { isWorkingDate, type DayKey } from '../profile/working-days';
 import { localDateOf, offsetMs } from './wall-time';
+import { clockOf, localDay, localIso, sayWhen, zoneAt } from '../platform/local-time';
 
 export interface CalendarEvent {
   id:             string;
@@ -200,8 +201,8 @@ export function findAvailableSlots(events: CalendarEvent[], options: SlotSearchO
     blocks:     busyBlocks.map(b => ({
       title:    b.title,
       calendar: b.calendar,
-      start:    new Date(b.start).toLocaleString('en-US', { timeZone, hour12: false }),
-      end:      new Date(b.end).toLocaleString('en-US', { timeZone, hour12: false }),
+      start:    localIso(b.start, timeZone),
+      end:      localIso(b.end, timeZone),
     })),
   });
 
@@ -226,7 +227,7 @@ export function findAvailableSlots(events: CalendarEvent[], options: SlotSearchO
           continue;
         }
 
-        const dayKey   = startD.toLocaleDateString('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+        const dayKey   = localDay(startD, timeZone);
         const dayCount = slotsPerDay.get(dayKey) ?? 0;
         if (dayCount >= maxPerDay) {
           cursor = nextStep(cursor + 24 * 60 * 60 * 1000);
@@ -254,14 +255,10 @@ export function findAvailableSlots(events: CalendarEvent[], options: SlotSearchO
 }
 
 function _isWithinWorkday(start: Date, end: Date, wdStart: number, wdEnd: number, tz: string, workingDays: readonly DayKey[]): boolean {
-  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts }).format(d);
-
   if (!isWorkingDate(localDateOf(start, tz), workingDays)) return false;
 
-  const startHour = parseInt(fmt(start, { hour: 'numeric', hour12: false })) % 24;
-  const endHour   = parseInt(fmt(end,   { hour: 'numeric', hour12: false })) % 24;
-  const endMin    = parseInt(fmt(end,   { minute: 'numeric' }));
+  const startHour = clockOf(start, tz)!.hour;
+  const { hour: endHour, minute: endMin } = clockOf(end, tz)!;
 
   if (startHour < wdStart || startHour >= wdEnd) return false;
   if (endHour > wdEnd || (endHour === wdEnd && endMin > 0)) return false;
@@ -270,11 +267,7 @@ function _isWithinWorkday(start: Date, end: Date, wdStart: number, wdEnd: number
 }
 
 function _fmtSlotLabel(start: Date, end: Date, tz: string): string {
-  const opts = { timeZone: tz } as const;
-  const date  = start.toLocaleDateString('en-US', { ...opts, weekday: 'short', month: 'short', day: 'numeric' });
-  const sTime = start.toLocaleTimeString('en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
-  const eTime = end.toLocaleTimeString(  'en-US', { ...opts, hour: 'numeric', minute: '2-digit', hour12: true });
-  return `${date}, ${sTime}–${eTime}`;
+  return `${sayWhen(start, tz, 'day-time')}–${sayWhen(end, tz, 'time')}`;
 }
 
 export interface NewCalendarEvent {
@@ -322,7 +315,7 @@ export async function createCalendarEvent(
   booking?: { id: string; beforeInsert: () => Promise<void> },
 ): Promise<CreatedEvent> {
   const calendar = getCalendarApi();
-  const tz = event.timeZone ?? zone;
+  const tz = zoneAt(event.startTime, event.timeZone ?? zone);
 
   const hasAttendees = (event.attendees?.length ?? 0) > 0;
   if (booking) await booking.beforeInsert();
@@ -424,7 +417,7 @@ export function buildCalendarContext(events: CalendarEvent[]): string {
 
   const eventLines = events.map(e => {
     const timeRange = e.isAllDay
-      ? new Date(e.start).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) // a date, not a moment
+      ? sayWhen(e.start.slice(0, 10), zone, 'day') // a date, not a moment
       : `${fmtDateTime(e.start)} – ${fmtTime(e.end)}`;
     const source = e.isPrimary ? '' : ` [${e.calendarName}]`;
     return `- ${timeRange}: "${e.title}"${source}`;

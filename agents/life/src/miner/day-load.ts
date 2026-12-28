@@ -2,6 +2,8 @@ import { settings } from '../profile/settings';
 import { he } from '../profile/pronouns';
 import type { DayContext } from '../brain/day-context';
 import type { CalEvent } from './gather';
+import { HERE } from '../platform/here';
+import { clockOf } from '../platform/local-time';
 
 export type Load = 'light' | 'normal' | 'heavy' | 'very-heavy';
 type PmLevel = Load | 'no-baseline';
@@ -49,8 +51,8 @@ export function clock(t: string): string {
 const hrs = (min: number) => `${Math.round(min / 6) / 10} h`;
 const LABEL: Record<PmLevel, string> = { light: 'LIGHT', normal: 'normal', heavy: 'HEAVY', 'very-heavy': 'VERY HEAVY', 'no-baseline': 'no baseline yet' };
 const etMinutes = (iso: string): number => {
-  const p = new Intl.DateTimeFormat('en-US', { timeZone: settings.static.timezone, hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(new Date(iso));
-  return (Number(p.find(x => x.type === 'hour')!.value) % 24) * 60 + Number(p.find(x => x.type === 'minute')!.value);
+  const at = clockOf(iso, HERE)!;
+  return at.hour * 60 + at.minute;
 };
 
 export function commitLoad(work: DayContext['work']): Load | null {

@@ -3,13 +3,12 @@ import { SignalReader } from '../signals/reader';
 import { LATE_NIGHT, busyLevel } from '../environment/adapters/github';
 import { humanCalendarTitle } from '../otto/person-title';
 import { isJob, rollup } from '../swarm/health-parts';
+import { HERE } from '../platform/here';
+import { addDays, localDay, sayWhen } from '../platform/local-time';
 
-const TZ = settings.static.timezone;
-const addDays = (date: string, n: number): string => {
-  const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
-};
-const etDay = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
-const etTime = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+const TZ = HERE;
+const etDay = (iso: string) => localDay(iso, TZ);
+const etTime = (iso: string) => sayWhen(iso, TZ, 'time');
 
 export interface DayContext {
   date: string;
@@ -134,7 +133,7 @@ export function formatDayContext(c: DayContext): string {
            : `\n- PM health: ${degraded.length} NOT green — ${degraded.map(x => `${x.id}=${x.status} (${x.detail})`).join('; ')}`);
   const cp = c.claudePlan;
   const plan = cp == null ? '- Claude plan: NO DATA (background, not an alert)'
-    : cp.windows.map(w => `- Claude ${w.label}: ${w.percentUsed}% used${w.resetsAt ? `, resets ${new Date(w.resetsAt).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}${w.projectedAtReset != null ? ` — on pace for ~${w.projectedAtReset}% by reset` : ''}`).join('\n')
+    : cp.windows.map(w => `- Claude ${w.label}: ${w.percentUsed}% used${w.resetsAt ? `, resets ${sayWhen(w.resetsAt, TZ, 'weekday-time')}` : ''}${w.projectedAtReset != null ? ` — on pace for ~${w.projectedAtReset}% by reset` : ''}`).join('\n')
       + (cp.extraUsage ? `\n- ${cp.extraUsage}` : '');
   return `[TODAY'S CALENDAR]\n${cal}\n\n[YESTERDAY'S WORK — commits pushed to GitHub, all accounts; unpushed local work is not visible]\n${work}\n\n[WORKLOAD]\n${load}\n\n[CLAUDE PLAN — personal Max]\n${plan}`;
 }

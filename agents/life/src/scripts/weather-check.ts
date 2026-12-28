@@ -1,6 +1,7 @@
-import { settings } from '../profile/settings';
 import { ScriptContext, ScriptDoc } from './types';
 import { activeAlerts } from '../environment/adapters/openweather';
+import { HERE } from '../platform/here';
+import { sayWhen } from '../platform/local-time';
 
 const SEVERE_ALERT_EVENTS = [
   'tornado warning',
@@ -124,7 +125,7 @@ export async function weatherCheckScript(ctx: ScriptContext): Promise<WeatherRes
     rain3hMm:     typeof rain.next3hMm === 'number' ? rain.next3hMm : null,
     rain6hMm:     typeof rain.next6hMm === 'number' ? rain.next6hMm : null,
     floodAlertTier: floods[0]?.tier ?? 0,
-    floodAlerts:  floods.length ? floods.map(x => `${x.a.event}${x.a.end ? ` until ${new Date(x.a.end * 1000).toLocaleTimeString('en-US', { timeZone: settings.static.timezone, hour: 'numeric', minute: '2-digit' })}` : ''}${x.a.source === 'nws' ? ' (NWS, your location)' : ''}`).join('; ') : null,
+    floodAlerts:  floods.length ? floods.map(x => `${x.a.event}${x.a.end ? ` until ${sayWhen(x.a.end * 1000, HERE, 'time')}` : ''}${x.a.source === 'nws' ? ' (NWS, your location)' : ''}`).join('; ') : null,
   };
 }
 

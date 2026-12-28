@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readSleepArchitecture } from '../src/health/sleep-architecture';
+import { localDate } from '../src/utils/date';
 
 describe('no session', () => {
   it('null and undefined sessions return null', () => {
@@ -101,8 +102,8 @@ describe('night', () => {
       .toBe('2026-11-07');
   });
 
-  it('is the first 10 characters of startTime when sessionDate is absent', () => {
-    expect(readSleepArchitecture({ startTime: '2026-11-06T23:10:00-05:00' })!.night).toBe('2026-11-06');
+  it('is the local day it began when sessionDate is absent', () => {
+    expect(readSleepArchitecture({ startTime: '2026-11-06T23:10:00-05:00' })!.night).toBe(localDate('2026-11-06T23:10:00-05:00'));
   });
 
   it('is null when neither is present', () => {

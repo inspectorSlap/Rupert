@@ -1,6 +1,7 @@
-import { settings } from '../profile/settings';
 import { etDate } from '../brain/freshness';
 import { placeLabel, type PlaceSource } from '../location/stop-identity';
+import { HERE } from '../platform/here';
+import { daysBetween, sayWhen } from '../platform/local-time';
 
 export const RECENT_WEEK_DAYS = 7;
 export const RECENT_LOOKBACK_DAYS = 90;
@@ -21,8 +22,7 @@ export interface RecentPlace {
 export interface RecentUnnamedStop { arrived: string; dwellMin: number | null }
 export interface RecentVisits { date: string; places: RecentPlace[]; unnamed: RecentUnnamedStop[] }
 
-const DAY_MS = 86_400_000;
-const dayIndex = (d: string) => Date.parse(`${d}T00:00:00Z`) / DAY_MS;
+const dayIndex = (d: string) => daysBetween('1970-01-01', d);
 const RANK: Record<PlaceSource, number> = { confirmed: 3, likely: 2, guess: 1 };
 
 function dwellOf(s: RecentStop): number | null {
@@ -67,7 +67,7 @@ export function summarizeRecentVisits(stops: RecentStop[], date: string): Recent
   return { date, places: rows, unnamed };
 }
 
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: settings.static.timezone, hour: 'numeric', minute: '2-digit' });
+const clock = (iso: string) => sayWhen(iso, HERE, 'time');
 
 export function formatRecentVisits(rv: RecentVisits | null | undefined): string {
   if (!rv) return 'RECENT PLACES: not available (the location read failed).';

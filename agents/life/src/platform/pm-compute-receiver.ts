@@ -1,5 +1,5 @@
 import { OAuth2Client } from 'google-auth-library';
-import { onRequest } from 'firebase-functions/v2/https';
+import { onRequest } from './functions';
 import { z } from 'zod';
 import { RUNTIME_OPTIONS } from '../config';
 import { db, admin } from '../firestore/admin';

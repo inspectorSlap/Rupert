@@ -15,7 +15,10 @@
 //          window.renderMarkdown (shared with app.js for brief + insight cards, B7).
 
 import { esc } from './utils.js';
+import { addDays, HERE, localDay, sayWhen } from './local-time.js';
 import { renderMarkdown } from './markdown.js';
+
+const TZ = HERE;
 
 const STORAGE_KEY  = 'rupert_chat_v1';          // the running conversation's messages
 const CONV_ID_KEY  = 'rupert_chat_conv_id';     // its conversation id (until Clear)
@@ -133,17 +136,17 @@ const _X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const _BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>';
 
 function _dayLabel(d) {
-  const today = new Date(); const y = new Date(today); y.setDate(today.getDate() - 1);
-  if (d.toDateString() === today.toDateString()) return 'Today';
-  if (d.toDateString() === y.toDateString()) return 'Yesterday';
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const today = localDay(new Date(), TZ), day = localDay(d, TZ);
+  if (day === today) return 'Today';
+  if (day === addDays(today, -1)) return 'Yesterday';
+  return sayWhen(d, TZ, 'day');
 }
 
 // What only he can decide is drawn from what was kept, never from Rupert's reply, so what he reads is what is sent.
 function _msgHtml(m) {
   const user = m.role === 'user';
   const at = m.sentAt ? new Date(m.sentAt) : null;
-  const time = at ? at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  const time = at ? sayWhen(at, TZ, 'time') : '';
   return `<div class="chat-msg chat-msg--${user ? 'user' : 'rupert'}"><div class="cp-bw">
     <div class="chat-bubble">${user ? esc(m.content).replace(/\n/g, '<br>') : renderMarkdown(m.content)}</div>
     <div class="chat-timestamp">${esc(time)}</div></div></div>`;
@@ -183,7 +186,7 @@ function render(focusInput = false) {
     ${sides.map(s => `<button role="tab" class="cp-tab side${conv === s ? ' on' : ''}" aria-selected="${conv === s}" data-tab="${s.id}" title="${esc(s.card.title)}"><i></i><span class="tt">${esc(s.card.title)}</span><span class="cp-x" data-close="${s.id}" role="button" aria-label="Close this side chat">${_X}</span></button>`).join('')}`;
   if (conv === main) {
     const first = main.history[0] && main.history[0].sentAt ? new Date(main.history[0].sentAt) : null;
-    const since = first ? ` · since ${first.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}` : '';
+    const since = first ? ` · since ${sayWhen(first, TZ, 'day')}` : '';
     head.innerHTML = `<span class="cp-ht">Running conversation${esc(since)}</span><button class="cp-btn danger" data-clear${main.history.length ? '' : ' disabled'}>Clear</button>`;
   } else {
     head.innerHTML = `<span class="cp-ht">Side chat about this ${esc(String(conv.card.kind || 'card').toLowerCase())}</span><button class="cp-btn" data-closeside="${conv.id}">${_X}Close</button>`;

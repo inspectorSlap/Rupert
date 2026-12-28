@@ -1,6 +1,4 @@
 import './fixtures/profile';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +10,7 @@ vi.mock('../src/signals/reader', () => ({
 import { ottoParents } from '../src/otto/parents';
 import { toolsFor } from '../src/chat/rupert';
 import { settings } from '../src/profile/settings';
+import { pageScript } from './helpers/page';
 
 const USUAL = [{ id: 'dad', name: 'Dad' }, { id: 'mom', name: 'Mom' }];
 const THREE = [{ id: 'papa', name: 'Papa' }, { id: 'nana', name: 'Granny' }, { id: 'sam', name: 'Sam' }];
@@ -37,7 +36,7 @@ describe('the message tool offers the parents Otto has', () => {
 });
 
 it("the Otto page's message tile has a button for each, and none for one", () => {
-  const page = readFileSync(join(__dirname, '../hosting/modules/otto.js'), 'utf8').replace(/^export /gm, '');
+  const page = pageScript('otto');
   const buttons = (parents?: object[]) => {
     const context = { sched: { parents }, tile: '' };
     runInNewContext(`${page}\n_sched = sched; tile = messageTile();`, context);

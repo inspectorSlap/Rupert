@@ -8,17 +8,12 @@ import { buildImportanceMeetingPrompt, buildImportanceEmailPrompt } from '../pro
 import { parseVerdict } from '../verdict';
 import type { Detector, SweepContext, AttentionCandidate, NeedleVerdict } from '../types';
 import type { NewFinding, Severity } from '../schema';
+import { sayWhen } from '../../platform/local-time';
 import { zone } from '../../profile/settings';
 
 const DETECTOR_ID = 'importance';
 
-const fmtLocal = (iso: string): string => {
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-    }).format(new Date(iso));
-  } catch { return iso; }
-};
+const fmtLocal = (iso: string): string => sayWhen(iso, zone, 'day-time', iso);
 
 async function excludedCalendarNames(): Promise<string[]> {
   try {

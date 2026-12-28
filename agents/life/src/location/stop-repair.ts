@@ -1,7 +1,8 @@
-import { settings } from '../profile/settings';
 import type { EvalPeriod } from './location-signal';
 import { haversineM } from './location-signal';
 import type { StopIdentity } from './stop-identity';
+import { HERE } from '../platform/here';
+import { localDay } from '../platform/local-time';
 
 export const SAME_FIX_MS = 60_000;
 
@@ -32,7 +33,7 @@ export interface SkippedStop { stop: StoredStop; reason: string }
 
 export interface RepairPlan { groups: RepairGroup[]; skipped: SkippedStop[]; unchanged: number }
 
-const etFmt = new Intl.DateTimeFormat('en-CA', { timeZone: settings.static.timezone });
+const etFmt = { format: (d: Date): string => localDay(d, HERE) };
 
 export const etDateOfMs = (ms: number): string => etFmt.format(new Date(ms));
 

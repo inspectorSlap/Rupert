@@ -8,17 +8,12 @@ import { parseVerdict } from '../verdict';
 import { seenVerdict, findingExists } from '../schema';
 import type { Detector, SweepContext, AttentionCandidate, NeedleVerdict, Resolution, ClassRow } from '../types';
 import type { NewFinding, Severity } from '../schema';
+import { sayWhen } from '../../platform/local-time';
 import { zone } from '../../profile/settings';
 
 const DETECTOR_ID = 'followthrough';
 
-const fmtLocal = (ms: number): string => {
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-    }).format(new Date(ms));
-  } catch { return new Date(ms).toISOString(); }
-};
+const fmtLocal = (ms: number): string => sayWhen(ms, zone);
 
 export async function checkResolution(threadId: string): Promise<Resolution> {
   const expected = 'a linked ClickUp task on the thread (v1 predicate; dev-team-forward + tier rules plug in here)';

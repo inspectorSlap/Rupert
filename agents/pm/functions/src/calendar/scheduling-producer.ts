@@ -1,11 +1,12 @@
 import * as logger from 'firebase-functions/logger';
 import { swarmLLM } from '../platform/swarm-llm';
-import { assembleSchedulingGrounding, SchedulingGroundingInputs, toOperatorISO } from './scheduling-grounding';
+import { assembleSchedulingGrounding, SchedulingGroundingInputs } from './scheduling-grounding';
 import { getSchedulingLessons, formatLessonsForPrompt } from './scheduling-lessons';
 import { AvailableSlot } from './reader';
 import { UserSchedulePreferences } from '../preferences/schema';
 import { strictTool } from '../platform/strict-tools';
 import { settings, op, zone } from '../profile/settings';
+import { clockOf, instantOf } from '../platform/local-time';
 
 const PRODUCER_MODEL = 'anthropic/claude-sonnet/5';
 
@@ -40,9 +41,8 @@ export function filterHardBlocked(slots: AvailableSlot[], prefs: UserSchedulePre
   const blocks = prefs.hardBlocks ?? [];
   if (!blocks.length) return slots;
   return slots.filter(s => {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(s.start));
-    const [h, m] = parts.split(':').map(Number);
-    const localHour = (h === 24 ? 0 : h) + (m || 0) / 60;
+    const at = clockOf(s.start, tz)!;
+    const localHour = at.hour + at.minute / 60;
     return !blocks.some(b => localHour >= b.startHour && localHour < b.endHour);
   });
 }
@@ -89,10 +89,10 @@ export async function decideScheduling(
     if (!tu?.input) { logger.warn('decideScheduling: no tool_use in producer response — falling back'); return null; }
     const dec = tu.input as any;
 
-    const poolByOp = new Map(input.cleanPool.map(s => [toOperatorISO(s.start, tz), s] as const));
+    const poolByOp = new Map(input.cleanPool.map(s => [Date.parse(s.start), s] as const));
     const guarded: AvailableSlot[] = [];
     for (const t of (dec.proposed_times ?? [])) {
-      const s = poolByOp.get(String(t));
+      const s = poolByOp.get(instantOf(String(t), tz)?.getTime() ?? NaN);
       if (s && !guarded.includes(s)) guarded.push(s);
     }
     const dropped = (dec.proposed_times ?? []).length - guarded.length;

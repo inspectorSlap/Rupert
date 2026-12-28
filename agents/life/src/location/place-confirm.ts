@@ -11,6 +11,8 @@ import type { PlaceGuess, StopObservation, EscalationDecision } from './place-gu
 
 import { COL } from '../firestore/collections';
 import { recordConfirmedPlace, recordRejectedPlaces } from './stop-identity';
+import { HERE, zoneAt } from '../platform/here';
+import { clockOf, localDay, localIso, sayWhen } from '../platform/local-time';
 
 export const PLACE_IDENTITY_SURFACE = 'life.location-place-identity-v1';
 
@@ -298,28 +300,20 @@ export async function getPendingPlaceConfirmations(limit = 10): Promise<PendingP
   return rows.slice(0, limit).map(({ _expiresMs, ...r }) => r);
 }
 
-const LESSON_TZ = settings.static.timezone;
+const LESSON_TZ = HERE;
 
 export function deriveTemporalContext(iso: string) {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) {
-    return { tz: LESSON_TZ, dateLocal: null, dayOfWeek: null, timeLocal: null, hourLocal: null, isWeekend: null };
+  const at = clockOf(iso, LESSON_TZ);
+  if (!at) {
+    return { tz: zoneAt(), dateLocal: null, dayOfWeek: null, timeLocal: null, hourLocal: null, isWeekend: null };
   }
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: LESSON_TZ, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false,
-  }).formatToParts(d);
-  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
-  const dayOfWeek = get('weekday');
-  let hour = get('hour');
-  if (hour === '24') hour = '00';
   return {
-    tz:        LESSON_TZ,
-    dateLocal: `${get('year')}-${get('month')}-${get('day')}`,
-    dayOfWeek,
-    timeLocal: `${hour}:${get('minute')}`,
-    hourLocal: parseInt(hour, 10),
-    isWeekend: dayOfWeek === 'Saturday' || dayOfWeek === 'Sunday',
+    tz:        zoneAt(iso, LESSON_TZ),
+    dateLocal: localDay(iso, LESSON_TZ),
+    dayOfWeek: sayWhen(iso, LESSON_TZ, 'weekday'),
+    timeLocal: localIso(iso, LESSON_TZ).slice(11, 16),
+    hourLocal: at.hour,
+    isWeekend: at.weekday === 0 || at.weekday === 6,
   };
 }
 

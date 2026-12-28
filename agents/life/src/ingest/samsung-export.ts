@@ -2,6 +2,7 @@ import { db, admin } from '../firestore/admin';
 import { RAW } from '../signals/raw-collections';
 import { publishSignalOutput } from '../signals/outputs';
 import type { SignalOutputs } from '../signals/value';
+import { addDays, clockOf, localDay } from '../platform/local-time';
 
 export type SamsungDay = SignalOutputs['samsung-health'];
 
@@ -37,12 +38,13 @@ export function samsungTime(utc: string, offset: string): { ms: number; date: st
   if (!Number.isFinite(ms)) return null;
   const m = /UTC([+-])(\d\d)(\d\d)/.exec(offset ?? '');
   const off = m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
-  const local = new Date(ms + off * 60_000);
-  return { ms, date: local.toISOString().slice(0, 10), hour: local.getUTCHours() };
+  // The watch's own offset at the time, not today's zone: written as a UTC clock already moved by that much.
+  const local = clockOf(ms + off * 60_000, 'UTC')!;
+  return { ms, date: localDay(ms + off * 60_000, 'UTC'), hour: local.hour };
 }
 
 const num = (s: string | undefined) => { const n = Number(s); return s !== '' && s != null && Number.isFinite(n) ? n : null; };
-const nextDay = (d: string) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
+const nextDay = (d: string) => addDays(d, 1);
 const round = (x: number, dp = 1) => Math.round(x * 10 ** dp) / 10 ** dp;
 const mean = (xs: number[]) => (xs.length ? round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
 

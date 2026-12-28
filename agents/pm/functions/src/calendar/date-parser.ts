@@ -2,6 +2,7 @@ import { swarmLLM, anthropicModelToCanonical } from '../platform/swarm-llm';
 import * as logger from 'firebase-functions/logger';
 import { createHash } from 'crypto';
 import { wallToUTC as _wallToUTC } from './wall-time';
+import { addDays, clockOf, dayWritten, localDay, sayWhen, startOfDay, zoneAt } from '../platform/local-time';
 import { startingWorkingDays, zone } from '../profile/settings';
 import { workWeek, type DayKey } from '../profile/working-days';
 
@@ -27,19 +28,12 @@ export interface StoredDateRange {
 }
 
 function _civil(d: Date, tz: string): { y: number; mo: number; day: number; dow: number } {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })
-      .formatToParts(d).map(p => [p.type, p.value]),
-  );
-  const dowMap: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return { y: +parts.year, mo: +parts.month, day: +parts.day, dow: dowMap[parts.weekday as string] };
+  const c = clockOf(d, tz)!;
+  return { y: c.year, mo: c.month, day: c.day, dow: c.weekday };
 }
 
 function _midnightPlus(now: Date, offset: number, tz: string): Date {
-  const c = _civil(now, tz);
-  const cal = new Date(Date.UTC(c.y, c.mo - 1, c.day));
-  cal.setUTCDate(cal.getUTCDate() + offset);
-  return _wallToUTC(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), 0, 0, tz);
+  return startOfDay(addDays(localDay(now, tz), offset), tz);
 }
 
 function _nextWeekday(targetDow: number, now: Date, tz: string): Date {
@@ -136,9 +130,9 @@ export function parseDateConstraintRegex(constraint: string, now = new Date(), t
     const rawPhrase = weekOfMatch[1].replace(/(\d+)(st|nd|rd|th)\b/g, '$1').replace(/,/g, '').trim();
     const thisYear = _civil(now, tz).y;
     for (const suffix of ['', ` ${thisYear}`, ` ${thisYear + 1}`]) {
-      const probe = new Date(`${rawPhrase}${suffix}`);
-      if (!isNaN(probe.getTime())) {
-        const anchor   = _civilMidnight(probe.getUTCFullYear(), probe.getUTCMonth() + 1, probe.getUTCDate(), tz);
+      const day = dayWritten(`${rawPhrase}${suffix}`);
+      if (day) {
+        const anchor   = startOfDay(day, tz);
         const into     = intoWeek(_civil(anchor, tz).dow);
         const start    = _midnightPlus(anchor, into === 6 ? 1 : -into, tz);
         if (start.getTime() >= Date.now() - 2 * 86_400_000) {
@@ -159,11 +153,11 @@ export function parseDateConstraintRegex(constraint: string, now = new Date(), t
     const [, startMonth, startDay, endMonthRaw, endDay] = rangeMatch;
     const endMonth = endMonthRaw ?? startMonth;
     const thisYear = _civil(now, tz).y;
-    const sTmp = new Date(`${startMonth} ${startDay} ${thisYear}`);
-    const eTmp = new Date(`${endMonth} ${endDay} ${thisYear}`);
-    if (!isNaN(sTmp.getTime()) && !isNaN(eTmp.getTime())) {
-      const startDate = _civilMidnight(sTmp.getUTCFullYear(), sTmp.getUTCMonth() + 1, sTmp.getUTCDate(), tz);
-      const endDate   = _civilMidnight(eTmp.getUTCFullYear(), eTmp.getUTCMonth() + 1, eTmp.getUTCDate(), tz);
+    const first = dayWritten(`${startMonth} ${startDay} ${thisYear}`);
+    const last = dayWritten(`${endMonth} ${endDay} ${thisYear}`);
+    if (first && last) {
+      const startDate = startOfDay(first, tz);
+      const endDate   = startOfDay(last, tz);
       if (startDate.getTime() >= Date.now() - 86_400_000) {
         const days = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / 86_400_000) + 1);
         return { searchFrom: startDate, searchDays: days, ...tod };
@@ -176,15 +170,13 @@ export function parseDateConstraintRegex(constraint: string, now = new Date(), t
   if (specificMatch) {
     const [, month, day, yearStr] = specificMatch;
     const thisYear = _civil(now, tz).y;
-    const probeThis = new Date(`${month} ${day} ${thisYear}`);
+    const thisTime = dayWritten(`${month} ${day} ${thisYear}`);
     const yearToUse = yearStr
       ? parseInt(yearStr, 10)
-      : (!isNaN(probeThis.getTime()) &&
-         _civilMidnight(probeThis.getUTCFullYear(), probeThis.getUTCMonth() + 1, probeThis.getUTCDate(), tz).getTime() < Date.now() - 86_400_000
-          ? thisYear + 1 : thisYear);
-    const tmp = new Date(`${month} ${day} ${yearToUse}`);
-    if (!isNaN(tmp.getTime())) {
-      const parsed = _civilMidnight(tmp.getUTCFullYear(), tmp.getUTCMonth() + 1, tmp.getUTCDate(), tz);
+      : (thisTime && startOfDay(thisTime, tz).getTime() < Date.now() - 86_400_000 ? thisYear + 1 : thisYear);
+    const written = dayWritten(`${month} ${day} ${yearToUse}`);
+    if (written) {
+      const parsed = startOfDay(written, tz);
       if (parsed.getTime() >= Date.now() - 86_400_000) {
         return { searchFrom: parsed, searchDays: 1, ...tod };
       }
@@ -216,18 +208,16 @@ export function parseDateConstraintRegex(constraint: string, now = new Date(), t
 }
 
 async function _parseWithClaude(constraint: string, now: Date, tz: string, workingDays: readonly DayKey[]): Promise<DateWindow | null> {
-  const todayStr = now.toLocaleDateString('en-US', {
-    timeZone: tz, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  });
+  const todayStr = sayWhen(now, tz, 'full-date');
 
   const week = workWeek(workingDays);
   const system =
-    `Today is ${todayStr} (timezone ${tz}).\n\n` +
+    `Today is ${todayStr} (timezone ${zoneAt(now, tz)}).\n\n` +
     `You parse meeting date constraints and return ONLY valid JSON, no other text.\n\n` +
     `Required JSON shape:\n` +
     `{"searchFrom":"YYYY-MM-DD","searchDays":<integer 1-60>,"workdayStart":<24h hour or null>,"workdayEnd":<24h hour or null>}\n\n` +
     `Rules:\n` +
-    `- searchFrom: ISO date (YYYY-MM-DD) of the first day to search, in ${tz}\n` +
+    `- searchFrom: ISO date (YYYY-MM-DD) of the first day to search, in ${zoneAt(now, tz)}\n` +
     `- searchDays: how many calendar days the window covers\n` +
     `- workdayStart/workdayEnd: only if a time-of-day is explicitly mentioned, else null\n` +
     `- For "week of X", searchFrom = that week's ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][week.start]}, searchDays = ${week.span}`;

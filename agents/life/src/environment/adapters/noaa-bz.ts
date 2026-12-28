@@ -66,7 +66,7 @@ export class NoaaBzAdapter implements DataAdapter {
           bt:       latest.bt,
           by:       latest.by,
           bx:       latest.bx,
-          timeTag:  latest.time_tag,
+          timeTag:  parseNoaaUtc(latest.time_tag).toISOString(),
           history7d: history,
         },
       },

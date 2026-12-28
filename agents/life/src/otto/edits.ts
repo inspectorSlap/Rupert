@@ -4,6 +4,8 @@ import {
   buildBlock, buildCancel, buildDayOff, buildHalfDay, buildInsert, buildNote, buildOccurrence, hhmmToMin, slugify,
   removeOccurrence, removeOneOff, upsertOccurrence, upsertOneOff, type Occurrence, type OneOff,
 } from './schedule-ops-v2';
+import { sayWhen } from '../platform/local-time';
+import { settings } from '../profile/settings';
 
 /**
  * What each change to Otto's schedule means, in one place. The web app, chat, the tagged calendar and school email ask
@@ -47,9 +49,7 @@ const fixtures = (s: OttoScheduleV2) => (Array.isArray(s.fixtures) ? s.fixtures 
 const SCHOOL = { id: 'school', label: 'School' };
 
 export function fmtDay(day: string): string {
-  const d = new Date(`${day}T12:00:00Z`);
-  const part = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { ...o, timeZone: 'UTC' });
-  return `${part({ weekday: 'short' })} ${part({ month: 'short', day: 'numeric' })}`;
+  return sayWhen(day, settings.static.timezone, 'day').replace(',', '');
 }
 
 export const notesOn = (list: OneOff[], date: string): string => {

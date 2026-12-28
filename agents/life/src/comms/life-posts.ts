@@ -1,12 +1,13 @@
-import { settings } from '../profile/settings';
 import * as logger from 'firebase-functions/logger';
 import { deliver, type DeliverySourceId } from './deliver';
 import { CODE } from './made-by';
+import { HERE } from '../platform/here';
+import { sayWhen } from '../platform/local-time';
 
-const TZ = settings.static.timezone;
-const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-const dayClock = (iso: string) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-const dayOnly = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
+const TZ = HERE;
+const clock = (iso: string) => sayWhen(iso, TZ, 'time');
+const dayClock = (iso: string) => sayWhen(iso, TZ, 'day-time');
+const dayOnly = (ymd: string) => sayWhen(ymd, TZ, 'day');
 
 export function hm(min: number): string {
   const m = Math.max(0, Math.round(min));

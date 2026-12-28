@@ -1,5 +1,6 @@
 import { store }                                                    from './modules/store.js';
-import { ZONE }                                                     from './modules/clock.js';
+import { sayWhen } from './modules/local-time.js';
+import { ZONE, today, addDays, findOperator, zoneLabel }            from './modules/clock.js';
 import { renderDynamicFilters, populateListDropdown,
          loadDashboard, loadReminders, loadDrafts,
          loadCalendarBookings }                                      from './modules/dashboard.js';
@@ -51,9 +52,11 @@ async function loadWorkingDays() {
   }
 }
 
-auth.onAuthStateChanged((user) => {
+auth.onAuthStateChanged(async (user) => {
   if (user) {
     document.getElementById('signin-screen').style.display = 'none';
+    await findOperator(db);
+    document.getElementById('reminder-zone').textContent = zoneLabel();
     loadConfig();
     loadWorkingDays();
     loadDashboard();
@@ -106,20 +109,15 @@ startAutoRefresh();
 
 (function () {
   function todayStr() {
-    return new Date().toISOString().slice(0, 10);
+    return today();
   }
 
   function addDaysToDate(dateStr, n) {
-    const d = new Date(dateStr + 'T12:00:00Z');
-    d.setUTCDate(d.getUTCDate() + n);
-    return d.toISOString().slice(0, 10);
+    return addDays(dateStr, n);
   }
 
   function formatDisplayDate(dateStr) {
-    try {
-      const d = new Date(dateStr + 'T12:00:00Z');
-      return d.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
-    } catch { return dateStr; }
+    return sayWhen(dateStr, ZONE, 'short-date', dateStr);
   }
 
   const ACTION_TYPE_LABELS = {
@@ -144,9 +142,9 @@ startAutoRefresh();
   function renderActionRow(action) {
     const typeLabel = ACTION_TYPE_LABELS[action.type] ?? action.type;
     const ts = action.timestamp
-      ? new Date((action.timestamp.seconds ?? action.timestamp._seconds)
+      ? sayWhen((action.timestamp.seconds ?? action.timestamp._seconds)
           ? (action.timestamp.seconds ?? action.timestamp._seconds) * 1000
-          : action.timestamp).toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' })
+          : action.timestamp, ZONE, 'time')
       : '';
     const ticketLink = action.ticketLink
       ? `<a href="${esc(action.ticketLink)}" target="_blank" class="task-link">${esc(action.ticketId ?? 'View ticket')}</a>`
@@ -395,9 +393,7 @@ startAutoRefresh();
 
     const secs = f.detectedAt?._seconds ?? f.detectedAt?.seconds;
     const ts   = secs
-      ? new Date(secs * 1000).toLocaleDateString('en-US', {
-          timeZone: ZONE, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-        })
+      ? sayWhen(secs, ZONE, 'stamp')
       : '';
 
     const subject  = f.subject

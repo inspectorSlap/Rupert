@@ -2,6 +2,9 @@ import { settings } from '../profile/settings';
 import { etDate } from '../brain/freshness';
 import { placeLabel, type PlaceSource } from '../location/stop-identity';
 import { clock12, shortDate, weekdayOf, WEEKDAYS, type ChildDay, type ChildItem, type HouseholdChange } from './child-day';
+import { away } from '../platform/here';
+import { addDays, localDay, sayWhen } from '../platform/local-time';
+import { localMoment } from '../utils/date';
 
 export const CHILD_PAST_DAYS = 28;
 
@@ -11,19 +14,12 @@ export interface HouseholdNote { id: string; text: string; addedAt: string }
 
 export interface PastClass { date: string; label: string; start: string | null; end: string | null; recorded: boolean; status: string | null; stops: string[] }
 
-const addDays = (date: string, n: number) => { const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-
-function etOffsetMin(ms: number): number {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: settings.static.timezone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-    .formatToParts(new Date(ms)).map(x => [x.type, x.value]));
-  return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - ms) / 60_000;
-}
 
 export function etInstant(date: string, hhmm: string): number {
-  const guess = Date.parse(`${date}T${hhmm}:00Z`);
-  return guess - etOffsetMin(guess) * 60_000;
+  return localMoment(date, hhmm, settings.static.timezone);
 }
-const etClock = (iso: string) => new Date(iso).toLocaleTimeString('en-US', { timeZone: settings.static.timezone, hour: 'numeric', minute: '2-digit' });
+// The house keeps its own time. When the operator is on another, say whose it is.
+const etClock = (iso: string) => sayWhen(iso, settings.static.timezone, away() ? 'time-zone' : 'time');
 
 export function pastClasses(date: string, today: ChildDay | null, tomorrow: ChildDay | null, history: HouseholdDayRecord[], stops: PastStop[], days = CHILD_PAST_DAYS): PastClass[] {
   const fixtures = (today ?? tomorrow)?.fixtures ?? [];
@@ -73,7 +69,7 @@ function dayLines(label: string, rec: HouseholdDayRecord | null): string[] {
 
 export const formatHouseholdNotes = (notes: HouseholdNote[]): string[] => [
   `WHAT ${settings.operatorName.toUpperCase()} HAS TOLD YOU ABOUT ${settings.possessivePronoun.toUpperCase()} HOUSEHOLD:`,
-  ...(notes.length ? notes.map(n => `- ${n.text} (${n.addedAt.slice(0, 10)})`) : ['- nothing yet']),
+  ...(notes.length ? notes.map(n => `- ${n.text} (${localDay(n.addedAt, settings.static.timezone)})`) : ['- nothing yet']),
 ];
 
 export function formatChildDay(dateLabel: string, tomorrowLabel: string, today: HouseholdDayRecord | null, tomorrow: HouseholdDayRecord | null, past: PastClass[], notes: HouseholdNote[]): string {

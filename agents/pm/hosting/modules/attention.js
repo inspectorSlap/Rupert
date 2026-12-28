@@ -1,4 +1,5 @@
 import { esc, fmtTimestamp } from './utils.js';
+import { sayWhen } from './local-time.js';
 import { ZONE }              from './clock.js';
 
 const callable = (name) => firebase.functions().httpsCallable(name);
@@ -28,7 +29,7 @@ function tsToDate(ts) {
 function fmtWhen(iso) {
   const d = tsToDate(iso);
   if (!d || isNaN(d.getTime())) return '';
-  try { return d.toLocaleString('en-US', { timeZone: ZONE, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  try { return sayWhen(d, ZONE, 'day-time'); }
   catch { return iso; }
 }
 

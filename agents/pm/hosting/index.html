@@ -923,7 +923,7 @@
           <button class="btn btn-ghost snooze-preset" data-minutes="240">4 hours</button>
           <button class="btn btn-ghost snooze-preset" data-minutes="1440">Tomorrow 9am</button>
         </div>
-        <label class="modal-label">Or pick a time ({{dashboard.zoneLabel}})</label>
+        <label class="modal-label">Or pick a time (<span id="reminder-zone">{{dashboard.zoneLabel}}</span>)</label>
         <input id="snooze-datetime" type="datetime-local" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:0.9rem;background:var(--surface);color:var(--text)">
         <input id="snooze-alert-id" type="hidden">
         <input id="snooze-message" type="hidden">

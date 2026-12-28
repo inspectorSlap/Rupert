@@ -56,7 +56,7 @@ describe('real receiver and scheduler boundary', () => {
     expect(JSON.parse(outbound.mock.calls[0][1].body).payload.expiresAtMs).toBe(Date.now() + PROPOSAL_TTL_MS);
     const confirmed = await deliver('BOOKING_CONFIRM', confirmation);
     expect(confirmed).toMatchObject({ status: 200, body: { reply: { booked: true, followUpPending: true, needsReview: false } } });
-    expect(createCalendarEvent).toHaveBeenCalledExactlyOnceWith({ title: request.title, startTime: confirmation.slotStart, endTime: confirmation.slotEnd, timeZone: 'UTC', attendees: [request.attendeeEmail], description: request.context }, expect.objectContaining({ id: expect.any(String), beforeInsert: expect.any(Function) }));
+    expect(createCalendarEvent).toHaveBeenCalledExactlyOnceWith({ title: request.title, startTime: confirmation.slotStart, endTime: confirmation.slotEnd, timeZone: 'America/New_York', attendees: [request.attendeeEmail], description: request.context }, expect.objectContaining({ id: expect.any(String), beforeInsert: expect.any(Function) }));
     const id = bookingId('swarm', request.requestId);
     const path = `bookingOperations/${id}`;
     const projection = store.read(path);

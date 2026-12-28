@@ -1,3 +1,4 @@
+import { follow, HERE, isZone } from '../platform/local-time';
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import defaults from './defaults.json';
@@ -70,8 +71,7 @@ const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
 
 /** Names only: an offset such as "+02:00" doesn't follow the clock changes. */
 export function isValidTimeZone(name: unknown): name is string {
-  if (typeof name !== 'string' || !/^[A-Za-z]/.test(name)) return false;
-  try { new Intl.DateTimeFormat('en-US', { timeZone: name }); return true; } catch { return false; }
+  return isZone(name) && /^[A-Za-z]/.test(name);
 }
 
 function missingKeys(expected: unknown, actual: unknown, path = ''): string[] {
@@ -114,8 +114,11 @@ function checked(profile: PmProfile): PmProfile {
 const file = profilePath();
 export const settings: PmProfile = file ? checked(JSON.parse(readFileSync(file, 'utf8'))) : defaults as PmProfile;
 
-/** The one time zone PM works in: what he reads, shows, searches, books and schedules. */
-export const zone: string = settings.schedule.timezone ?? 'America/New_York';
+/** Home's time zone. His jobs run by it, and he works in it until Life says the operator is somewhere else. */
+export const homeZone: string = settings.schedule.timezone ?? 'America/New_York';
+follow(homeZone);
+/** The one time zone PM works in: what he reads, shows, searches and books. It is wherever the operator is, so give a service zoneAt(). */
+export const zone: string = HERE;
 /** The working days until the person changes them on the dashboard. */
 export const startingWorkingDays: DayKey[] = settings.schedule.workingDays ?? MONDAY_TO_FRIDAY;
 

@@ -7,8 +7,9 @@ import { SignalReader } from '../signals/reader';
 import { refreshHouseholdToday } from '../signals/household';
 import type { HouseholdChange, ChildItem } from './child-day';
 import type { SignalOutputs } from '../signals/value';
+import { localIso } from '../platform/local-time';
 
-const etClock24 = (d: Date) => new Intl.DateTimeFormat('en-GB', { timeZone: installation.static.timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+const etClock24 = (d: Date) => localIso(d, installation.static.timezone).slice(11, 16);
 
 export function checkReason(day: SignalOutputs['household'] | null, nowHHmm: string): { check: boolean; reason: string; ahead: ChildItem[] } {
   if (!day) return { check: false, reason: 'no read of today yet', ahead: [] };

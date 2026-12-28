@@ -35,6 +35,7 @@ import { withWispr } from '../wispr/meetings';
 import { WisprNotConnected } from '../wispr/auth';
 import { settings, op, org, ex, zone, isValidTimeZone } from '../profile/settings';
 import { meetingService, savedMeetingService } from '../conference/services';
+import { clockOf, daysBetween, fromClock, instantOf, localDay, sayWhen, zoneAt } from '../platform/local-time';
 
 export interface ChatResponse {
   text?: string;
@@ -236,13 +237,9 @@ function _daysSince(ts: any): number {
 
 function _taskFlags(t: any): string {
   const flags: string[] = [];
-  const now = Date.now();
-
   if (t.dueDate) {
-    const dueMs = /^\d+$/.test(String(t.dueDate)) ? parseInt(t.dueDate) : new Date(t.dueDate).getTime();
-    if (!isNaN(dueMs) && dueMs < now) {
-      flags.push(`⚠️ OVERDUE ${Math.floor((now - dueMs) / 86400000)}d`);
-    }
+    const late = daysBetween(localDay(t.dueDate, zone), localDay(new Date(), zone));
+    if (late > 0) flags.push(`⚠️ OVERDUE ${late}d`);
   }
 
   const daysSinceUpdate = _daysSince(t.lastUpdated);
@@ -269,10 +266,8 @@ function _classSummary(classifications: any[]): string {
 
   const byMonthBrand: Record<string, Record<string, number>> = {};
   for (const c of classifications) {
-    const ms = _msFromTs(c.timestamp);
-    if (!ms) continue;
-    const d = new Date(ms);
-    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    const key = localDay(c.timestamp, zone).slice(0, 7);
+    if (!key) continue;
     if (!byMonthBrand[key]) byMonthBrand[key] = {};
     byMonthBrand[key][c.brand] = (byMonthBrand[key][c.brand] ?? 0) + 1;
   }
@@ -303,12 +298,12 @@ function buildContext(classifications: any[], alerts: any[], tasks: any[], calen
     .join('\n');
 
   const alertLines = alerts.map(a => {
-    const age = _daysSince(a.timestamp);
+    const age = daysBetween(localDay(a.timestamp, zone), localDay(new Date(), zone));
     const ageStr = age === 0 ? 'today' : `${age}d unresolved`;
     return `- [${fmtDate(a.timestamp)}] UNRESOLVED ALERT (${ageStr}) | ${a.brand} | From: ${a.fromEmail} | Subject: "${a.subject}"`;
   }).join('\n');
 
-  const dueMsOf = (t: any) => !t.dueDate ? NaN : (/^\d+$/.test(String(t.dueDate)) ? parseInt(t.dueDate) : new Date(t.dueDate).getTime());
+  const dueMsOf = (t: any) => instantOf(t.dueDate, zone)?.getTime() ?? NaN;
   const byList: Record<string, number> = {};
   for (const t of tasks) byList[t.listName ?? 'unknown'] = (byList[t.listName ?? 'unknown'] ?? 0) + 1;
   const listCounts = Object.entries(byList).sort(([, a], [, b]) => b - a).map(([l, n]) => `${l}: ${n}`).join(' | ');
@@ -316,7 +311,7 @@ function buildContext(classifications: any[], alerts: any[], tasks: any[], calen
     .filter(t => { if (t.dateClosed) return false; const d = dueMsOf(t); return !isNaN(d) && d < Date.now() + 7 * 86400000; })
     .sort((a, b) => dueMsOf(a) - dueMsOf(b))
     .slice(0, 25)
-    .map(t => `- "${t.taskName}" | ${t.listName} | ${t.status} | Assignees: ${(t.assignees ?? []).join(', ') || 'none'} | Due: ${t.dueDate ?? 'none'}${_taskFlags(t)}`)
+    .map(t => `- "${t.taskName}" | ${t.listName} | ${t.status} | Assignees: ${(t.assignees ?? []).join(', ') || 'none'} | Due: ${sayWhen(t.dueDate, zone, 'day', 'none')}${_taskFlags(t)}`)
     .join('\n');
   const taskSummary = [
     tasks.length ? `${tasks.length} tasks in the synced cache${tasksCapped ? ` (at the ${taskLimit}-task cap — older tasks not shown; use query_clickup_tasks for the authoritative count)` : ''}. By list: ${listCounts}` : 'None synced yet.',
@@ -397,7 +392,7 @@ const FIND_SLOTS_TOOL: Anthropic.Tool = {
       days:            { type: 'number',  description: `How many calendar days to search ahead (default 5). Pass the full window when ${op.name} requests a specific period: "next two weeks" → 14, "this week" → 5, "next week" → 7. Slots are automatically spread across different days — wider windows give better distribution.` },
       workdayStart:    { type: 'number',  description: 'Earliest hour to offer (24h local, default 9)' },
       workdayEnd:      { type: 'number',  description: 'Latest hour meetings can end (24h local, default 18)' },
-      timeZone:        { type: 'string',  description: `IANA timezone (default ${zone})` },
+      timeZone:        { type: 'string',  description: `IANA timezone. Omit for the one ${op.name} is in.` },
       excludeSlots:    { type: 'array', items: { type: 'string' }, description: `ISO start times of slots already shown to ${op.name}. Pass ALL previously offered slot start times when ${op.he} ${op.verb('asks', 'ask')} for different/more options so results never repeat.` },
     },
     required: ['durationMinutes'],
@@ -761,6 +756,11 @@ const QUERY_CLASSIFICATIONS_TOOL: Anthropic.Tool = {
   },
 };
 
+/** Gmail reads a bare date in a search as midnight in California. Seconds are the only way to give it the operator's own midnight. */
+export const gmailDaysInLocalTime = (query: string): string =>
+  query.replace(/\b(after|before|newer|older):(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?![\d/-])/gi,
+    (_, word: string, y: string, m: string, d: string) => `${word}:${Math.floor(fromClock(+y, +m, +d, 0, 0, 0, zone).getTime() / 1000)}`);
+
 function broadenGmailQueries(original: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>([original.trim().toLowerCase()]);
@@ -860,9 +860,7 @@ const LINK_TASKS_TOOL: Anthropic.Tool = {
 async function transcriptToClickUp(input: { meeting?: unknown; date?: unknown; latest?: unknown; meetingId?: unknown; fresh?: unknown }, source: string): Promise<string> {
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   try {
-    const day = (iso: string | null) => iso
-      ? new Intl.DateTimeFormat('en-US', { timeZone: zone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
-      : 'unknown time';
+    const day = (iso: string | null) => sayWhen(iso, zone, 'day-time', 'unknown time');
     const found = await withWispr(client => findMeeting(client, { query: str(input.meeting), date: str(input.date), meetingId: str(input.meetingId), latest: input.latest === true }, zone));
     if (!found.found) {
       const lines = found.candidates.map(c => `- ${c.title} (${day(c.startIso)}), ${c.hasTranscript ? 'has a transcript' : 'no transcript'}, meetingId ${c.meetingId}${c.excerpt ? `\n  ${c.excerpt.replace(/\s+/g, ' ').slice(0, 200)}` : ''}`);
@@ -901,14 +899,7 @@ async function offerSlots(meeting: PendingMeetingDoc, chosen: PendingMeetingDoc[
 }
 
 function _calendarDayUrl(isoStart: string): string {
-  const d    = new Date(isoStart);
-  const parts = d.toLocaleDateString('en-US', {
-    timeZone: zone,
-    year:     'numeric',
-    month:    'numeric',
-    day:      'numeric',
-  }).split('/').map(Number);
-  const [month, day, year] = parts;
+  const { year, month, day } = clockOf(isoStart, zone)!;
   return `https://calendar.google.com/calendar/r/day/${year}/${month}/${day}`;
 }
 
@@ -1273,6 +1264,7 @@ ${context}`;
           const start = resolveEventTime(input.startTime, tz);
           const end = resolveEventTime(input.endTime, tz);
           if (end.instant <= start.instant) throw new Error('The end time must follow the start time.');
+          const named = zoneAt(start.instant, tz);
           const weekday = checkWeekday(question, start.iso, tz);
           if (!weekday.match) throw new Error(`Date mismatch: ${weekday.resolvedDate} is ${weekday.resolvedWeekday}, but the request asked for ${weekday.requested}. Recompute the date and try again.`);
           const zoom = input.usePersonalRoom === true ? 'personal' : input[meetingService.linkInput] === true || attendees.length ? 'meeting' : 'none';
@@ -1283,12 +1275,12 @@ ${context}`;
           const recurrence = typeof input.recurrence === 'string' ? input.recurrence.slice(0, 500) : undefined;
           const previewId = await saveChatBookingPreview(bookingTurn, {
             source, zoom, personalZoomUrl, ...(zoom === 'none' ? {} : savedMeetingService()), ...(meeting ? { meeting: bookingMeetingDetails(id, meeting) } : {}),
-            calendar: { title, startTime: start.iso, endTime: end.iso, timeZone: tz, attendees, location, description, recurrence },
+            calendar: { title, startTime: start.iso, endTime: end.iso, timeZone: named, attendees, location, description, recurrence },
           }, meeting);
           return [
             '📋 Ready to create:',
             `• **${title}**`,
-            `• ${fmtDateTime(start.iso, tz)} – ${fmtTime(end.iso, tz)} ${zoneLabel(tz, start.instant)}`,
+            `• ${fmtDateTime(start.iso, named)} – ${fmtTime(end.iso, named)} ${zoneLabel(named, start.instant)}`,
             attendees.length ? `• Attendees: ${attendees.join(', ')}` : '• No external attendees',
             zoom !== 'none' ? `• ${meetingService.label}: ${personalZoomUrl || 'new meeting'}` : '',
             location ? `• Location: ${location}` : '',
@@ -1312,12 +1304,7 @@ ${context}`;
           resultContent = `Error: could not parse due_at "${input.due_at}" — send local wall-clock YYYY-MM-DDTHH:mm:ss with no offset.`;
         } else {
           await createReminder(input.message as string, dueDate, source === 'dashboard' ? 'dashboard' : 'chat');
-          const localTime = dueDate.toLocaleString('en-US', {
-            timeZone: zone,
-            weekday: 'short', month: 'short', day: 'numeric',
-            hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-          });
-          resultContent = `✅ Reminder set for ${localTime}: "${input.message}"`;
+          resultContent = `✅ Reminder set for ${sayWhen(dueDate, zone, 'day-time-zone')}: "${input.message}"`;
           reminderConfirmations.push(resultContent);
         }
 
@@ -1565,12 +1552,7 @@ ${context}`;
             .sort(([, a], [, b]) => (b as number) - (a as number))
             .map(([s, n]) => `  • ${s}: ${n}`)
             .join('\n');
-          const _fmt = (v: string | null) => {
-            if (!v) return '-';
-            const ms = /^\d+$/.test(String(v)) ? parseInt(v) : Date.parse(v);
-            if (!isFinite(ms)) return v;
-            return new Date(ms).toISOString().slice(0, 10);
-          };
+          const _fmt = (v: string | null) => localDay(v, zone) || '-';
           const taskLines = result.tasks.slice(0, 25)
             .map(t => `  - "${t.taskName}" | ${t.listName} | status=${t.status} | created=${_fmt(t.dateCreated)}${t.dateClosed ? ` | closed=${_fmt(t.dateClosed)}` : ''} | ${t.taskUrl}`)
             .join('\n');
@@ -1636,7 +1618,7 @@ ${context}`;
             .map(m => `  • ${m}: ${result.byMonth[m]}`)
             .join('\n');
           const rowLines = result.rows.slice(0, 25)
-            .map(r => `  - [${r.timestamp.slice(0,10)}] ${r.action.toUpperCase()} | ${r.brand} | ${r.fromEmail} | "${r.subject}"${r.taskUrl ? ` | ${r.taskUrl}` : ''}`)
+            .map(r => `  - [${localDay(r.timestamp, zone)}] ${r.action.toUpperCase()} | ${r.brand} | ${r.fromEmail} | "${r.subject}"${r.taskUrl ? ` | ${r.taskUrl}` : ''}`)
             .join('\n');
           resultContent = [
             `📊 ${result.matchedCount} classification${result.matchedCount === 1 ? '' : 's'} match.`,
@@ -1656,7 +1638,7 @@ ${context}`;
           const gmail = getGmailApi();
           const max = Math.min(Math.max(1, Number(input.maxResults) || 10), 25);
           const runGmailQuery = async (q: string): Promise<{ matched: number; rows: any[] }> => {
-            const listRes = await gmail.users.messages.list({ userId: 'me', q, maxResults: max });
+            const listRes = await gmail.users.messages.list({ userId: 'me', q: gmailDaysInLocalTime(q), maxResults: max });
             const msgs = listRes.data.messages ?? [];
             if (!msgs.length) return { matched: 0, rows: [] };
             const fetched = await Promise.allSettled(
@@ -1791,8 +1773,7 @@ function _fmtDuration(ms: number): string {
 }
 
 function _fmtIsoShort(iso: string | null): string {
-  if (!iso) return '-';
-  return iso.slice(0, 10);
+  return localDay(iso, zone) || '-';
 }
 
 function _formatTaskFullReport(full: TaskFull): string {

@@ -1,5 +1,6 @@
 import { settings } from '../profile/settings';
 import { SignalReader } from '../signals/reader';
+import { addDays } from '../platform/local-time';
 
 export const CLEAN_DATA_START = settings.cleanStart;
 export const BASELINE_MAX_DAYS = 90;
@@ -46,9 +47,6 @@ function median(sorted: number[]): number {
   return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
 }
 
-const addDays = (date: string, n: number): string => {
-  const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
-};
 
 export function baselineWindow(date: string): { from: string; to: string } {
   const rolling = addDays(date, -BASELINE_MAX_DAYS);

@@ -18,7 +18,7 @@ import { byModel } from '../comms/made-by';
 import { gatePushDelivery } from '../comms/delivery-gate';
 import { evaluateItemFloor, severityRoutingFloor } from '../conformance/severity-routing-floor';
 import { recordSeverityFloor } from '../conformance/severity-floor-record';
-import { fmtNowET, fmtDate, fmtTime } from '../utils/date';
+import { fmtNowET, fmtDate, fmtTime, withZone } from '../utils/date';
 import { stripDoubleSourceHrv } from './hrv-source';
 import { alwaysSkills, withSkills } from '../skills/always';
 import {
@@ -35,17 +35,15 @@ import {
   locationGroundingColumns,
   type LocationGrounding,
 } from '../location/place-resolve';
+import { HERE } from '../platform/here';
+import { localDay, sayWhen } from '../platform/local-time';
 
 function toETDated(iso: string | null | undefined): string | null {
   if (!iso) return null;
-  return `${fmtDayLabel(iso)}, ${fmtTime(iso)} ${settings.timeZoneLabel}`;
+  return `${fmtDayLabel(iso)}, ${withZone(fmtTime(iso), iso)}`;
 }
 
-function fmtDayLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    weekday: 'short', month: 'short', day: 'numeric', timeZone: settings.static.timezone,
-  });
-}
+const fmtDayLabel = (iso: string): string => sayWhen(iso, HERE, 'day');
 
 interface LocationStop {
   placeName:    string | null;
@@ -267,7 +265,7 @@ async function assembleThinSnapshot(): Promise<ThinSnapshot> {
     sleep: sleep ? {
       score:       sleep.sleepScore ?? null,
       durationMin: sleep.totalDurationMinutes ?? sleep.durationMinutes ?? null,
-      date:        sleep.startTime?.slice(0, 10) ?? null,
+      date:        sleep.sessionDate ?? (localDay(sleep.endTime ?? sleep.startTime, HERE) || null),
     } : null,
 
     hrv,
@@ -289,7 +287,7 @@ async function assembleThinSnapshot(): Promise<ThinSnapshot> {
       if (meta) delete meta.history7d;
       if (meta?.dailyForecast) {
         meta.dailyForecast = (meta.dailyForecast as any[]).map((d: any) => ({
-          dateET:  new Intl.DateTimeFormat('en-CA', { timeZone: settings.static.timezone }).format(new Date(d.dt * 1000)),
+          dateET:  localDay(d.dt * 1000, HERE),
           tempMin: d.tempMin, tempMax: d.tempMax, uvi: d.uvi, humidity: d.humidity,
         }));
       }
@@ -299,10 +297,7 @@ async function assembleThinSnapshot(): Promise<ThinSnapshot> {
         meta.hourlyForecast = (meta.hourlyForecast as any[])
           .filter((h: any) => typeof h.dt === 'number' && h.dt * 1000 <= imminentCutoffMs)
           .map(({ dt, ...rest }: any) => ({
-            timeET: new Date(dt * 1000).toLocaleString('en-US', {
-              timeZone: settings.static.timezone, weekday: 'short',
-              hour: 'numeric', minute: '2-digit', hour12: true,
-            }),
+            timeET: sayWhen(dt, HERE, 'weekday-time'),
             ...rest,
           }));
       }
@@ -555,7 +550,7 @@ async function dispatchItem(
     correlationId: `brain-item-${item.id}-${randomUUID()}`,
     substrate: {
       'prompt_versions.brain_tick_item': createHash('sha1').update(systemPrompt).digest('hex'),
-      'prompt.injected_date':            new Date().toLocaleDateString('en-CA', { timeZone: settings.static.timezone }),
+      'prompt.injected_date':            localDay(new Date(), HERE),
       'prompt.time_of_day':              snapshot.now,
       'brain_tick.category':             item.category,
       'swarm.trigger_kind':              'event',
@@ -701,7 +696,7 @@ ${ROUTING_NOTE}${GROUNDING_RULE}`, await alwaysSkills());
     correlationId: `brain-batch-${batchKey}-${randomUUID()}`,
     substrate: {
       'prompt_versions.brain_tick_batch': createHash('sha1').update(systemPrompt).digest('hex'),
-      'prompt.injected_date':             new Date().toLocaleDateString('en-CA', { timeZone: settings.static.timezone }),
+      'prompt.injected_date':             localDay(new Date(), HERE),
       'prompt.time_of_day':               snapshot.now,
       'brain_tick.batch_key':             batchKey,
       'brain_tick.batch_size':            items.length,
@@ -776,7 +771,7 @@ async function dispatchManual(snapshot: ThinSnapshot): Promise<DispatchResult> {
     correlationId: `brain-manual-${randomUUID()}`,
     substrate: {
       'prompt_versions.brain_tick_manual': createHash('sha1').update(systemPrompt).digest('hex'),
-      'prompt.injected_date':              new Date().toLocaleDateString('en-CA', { timeZone: settings.static.timezone }),
+      'prompt.injected_date':              localDay(new Date(), HERE),
       'snapshot.health_present':           !!(snapshot as any).hrv || !!(snapshot as any).sleep,
       'snapshot.environment_present':      !!(snapshot as any).environment,
       'swarm.trigger_kind':                'manual',

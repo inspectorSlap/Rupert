@@ -31,6 +31,7 @@ import { pendingTag, type JudgeJobInput } from '../judges/job';
 import { planJudges, type JudgePlan, type PlanInput } from '../judges/plan';
 import { enqueueJudgeJob } from '../judges/queue';
 import { formatGroundingFacts } from '../judges/skin-judge';
+import { modelInputInLocalTime } from '../lib/local-time';
 import { settings } from '../profile/settings';
 
 const LENS_URL = process.env.APERTURE_ENDPOINT?.trim() || 'https://lens.example.invalid';
@@ -507,7 +508,9 @@ async function mediate(surfaceId: string, req: LensRequest, deps: LensCallDeps, 
  * vendor. Every forced tool is strict (swarm/strict-tools.ts), so its input comes back schema-valid and there is
  * no repair turn. A reply with no call is returned as it is: the lens has already nudged.
  */
-export async function lensCall(surfaceId: string, req: LensRequest, deps: LensCallDeps = LIVE): Promise<LensResponse> {
+export async function lensCall(surfaceId: string, request: LensRequest, deps: LensCallDeps = LIVE): Promise<LensResponse> {
+  // The servers run in UTC. Everything the model reads goes in on the local clock, whoever wrote it.
+  const req = modelInputInLocalTime(request, settings.timezone);
   if (!req.system.trim()) throw new Error('lensCall: system is required');
   if (process.env.RUPERT_OTTO_MODEL === 'direct') return directProducer(surfaceId, req, req.correlationId ?? `otto-${randomUUID()}`);
   const asked: LensRequest = { ...req, correlationId: req.correlationId ?? `otto-${randomUUID()}` };

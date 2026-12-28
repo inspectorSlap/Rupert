@@ -1,6 +1,7 @@
 import { db, admin } from '../firestore/admin';
 
 import { COL } from '../firestore/collections';
+import { localDate } from '../utils/date';
 export interface GoalDefinition {
   id?: string;
   type: 'workout' | 'chore' | 'habit';
@@ -68,7 +69,7 @@ export async function acknowledgeOverride(id: string): Promise<void> {
 }
 
 export async function getGoalEvents(goalId: string, since: Date): Promise<GoalEvent[]> {
-  const sinceStr = since.toISOString().slice(0, 10);
+  const sinceStr = localDate(since);
   const snap = await db
     .collection(COL.goalEvents)
     .where('goalId', '==', goalId)

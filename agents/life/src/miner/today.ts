@@ -9,6 +9,7 @@ import { runInlinePython } from '../platform/sandbox-client';
 import { SignalReader } from '../signals/reader';
 import { computeNotability, type MetricFlag } from '../brain/notability';
 import { MINER_INTENT, MINER_MODEL, MINER_SURFACE } from './miner';
+import { addDays } from '../platform/local-time';
 
 export const TODAY_VERSION = 'miner-today-v1';
 
@@ -28,8 +29,7 @@ export interface TodayInputs {
 }
 
 export async function gatherToday(date: string): Promise<TodayInputs> {
-  const yday = new Date(`${date}T12:00:00Z`); yday.setUTCDate(yday.getUTCDate() - 1);
-  const y = yday.toISOString().slice(0, 10);
+  const y = addDays(date, -1);
   const [hrv, hr, sleep, flags, scriptDocs, work, cal, weather] = await Promise.all([
     SignalReader.day('hrv', date), SignalReader.day('heart-rate', date), SignalReader.day('sleep', date),
     computeNotability(date, ['HRV', 'heart rate', 'sleep score', 'total sleep', 'deep sleep', 'REM']),

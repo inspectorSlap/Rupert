@@ -55,7 +55,7 @@ export class SolarWindAdapter implements DataAdapter {
         unit:      'km/s',
         label:     `Solar Wind: ${Math.round(latest.speed)} km/s`,
         metadata: {
-          timeTag:     latest.time_tag,
+          timeTag:     parseNoaaUtc(latest.time_tag).toISOString(),
           density:     latest.density,
           temperature: latest.temperature,
           history7d:   history,

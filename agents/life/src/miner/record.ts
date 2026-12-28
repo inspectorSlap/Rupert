@@ -2,6 +2,7 @@ import { db } from '../firestore/admin';
 import { COL } from '../firestore/collections';
 import { flush } from '../platform/flush-context';
 import * as logger from 'firebase-functions/logger';
+import { addDays } from '../platform/local-time';
 
 export type Phase = 'gather' | 'leads' | 'investigate' | 'write' | 'deliver';
 
@@ -15,11 +16,6 @@ export interface PhaseRecord<T> {
 
 const plain = <T>(x: T): T => JSON.parse(JSON.stringify(x ?? null));
 
-const shiftDate = (date: string, n: number): string => {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
 
 export async function savePhase<T>(date: string, phase: Phase, rec: PhaseRecord<T>): Promise<void> {
   const fc = flush.active();
@@ -71,7 +67,7 @@ export interface ThemeFinding { theme: string; date: string; finding: string; ev
 
 export async function findRecentThemeFinding(date: string, theme: string): Promise<ThemeFinding | null> {
   const key = leadKey(`theme:${theme}`);
-  const days = Array.from({ length: 7 }, (_, i) => shiftDate(date, -(i + 1)));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(date, -(i + 1)));
   const snaps = await Promise.all(days.map(d => db.collection(COL.morningBrief).doc(d).get().catch(() => null)));
   const dry = (flush.active()?.scratch.investigationsByDate ?? {}) as Record<string, Record<string, { finding?: Record<string, unknown> | null }>>;
   for (let i = 0; i < days.length; i++) {

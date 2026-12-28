@@ -1,5 +1,7 @@
 // What a product costs, for showing. The store's price when it was checked lately; otherwise the newest price known, from
 // the store or the last order, marked `dated` so it is shown with an asterisk. Pure.
+import { HOME_ZONE, homeDay } from '../platform/home';
+import { startOfDay } from '../platform/local-time';
 import type { Order } from '../shopping/history';
 import { nameKey } from '../shopping/item';
 import type { StorePrice, StoreProduct } from './kind';
@@ -49,12 +51,12 @@ export const pieceLb = (p: StoreProduct | null): number | null => (p?.each && p.
 
 export function priceOf(known: Known, checked: Checked | undefined, today: string, nowMs: number): Price | null {
   const store = storePrice(checked?.product ?? null, known.unit);
-  if (store && checked?.checkedAt && (!known.last || checked.checkedAt.slice(0, 10) >= known.last.day || nowMs - Date.parse(checked.checkedAt) <= FRESH_MS)) {
+  if (store && checked?.checkedAt && (!known.last || homeDay(Date.parse(checked.checkedAt)) >= known.last.day || nowMs - Date.parse(checked.checkedAt) <= FRESH_MS)) {
     const over = store.saleEnds !== null && store.saleEnds < today;
     return {
       nowCents: over ? store.regularCents : store.nowCents, regularCents: store.regularCents, saleEnds: over ? null : store.saleEnds,
       at: checked.checkedAt, dated: nowMs - Date.parse(checked.checkedAt) > FRESH_MS,
     };
   }
-  return known.last && { nowCents: known.last.cents, regularCents: known.last.cents, saleEnds: null, at: `${known.last.day}T00:00:00Z`, dated: true };
+  return known.last && { nowCents: known.last.cents, regularCents: known.last.cents, saleEnds: null, at: startOfDay(known.last.day, HOME_ZONE).toISOString(), dated: true };
 }

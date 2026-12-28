@@ -1,9 +1,10 @@
-import { settings } from '../profile/settings';
 import { db } from '../firestore/admin';
 import { haversineMeters } from '../utils/geo';
 import type { ConfirmedPlace, PlaceCategory } from './place-corpus';
 
 import { COL } from '../firestore/collections';
+import { HERE } from '../platform/here';
+import { clockOf } from '../platform/local-time';
 export interface RoutinePlace {
   id:       string;
   placeId:  string;
@@ -27,24 +28,11 @@ export interface RoutineMatch {
   windowLabel: string;
 }
 
-const DAY_INDEX: Record<string, number> = {
-  Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6,
-};
 const DAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function etDayAndMinutes(iso: string): { day: number; minutes: number } | null {
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return null;
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: settings.static.timezone, weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false,
-  }).formatToParts(d);
-  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
-  const day = DAY_INDEX[get('weekday')];
-  let hh = parseInt(get('hour'), 10);
-  if (hh === 24) hh = 0;
-  const mm = parseInt(get('minute'), 10);
-  if (day === undefined || Number.isNaN(hh) || Number.isNaN(mm)) return null;
-  return { day, minutes: hh * 60 + mm };
+  const at = clockOf(iso, HERE);
+  return at && { day: at.weekday, minutes: at.hour * 60 + at.minute };
 }
 
 function fmtMin(m: number): string {

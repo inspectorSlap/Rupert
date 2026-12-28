@@ -3,6 +3,7 @@ import { agree, capital, he, himself, his } from '../profile/pronouns';
 import { z } from 'zod';
 import type { VoiceId } from './schema';
 import { strictTool } from '../platform/strict-tools';
+import { localDate } from '../utils/date';
 
 export const VoiceExtractionZodSchema = z.object({
   tone:    z.string().min(20, 'tone must be a substantive paragraph'),
@@ -269,7 +270,7 @@ export function buildExtractionUserMessage(
   samples: Array<{ messageId: string; subject: string; body: string; sentAt: string; wordCount: number }>,
 ): string {
   const formatted = samples.map((m, i) => {
-    const date = m.sentAt.slice(0, 10);
+    const date = localDate(m.sentAt);
     return `[${i + 1}] ${date} | Subject: ${m.subject} | ~${m.wordCount} words\n${m.body}`;
   }).join('\n\n---\n\n');
 

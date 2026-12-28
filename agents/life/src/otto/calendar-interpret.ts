@@ -4,10 +4,11 @@ import { planEdit, type Edit, type EditRequest } from './edits';
 import { slugify } from './schedule-ops-v2';
 import type { PersonalCalendarEvent } from '../gmail/calendar';
 
-const ET = installation.static.timezone;
+const TZ = installation.static.timezone;
 
 export { OTTO_TAG } from './person-title';
 import { OTTO_TAG } from './person-title';
+import { localIso } from '../platform/local-time';
 
 const VALID_BLOCK_KINDS = new Set(['getready', 'school', 'rec', 'hw', 'dinner', 'sport', 'evening', 'bed']);
 function safeKind(k: string | undefined): string {
@@ -42,13 +43,8 @@ export interface EventWhen {
 }
 
 function etParts(iso: string): { dateKey: string; hhmm: string } {
-  const d = new Date(iso);
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: ET, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  }).formatToParts(d);
-  const get = (t: string) => parts.find(p => p.type === t)?.value ?? '';
-  return { dateKey: `${get('year')}-${get('month')}-${get('day')}`, hhmm: `${get('hour')}:${get('minute')}` };
+  const wall = localIso(iso, TZ);
+  return { dateKey: wall.slice(0, 10), hhmm: wall.slice(11, 16) };
 }
 
 export function parseEventWhen(event: PersonalCalendarEvent): EventWhen {

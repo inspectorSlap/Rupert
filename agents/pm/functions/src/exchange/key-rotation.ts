@@ -1,5 +1,5 @@
 import * as logger from 'firebase-functions/logger';
-import { onMessagePublished } from 'firebase-functions/v2/pubsub';
+import { onMessagePublished } from '../platform/functions';
 import { KEY_SECRET, rotateExchangeKey } from './key';
 import { hasExchange } from './url';
 

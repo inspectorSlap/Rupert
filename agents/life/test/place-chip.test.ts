@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 // @ts-ignore plain ES modules from hosting/, no types
+(await import('../hosting/modules/local-time.js')).follow('America/New_York');
 const pc = await import('../hosting/modules/place-chip.js');
 // @ts-ignore
 const pa = await import('../hosting/modules/place-ask.js');

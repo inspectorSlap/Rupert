@@ -24,6 +24,7 @@ import { BRIEF_DEDUP_MS } from '../utils/constants';
 import { COL } from '../firestore/collections';
 import { replacing } from '../firestore/replace';
 import { strictTool } from '../platform/strict-tools';
+import { addDays } from '../platform/local-time';
 const HEALTH_SOURCES = new Set(['sleep', 'hrv', 'daily', 'body-data']);
 
 function inferCategory(signal: Signal): QueueItemCategory {
@@ -313,8 +314,8 @@ export function bodyTrend(history: { date: string; weight_lb?: number | null; bo
   const rows = history.filter(r => r?.date && typeof r.weight_lb === 'number').sort((a, b) => String(b.date).localeCompare(String(a.date)));
   if (rows.length < 2) return null;
   const to = rows[0];
-  const cutoff = new Date(`${to.date}T12:00:00Z`); cutoff.setUTCDate(cutoff.getUTCDate() - days);
-  const from = rows.find(r => String(r.date) <= cutoff.toISOString().slice(0, 10));
+  const cutoff = addDays(String(to.date).slice(0, 10), -days);
+  const from = rows.find(r => String(r.date) <= cutoff);
   if (!from) return null;
   const r1 = (x: number) => Math.round(x * 10) / 10;
   return {

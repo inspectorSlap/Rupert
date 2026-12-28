@@ -14,6 +14,8 @@ import {
   type InboundSummaryEntry,
   type SentReplyEntry,
 } from './extractor-prompts';
+import { localDay } from '../platform/local-time';
+import { zone } from '../profile/settings';
 
 const CACHE_TTL_DAYS   = 30;
 const MAX_INBOUND      = 50;
@@ -54,7 +56,7 @@ export async function extractPersona(
       subject: r.subject ?? '(no subject)',
       action:  r.action  ?? 'skip',
       urgency: r.urgencyTier,
-      date:    (r.emailDate ?? '').toString().slice(0, 10),
+      date:    localDay(r.emailDate, zone),
       snippet: r.snippet,
     };
   });
@@ -146,7 +148,7 @@ async function fetchSentTo(toEmail: string, maxCount: number): Promise<SentReply
       const getH     = (n: string) => headers.find(h => h.name?.toLowerCase() === n.toLowerCase())?.value ?? '';
       const subject  = getH('Subject') || '(no subject)';
       const rawDate  = getH('Date');
-      const date     = _normaliseDate(rawDate).slice(0, 10);
+      const date     = localDay(rawDate, zone);
       const snippet  = msg.snippet ?? '';
       const wordCount = snippet.split(/\s+/).filter(Boolean).length;
 
@@ -216,6 +218,3 @@ function _nameFromFrom(from: string): string {
   return match ? match[1].trim() : '';
 }
 
-function _normaliseDate(raw: string): string {
-  try { return new Date(raw).toISOString(); } catch { return new Date().toISOString(); }
-}

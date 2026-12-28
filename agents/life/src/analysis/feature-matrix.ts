@@ -1,6 +1,8 @@
 import { settings } from '../profile/settings';
 import { SignalReader } from '../signals/reader';
 import { startOfDay } from '../utils/date';
+import { HERE } from '../platform/here';
+import { clockOf, localDay, weekdayOf } from '../platform/local-time';
 
 export const SAMSUNG_RING_START = settings.firstRingFrom;
 export const SAMSUNG_RING_END = settings.firstRingTo;
@@ -43,10 +45,8 @@ export const MATRIX_COLUMNS: Record<string, string> = {
 
 const n = (x: unknown) => (typeof x === 'number' && Number.isFinite(x) ? x : null);
 const localMinutes = (iso: string | null | undefined) => {
-  if (!iso) return null;
-  const t = new Date(iso).toLocaleTimeString('en-GB', { timeZone: settings.static.timezone, hour: '2-digit', minute: '2-digit', hour12: false });
-  const [h, m] = t.split(':').map(Number);
-  return h * 60 + m;
+  const at = clockOf(iso, HERE);
+  return at && at.hour * 60 + at.minute;
 };
 const fromSix = (min: number | null) => (min == null ? null : (min - 18 * 60 + 1440) % 1440);
 
@@ -66,7 +66,7 @@ export async function buildFeatureMatrix(opts: { asOf: string; from?: string; in
     if (d > opts.asOf || d < from) return null;
     let r = rows.get(d);
     if (!r) {
-      const dow = (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7;
+      const dow = (weekdayOf(d) + 6) % 7;
       r = { date: d, dow, weekend: dow >= 5 ? 1 : 0, era: null };
       rows.set(d, r);
     }
@@ -127,7 +127,7 @@ export async function buildFeatureMatrix(opts: { asOf: string; from?: string; in
     r.life_event_severity = Math.max(0, ...v.value.events.map(e => e.severity ?? 0)) || null;
   }
   for (const s of loc.value.stops as any[]) {
-    const d = s.arrivedAt ? new Date(s.arrivedAt).toLocaleDateString('en-CA', { timeZone: settings.static.timezone }) : null;
+    const d = s.arrivedAt ? localDay(s.arrivedAt, HERE) : null;
     const r = d ? row(d) : null; if (!r) continue;
     r.stops = (Number(r.stops) || 0) + 1;
     const places = new Set(String(r._places ?? '').split('|').filter(Boolean)); if (s.placeName) places.add(String(s.placeName));

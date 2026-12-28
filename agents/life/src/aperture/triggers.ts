@@ -1,5 +1,5 @@
 import * as logger from 'firebase-functions/logger';
-import { onCall } from 'firebase-functions/v2/https';
+import { onCall } from '../platform/functions';
 import { jobFailed, scheduledJob } from '../platform/jobs';
 import { defineSecret } from 'firebase-functions/params';
 import { requireOperator } from '../platform/operator-auth';

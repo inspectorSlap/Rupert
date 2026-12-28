@@ -3,7 +3,8 @@ import { ExistingThreadTask } from '../firestore/db';
 import { ThreadContextState } from './types';
 import { EmailDraftDoc } from '../firestore/db';
 import { fmtNow } from '../utils/date';
-import { op } from '../profile/settings';
+import { op, zone } from '../profile/settings';
+import { sayWhen } from '../platform/local-time';
 
 export function buildReconciliationPrompt(
   outboundEmail:  ParsedEmail,
@@ -123,6 +124,6 @@ export function formatThreadHistory(emails: ParsedEmail[], maxMessages = 10): st
   return messages.map((e, i) => {
     const excerpt = (e.body ?? '').slice(0, 300).trim();
     const ellipsis = (e.body ?? '').length > 300 ? '...' : '';
-    return `[${i + 1}] From: ${e.from} | ${e.date}\nSubject: ${e.subject}\n${excerpt}${ellipsis}`;
+    return `[${i + 1}] From: ${e.from} | ${sayWhen(e.date, zone, 'full', e.date)}\nSubject: ${e.subject}\n${excerpt}${ellipsis}`;
   }).join('\n\n---\n\n');
 }

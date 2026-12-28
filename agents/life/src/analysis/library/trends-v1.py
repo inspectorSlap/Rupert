@@ -1,5 +1,6 @@
 import statistics as st
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from scipy.stats import theilslopes
 
 CLEAN_START = "__CLEAN_START__"
@@ -13,7 +14,7 @@ def series(rows, field, since):
     return pts
 
 def run(inputs, ctx):
-    today = date.today()
+    today = datetime.now(ZoneInfo("__ZONE__")).date()
     findings, table = [], {}
     for sig, field, label, unit in METRICS:
         rows = inputs.get(sig, [])

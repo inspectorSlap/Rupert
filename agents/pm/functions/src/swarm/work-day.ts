@@ -249,8 +249,8 @@ export async function computeAndCacheWorkDay(now = new Date()): Promise<{ ok: bo
     const today = localDate(now);
     const { workingDays } = await getSchedulePreferences();
     // Far enough back for the baseline, which is a longer stretch in a shorter work week.
-    const from = new Date(`${[addDays(today, -46), mailDays(today, workingDays)[0]].sort()[0]}T00:00:00Z`);
-    const to   = new Date(`${addDays(today, 1)}T12:00:00Z`);
+    const from = startOfDay([addDays(today, -46), mailDays(today, workingDays)[0]].sort()[0], zone);
+    const to   = startOfDay(addDays(today, 2), zone);
     const [all, snap, cfg, prior] = await Promise.all([
       getEventsBetween(from, to, 1000),
       db.collection('classifications').where('timestamp', '>=', admin.firestore.Timestamp.fromDate(from)).select('action', 'timestamp', 'dryRun').get(),

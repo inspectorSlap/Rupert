@@ -5,6 +5,7 @@ import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { COL } from '../firestore/collections';
 import { homeDay } from '../platform/home';
+import { addDays } from '../platform/local-time';
 import { readOrders, type Order } from '../shopping/history';
 import { nameKey } from '../shopping/item';
 import { WEEK } from './plan-shape';
@@ -23,7 +24,7 @@ const DaySchema = z.strictObject({
 });
 export type ShopDay = Omit<z.infer<typeof DaySchema>, 'askedAt'>;
 
-export const addDays = (day: string, n: number): string => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+export { addDays };
 
 /** The last day the house did a week's shop. Pure. */
 export function lastShop(orders: Order[]): string | null {

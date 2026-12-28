@@ -10,6 +10,7 @@ import { CODE } from '../comms/made-by';
 
 import { COL } from '../firestore/collections';
 import { SignalReader } from '../signals/reader';
+import { fmtDateTime, withZone } from '../utils/date';
 
 export interface SchedulingSlot {
   slotId:  string;
@@ -294,14 +295,7 @@ export async function handleBookingConfirmed(data: {
   if (!receipt.notify) return;
   const booking = receipt.booking as PendingBookingDoc;
 
-  const formattedTime = new Date(data.bookedStart).toLocaleString('en-US', {
-    timeZone: settings.static.timezone,
-    weekday:  'short',
-    month:    'short',
-    day:      'numeric',
-    hour:     'numeric',
-    minute:   '2-digit',
-  });
+  const formattedTime = fmtDateTime(data.bookedStart);
 
   const attendeeName = data.attendeeEmail || booking.attendeeName || booking.attendeeEmail;
 
@@ -311,7 +305,7 @@ export async function handleBookingConfirmed(data: {
       source: 'scheduling',
       cardKey: `booking:${data.requestId}:${data.eventId}`,
       title: 'Meeting Booked',
-      body: `Meeting booked: ${attendeeName} — ${formattedTime} ${settings.timeZoneLabel}`,
+      body: `Meeting booked: ${attendeeName} — ${withZone(formattedTime, data.bookedStart)}`,
     });
     await receipt.finish(true);
   } catch (error) {

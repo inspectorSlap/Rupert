@@ -56,7 +56,7 @@ describe('the price shown', () => {
   });
 
   it('is the last one paid, marked dated, when the store has none', () => {
-    for (const c of [undefined, checked(1, null), { checkedAt: null, product: null }]) expect(of(c)).toEqual({ nowCents: 450, regularCents: 450, saleEnds: null, at: '2026-12-01T00:00:00Z', dated: true });
+    for (const c of [undefined, checked(1, null), { checkedAt: null, product: null }]) expect(of(c)).toEqual({ nowCents: 450, regularCents: 450, saleEnds: null, at: '2026-12-01T05:00:00.000Z', dated: true });
   });
 
   it('is marked dated when the check is old, and the newer of the two is used', () => {

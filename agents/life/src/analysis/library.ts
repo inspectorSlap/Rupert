@@ -1,3 +1,4 @@
+import { zoneAt } from '../platform/here';
 import { settings } from '../profile/settings';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -31,7 +32,7 @@ export const SEED_SCRIPTS: SeedScript[] = [
 export function seedCode(id: string): string {
   return fs.readFileSync(path.join(__dirname, 'library', `${id}.py`), 'utf8')
     .replace('"__CLEAN_START__"', () => JSON.stringify(settings.cleanStart))
-    .replace('"__ZONE__"', () => JSON.stringify(settings.static.timezone));
+    .replace('"__ZONE__"', () => JSON.stringify(zoneAt()));
 }
 const sha = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 

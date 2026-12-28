@@ -7,6 +7,7 @@ import { pushTranscriptItems } from '../src/transcript/push';
 import { transcriptTransactionFixture } from './helpers/transcript-transaction-fixture';
 
 const mocks = vi.hoisted(() => ({ db: vi.fn(), lists: vi.fn(), assignees: vi.fn(), titles: vi.fn() }));
+vi.mock('../src/platform/whereabouts', () => ({ findOperator: async () => {}, learnZones: async () => {} }));
 vi.mock('firebase-admin/firestore', async original => ({
   ...await original<typeof import('firebase-admin/firestore')>(), getFirestore: mocks.db,
 }));
