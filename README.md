@@ -25,7 +25,7 @@ The agents, their database and the messages between them are real. The answers a
 These aren't hypothetical. My own Rupert did each of these without being asked:
 
 - **He connects the dots.** My weight and resting heart rate were up, my HRV was down and I kept waking at night. He saw that I'd eaten out three times that week, which I rarely do. My [morning brief](agents/life/README.md#inside-a-morning-brief) gave the likely reason along with the numbers. His briefs also say how sure he is and what would change his mind.
-- **He thinks ahead.** In July I was at Legoland. Rupert saw a flood alert between me and home, knew the park closed soon, and worked out that I'd be driving into it. So he sent a push. I had given him the weather and my location. Putting them together with closing time was his own idea.
+- **He thinks ahead.** In June I was at Legoland. Rupert saw a flood alert between me and home, knew the park closed soon, and worked out that I'd be driving into it. So he sent a push. I had given him the weather and my location. Putting them together with closing time was his own idea.
 - **He sounds like me.** Life learned how I write from the work mail I've sent. When a client asks for something, PM starts from that voice, adjusts it for this client and this situation, and leaves the reply as a draft for me to send.
 
 ![Life's web app. The morning brief names four readings that moved together, rules out work, points to three late dinners, and says how sure he is and what would confirm it. Beside it, a question in chat and the answer.](docs/pictures/morning-brief.webp)
