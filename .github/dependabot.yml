@@ -1,0 +1,35 @@
+# When GitHub learns of a flaw in a package Rupert uses, Dependabot opens one pull request with the fix and assigns it, so it
+# arrives by email. It works only where "Dependabot security updates" is on in the repository's settings.
+# Ordinary updates are off (a limit of 0), so the schedules here, which the format requires, never run anything.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /agents/exchange
+      - /agents/home/functions
+      - /agents/life
+      - /agents/otto/functions
+      - /agents/otto/kiosk
+      - /agents/pm/functions
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    assignees: [inspectorSlap]
+    groups:
+      # A major version gets a pull request of its own.
+      security:
+        applies-to: security-updates
+        update-types: [minor, patch]
+  - package-ecosystem: pip
+    directories:
+      - /agents/home/analysis
+      - /agents/life/sandbox
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    assignees: [inspectorSlap]
+    groups:
+      security-python:
+        applies-to: security-updates
+        update-types: [minor, patch]
