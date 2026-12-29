@@ -17,10 +17,11 @@ updates:
     open-pull-requests-limit: 0
     assignees: [inspectorSlap]
     groups:
-      # A major version gets a pull request of its own.
+      # No `update-types` here: Dependabot judges it by the newest version there is, not the one with the fix, and then groups
+      # nothing.
       security:
         applies-to: security-updates
-        update-types: [minor, patch]
+        patterns: ["*"]
   - package-ecosystem: pip
     directories:
       - /agents/home/analysis
@@ -32,4 +33,4 @@ updates:
     groups:
       security-python:
         applies-to: security-updates
-        update-types: [minor, patch]
+        patterns: ["*"]
