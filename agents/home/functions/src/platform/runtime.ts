@@ -21,6 +21,8 @@ export const SECRETS = {
   openWeatherKey: 'OPENWEATHER_API_KEY',
   /** Where the home is: JSON, see weather/location.ts. A secret because coordinates are the household's address. */
   homeLocation: 'HOME_LOCATION',
+  /** Starts the household's cart task and can do nothing else (groceries/cart-start.ts). Bound only when `HOME_CART_TASK` names one. */
+  cartTaskKey: 'CART_TASK_KEY',
 } as const;
 
 // Ask for the default app explicitly: firebase-functions may already have made a non-default one, so a count of

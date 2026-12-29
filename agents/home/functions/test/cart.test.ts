@@ -1,6 +1,7 @@
 // What the cart task is told to do, from the cart as just read, and whether the next read shows it done. Every product here is made up.
 import { describe, expect, it } from 'vitest';
 import { Timestamp } from 'firebase-admin/firestore';
+import { cartTask } from '../src/groceries/cart-start';
 import { nextCall, ReadItemSchema, rowsOf, settle, type Asked, type CartDoc, type CartRow } from '../src/groceries/cart';
 
 const row = (item: string, name: string, quantity: number): CartRow => ({ item, name, size: null, quantity, unit: 'each' });
@@ -90,5 +91,12 @@ describe('the cart call', () => {
       { product_id: 2748189, name: ' Bananas ', size: 'per lb', quantity: 3, quantity_type: 'each' }, { product_id: '2748189', name: 'Bananas', quantity: 1 },
       { product_id: '9', name: 'Ground Beef', size: null, quantity: 1.5, quantity_type: 'weight' }, { product_id: '10', name: 'Gone', quantity: 0 },
     ]))).toEqual([{ item: '2748189', name: 'Bananas', size: 'per lb', quantity: 3, unit: 'each' }, { item: '9', name: 'Ground Beef', size: null, quantity: 1.5, unit: 'lb' }]);
+  });
+});
+
+describe('the cart task to start', () => {
+  it('is there only with its id and its key, and nothing else can go in its address', () => {
+    expect(cartTask({ HOME_CART_TASK: 'trig_made1up', K: ' a-key\n' }, 'K')).toEqual({ id: 'trig_made1up', key: 'a-key' });
+    for (const env of [{}, { HOME_CART_TASK: 'trig_made1up' }, { K: 'a-key' }, { HOME_CART_TASK: 'trig_x/../../other', K: 'a-key' }]) expect(cartTask(env, 'K')).toBeNull();
   });
 });

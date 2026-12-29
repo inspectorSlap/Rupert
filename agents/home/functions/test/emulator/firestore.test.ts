@@ -19,6 +19,7 @@ import { FindingsSchema } from '../../src/groceries/findings';
 import { ChangeSchema, type HouseGroceries } from '../../src/contracts/house-groceries-v1';
 import { applyChanges } from '../../src/groceries/changes';
 import { readCart, rowId, takeRead } from '../../src/groceries/cart';
+import { startCart } from '../../src/groceries/cart-start';
 import { itemId, keptFeed, keptOrders, productId, refreshFeed } from '../../src/groceries/feed';
 import { askLook, MAX_A_DAY, recentLooks, runLook } from '../../src/groceries/looks';
 import { checkPrices, ONE_RUN_MS } from '../../src/prices/run';
@@ -478,5 +479,35 @@ describe('the Instacart cart', () => {
     expect(orders.orders[0]).toMatchObject({ day: '2026-12-20', fromCart: true, items: [{ name: 'Salt', quantity: 3 }] });
     expect(await takeRead(db, { run: 'a', failed: 'no answer' }, T + 3000)).toBeNull();
     expect((await readCart(db)).cart!.state).toBe('failed');
+  });
+
+  it('starts the task for a change no run will take with it, and only then', async () => {
+    const calls: { url: string; init: RequestInit }[] = [], warned: string[] = [];
+    let status = 200;
+    const deps = { task: { id: 'trig_made1up', key: 'a-made-up-key' }, warn: (why: string) => { warned.push(why); }, fetchFn: (async (url: string, init: RequestInit) => { calls.push({ url, init }); return new Response('{}', { status }); }) as unknown as typeof fetch };
+    expect(await startCart(db, T, deps)).toBe('not needed');
+    await applyChanges(db, [set(1, {}), set(2, { name: 'Tea', quantity: 1 })], T);
+    expect(await startCart(db, T, { ...deps, task: null })).toBe('not needed');
+    expect(await startCart(db, T, deps)).toBe('started');
+    expect([calls[0]!.url, new Headers(calls[0]!.init.headers).get('authorization'), calls[0]!.init.body]).toEqual(['https://api.anthropic.com/v1/claude_code/routines/trig_made1up/fire', 'Bearer a-made-up-key', '{}']);
+    // Another change before that run has read goes with it. So does one made while the run is making its call.
+    await applyChanges(db, [set(3, { name: 'Oats', quantity: 1 })], T + 1000);
+    expect(await startCart(db, T + 1000, deps)).toBe('not needed');
+    expect((await takeRead(db, { run: 'a', items: [] }, T + 9000))!.quick_add_search_queries).toHaveLength(3);
+    await applyChanges(db, [set(4, { name: 'Salt', quantity: 1 })], T + 10_000);
+    expect(await startCart(db, T + 10_000, deps)).toBe('not needed');
+    const held = [row('1', 'Gold Kiwis', 2), row('2', 'Tea', 1), row('3', 'Oats', 1)];
+    expect((await takeRead(db, { run: 'a', items: held }, T + 15_000))!.quick_add_search_queries).toEqual([{ query: 'Salt', quantity: 1 }]);
+    expect(await takeRead(db, { run: 'a', items: [...held, row('4', 'Salt', 1)] }, T + 20_000)).toBeNull();
+    // That run is over, so the next change starts one. A start that fails is said, and the next change tries again.
+    await applyChanges(db, [set(5, { name: 'Rice', quantity: 1 })], T + 30_000);
+    status = 429;
+    expect([await startCart(db, T + 30_000, deps), warned]).toEqual(['failed', ['HTTP 429']]);
+    status = 200;
+    expect([await startCart(db, T + 31_000, deps), calls.length]).toEqual(['started', 3]);
+    // One that never read holds nothing up for long, and a read that failed ends its run.
+    expect(await startCart(db, T + 31_000 + 121_000, deps)).toBe('started');
+    await takeRead(db, { run: 'b', failed: 'no address' }, T + 160_000);
+    expect(await startCart(db, T + 161_000, deps)).toBe('started');
   });
 });

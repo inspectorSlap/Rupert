@@ -17,6 +17,8 @@ import { nameKey, recordId } from '../shopping/item';
 const MOST = 100;
 /** A call not seen through by its own run in this long was lost with it, and another run may settle it. */
 const LOST_MS = 10 * 60_000;
+/** A run that was started reads the cart within a minute. After this long without a read, a change may start another. */
+const SLOW_MS = 2 * 60_000;
 const DAY_MS = 24 * 3_600_000;
 /** What was settled stays this long, for the tablet to show and the same id to be answered the same. */
 const KEEP_MS = 2 * DAY_MS;
@@ -53,9 +55,11 @@ export const CartDocSchema = z.strictObject({
   seen: z.record(z.string(), z.string()),
   /** The cart as it was when the last call was given, by item; the run that was given it; when. */
   issued: z.record(z.string(), z.number()).nullable(), run: z.string().nullable(), callAt: z.string().nullable(),
+  /** When a run was started for a change and hasn't read the cart yet (cart-start.ts). */
+  startedAt: z.string().nullable().default(null),
 });
 export type CartDoc = z.infer<typeof CartDocSchema>;
-export const EMPTY: CartDoc = { readAt: null, state: 'never', rows: [], emptied: null, added: {}, seen: {}, issued: null, run: null, callAt: null };
+export const EMPTY: CartDoc = { readAt: null, state: 'never', rows: [], emptied: null, added: {}, seen: {}, issued: null, run: null, callAt: null, startedAt: null };
 
 /** The cart call the task is to make, word for word. Never more than these two. */
 export interface Call { item_updates: { product_id: string; quantity: number }[]; quick_add_search_queries: { query: string; quantity: number }[] }
@@ -199,6 +203,26 @@ export async function askCart(db: Firestore, c: Extract<Change, { do: 'cart_set'
   });
 }
 
+/** Whether to start a run of the task now, noted as started if so. Not when nothing waits, nor when a run is about to read: one
+ *  that was started and hasn't yet, or one that is making a call and reads again after it. */
+export async function claimStart(db: Firestore, nowMs: number): Promise<boolean> {
+  return db.runTransaction(async (tx) => {
+    const { cart, open } = await inTx(tx, db);
+    const within = (at: string | null, ms: number): boolean => at !== null && nowMs - Date.parse(at) <= ms;
+    if (!open.some((a) => a.state === 'waiting') || within(cart.startedAt, SLOW_MS) || within(cart.callAt, LOST_MS)) return false;
+    tx.set(cartRef(db), { ...cart, startedAt: new Date(nowMs).toISOString() });
+    return true;
+  });
+}
+
+/** Forget a start that didn't work, unless another has been noted since. */
+export async function dropStart(db: Firestore, startedMs: number): Promise<void> {
+  await db.runTransaction(async (tx) => {
+    const { cart } = await inTx(tx, db);
+    if (cart.startedAt === new Date(startedMs).toISOString()) tx.set(cartRef(db), { ...cart, startedAt: null });
+  });
+}
+
 export type CartRead = { run: string; items: CartRow[] } | { run: string; failed: string };
 
 /** A read from the task: keep it, settle what an earlier call was for, and give the next call, or null. */
@@ -209,7 +233,7 @@ export async function takeRead(db: Firestore, read: CartRead, nowMs: number): Pr
     const write = (a: Asked, change: Partial<Asked>): void => { tx.update(asked(db).doc(a.id), change); };
     const lost = cart.callAt !== null && nowMs - Date.parse(cart.callAt) > LOST_MS;
     if ('failed' in read) {
-      tx.set(cartRef(db), { ...cart, state: 'failed' });
+      tx.set(cartRef(db), { ...cart, state: 'failed', startedAt: null });
       return null;
     }
     const rows = read.items;
@@ -232,7 +256,7 @@ export async function takeRead(db: Firestore, read: CartRead, nowMs: number): Pr
     }
     const issued = call ? Object.fromEntries(rows.map((r) => [r.item, r.quantity])) : mine ? null : cart.issued;
     tx.set(cartRef(db), CartDocSchema.parse({
-      ...cart, readAt: at, state: 'read', rows,
+      ...cart, readAt: at, state: 'read', rows, startedAt: null,
       issued, run: call ? read.run : mine ? null : cart.run, callAt: call ? at : mine ? null : cart.callAt,
     }));
     return call;

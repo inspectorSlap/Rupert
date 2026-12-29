@@ -126,12 +126,14 @@ What `agents/home` does and doesn't do, one topic at a time.
   - The next reading shows whether that step worked. If not, the tablet shows the change as failed, with the reason.
   - It can add a thing or raise its amount. It lowers or removes a row only when a person asked for that row on a tablet, or to take back what the task itself added.
   - A weight in pounds is turned into a count from the store's price. If that isn't known, the change fails and asks for it to be added on Instacart.
-- **Triggers:** Each time the task posts the cart to `/cart`.
-- **Code:** `agents/home/functions/src/groceries/cart.ts`, `agents/home/functions/src/house/handler.ts`
+  - With `HOME_CART_TASK` set, a change on a tablet starts the task at once. Changes made before that run reads the cart, or while it is making a call, go with it. A later one starts another run.
+- **Triggers:** Each time the task posts the cart to `/cart`. A change to the cart on a tablet.
+- **Code:** `agents/home/functions/src/groceries/cart.ts`, `agents/home/functions/src/groceries/cart-start.ts`, `agents/home/functions/src/house/handler.ts`
 - **Data:** `groceryCart`, `cartChanges`.
 - **Depends on:** home-data, tablet-groceries, store-prices
 - **Limits:**
   - The task is not in this repo. Until someone sets it up, there is no cart and changes to it wait.
+  - Claude allows a task 30 such starts an hour. If a start fails, that is only in the logs, and the change waits for the next start or the task's own schedule.
   - One step per reading, so several changes take several rounds. A step whose run was lost is given up after `LOST_MS`, and a waiting change is dropped after `WAIT_MS`, both in `cart.ts`.
   - When the cart empties, its last contents are shown as the newest past order until the real order is imported.
 - **Does not:**

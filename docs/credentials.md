@@ -41,6 +41,7 @@ The names are fixed by the code. The provider beside each is the one it works wi
 | Place names | Google Places | `GOOGLE_PLACES_API_KEY` | Life |
 | Weather | OpenWeather | `OPENWEATHER_API_KEY`. On Life, store `none` to leave weather off | Life, Home |
 | Weather's location | | `HOME_LOCATION`, JSON with `lat`, `lon` and `label`, and `timeZone` if it isn't Home's `HOME_TIMEZONE` | Home |
+| Starting the cart task from a tablet | Claude | `CART_TASK_KEY`, the token of the task's API trigger. Needed only with `HOME_CART_TASK` set. [How to make it](../agents/home/README.md#from-the-kitchen-to-the-cart) | Home |
 | The kiosk's mail to and from the parents | Gmail | `GMAIL_USER` and `GMAIL_APP_PASSWORD`, for a mailbox of Otto's own, and `OTTO_PARENTS`, JSON with each parent's address under their id, which is `dad` and `mom` unless [the settings](../agents/otto/README.md#parents) say otherwise, and `kid` (the child's own address, if there is one) | Otto |
 | The room's lights | GE Cync | `CYNC_CREDENTIALS`, a sign-in and the one group of bulbs Otto may drive | Otto |
 | | The house's own system, instead | A key the kiosk's computer makes for itself and keeps. The house has a copy. [How](../agents/otto/pi/README.md#lights-through-the-house) | The kiosk's computer |
