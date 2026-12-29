@@ -1,6 +1,8 @@
 # Rupert.
 
-Rupert is an open-source framework for building your own swarm of personal AI agents. He works even when you're not talking to him: he watches what you connect, notices what changed, and reaches you when something needs you. You run him in your own accounts, and decide what each agent looks after, what it can use and what it can share.
+Rupert is an open-source framework for building your own swarm of personal AI agents. He works even when you're not talking to him, monitoring what you connect, identifying meaningful changes, and reaching out when something needs your attention. You run him in your own accounts and decide each agent's scope, tools, and access.
+
+I built Rupert to help keep up with client requests and ticket triage. I kept going because I enjoy pushing the limits of his capabilities. My [engineering log](https://briankerrigan.us/building-rupert/) chronicles that expansion and the unexpected research into agent observability that began just 33 minutes after the first commit.
 
 [Try it](#try-it) · [What he has done](#what-mine-has-done) · [How it fits together](docs/architecture.md) · [Common questions](#common-questions) · [Build an agent](agents/exchange/README.md#add-an-agent)
 
