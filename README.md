@@ -2,7 +2,7 @@
 
 Rupert is an open-source framework for building your own swarm of personal AI agents. He works even when you're not talking to him, monitoring what you connect, identifying meaningful changes, and reaching out when something needs your attention. You run him in your own accounts and decide each agent's scope, tools, and access.
 
-I built Rupert to help keep up with client requests and ticket triage. I kept going because I enjoy pushing the limits of his capabilities. My [engineering log](https://briankerrigan.us/building-rupert/) chronicles that expansion and the unexpected research into agent observability that began just 33 minutes after the first commit.
+I built Rupert to help keep up with client requests and ticket triage. I kept going because I enjoy pushing the limits of his capabilities. My [engineering log](https://briankerrigan.us/building-rupert/?utm_source=github.com&utm_medium=referral&utm_campaign=rupert-readme) chronicles that expansion and the unexpected research into agent observability that began just 33 minutes after the first commit.
 
 [Try it](#try-it) · [What he has done](#what-mine-has-done) · [How it fits together](docs/architecture.md) · [Common questions](#common-questions) · [Build an agent](agents/exchange/README.md#add-an-agent)
 
@@ -46,11 +46,11 @@ These agents give you a working starting point. Every one is optional. Run one a
 | **Otto** | Adapts a child’s day as plans change. [Play a riddle, spot the lie or wire a circuit](agents/otto/README.md#three-ways-to-play) that lights the room |
 | **Exchange** | Connects the swarm, once you have agents that should talk. It checks the sender and routes each message to the agent responsible for answering it |
 
-<a href="https://briankerrigan.us/rupert-swarm-architecture/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/swarm-dark.svg"><img src="docs/pictures/swarm-light.svg" alt="You reach each agent where it is: Life on your phone, in the car and on the web, PM in Gmail and Google Chat, Home on the house tablets, Otto on a kiosk. Each agent has their own data, and keys that can rotate themselves. They talk through the Exchange, which checks who is asking. An agent of your own joins the same way."></picture></a>
+<a href="https://briankerrigan.us/rupert-swarm-architecture/?utm_source=github.com&amp;utm_medium=referral&amp;utm_campaign=rupert-readme"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/pictures/swarm-dark.svg"><img src="docs/pictures/swarm-light.svg" alt="You reach each agent where it is: Life on your phone, in the car and on the web, PM in Gmail and Google Chat, Home on the house tablets, Otto on a kiosk. Each agent has their own data, and keys that can rotate themselves. They talk through the Exchange, which checks who is asking. An agent of your own joins the same way."></picture></a>
 
 [Rupert Surfaces](surfaces/README.md) gives the swarm a place in your house. Send a recipe from your phone to a kitchen tablet, save a lighting scene from the wall or see who rang the doorbell. [Try a room on your computer](surfaces/docs/build/2-try-it.md).
 
-Curious how far a swarm can grow? [Explore the interactive map of the author’s own Rupert](https://briankerrigan.us/rupert-swarm-architecture/) on a larger screen. It goes beyond what ships here, with [private extensions](docs/private-extensions.md). You can build your own. [Building Rupert](https://briankerrigan.us/building-rupert/) is the engineering log.
+Curious how far a swarm can grow? [Explore the interactive map of the author’s own Rupert](https://briankerrigan.us/rupert-swarm-architecture/?utm_source=github.com&utm_medium=referral&utm_campaign=rupert-readme) on a larger screen. It goes beyond what ships here, with [private extensions](docs/private-extensions.md). You can build your own. [Building Rupert](https://briankerrigan.us/building-rupert/?utm_source=github.com&utm_medium=referral&utm_campaign=rupert-readme) is the engineering log.
 
 ## What would you add?
 
