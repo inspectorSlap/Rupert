@@ -25,11 +25,12 @@ What `agents/home` does and doesn't do, one topic at a time.
   - `/home-data` gives the published topics. Weather is the only one published today.
   - `/groceries` gives the grocery feed and takes the changes people make on a tablet. `/groceries/orders` gives past orders.
   - `/cart` takes the shopping cart as last read and answers with the next step to make in it.
+  - `/recipes` takes the recipes the house keeps and answers with the ones still to send (`recipes`).
   - An answer that hasn't changed since the last call comes back as "not modified".
   - A topic's revision only goes up, and an older fetch never replaces a newer one.
 - **Triggers:** A call from the house.
 - **Code:** `agents/home/functions/src/house/handler.ts`, `agents/home/functions/src/house/credentials.ts`, `agents/home/functions/src/house/contact.ts`, `agents/home/functions/src/publications/store.ts`, `agents/home/functions/src/contracts/home-data-v1.ts`, `agents/home/functions/scripts/mint-house-credential.cjs`
-- **Settings:** `npm run mint:house` in a terminal makes a credential for one channel: home-data, groceries or cart. The token goes to a new private file and is never printed.
+- **Settings:** `npm run mint:house` in a terminal makes a credential for one channel: home-data, groceries, cart or recipes. The token goes to a new private file and is never printed.
 - **Data:** `publications`, `houseCredentials` (a hash of each token, never the token), `houseContact` (when the house last called).
 - **Limits:** Two credentials per channel can work at once, so one can be replaced without a gap. Sizes are `MAX_TOPIC_BYTES`, `MAX_BUNDLE_BYTES` and `MAX_TOPICS` in `home-data-v1.ts`.
 - **Does not:**

@@ -585,7 +585,7 @@
 - **Does:** Sends every model call the same way, either straight to Claude or through a lens (Holonograph) that serves the call and records it.
   - Direct needs only an Anthropic key. The lens adds a record of each call and makes judges possible.
   - The lens records the model, topic, tools used, timing and a fingerprint of the prompt; the prompt text only when the installation asks for it. Client data is left out.
-  - Chat uses Haiku for tools and Sonnet for the answer; report answers use Opus. Each other feature names its own model in the code; with a lens, the lens contract can route some of them to another.
+  - Chat uses Haiku for tools and Sonnet for the answer, or Haiku for both where only Home was asked; report answers use Opus. Each other feature names its own model in the code; with a lens, the lens contract can route some of them to another.
 - **Triggers:** every model call.
 - **Code:** `agents/life/src/platform/providers.ts`, `agents/life/src/platform/lens-call.ts`, `agents/life/src/platform/model-policy.ts`, `agents/life/src/aperture/triggers.ts`
 - **Settings:** `RUPERT_LIFE_MODEL` is `direct` (with ANTHROPIC_API_KEY) or `lens` (with APERTURE_ENDPOINT and HOLONOGRAPH_AGENT_TOKEN). `RUPERT_LIFE_CAPTURE_PROMPTS` records prompt text. `RUPERT_PUBLISH_CONTRACT` republishes the lens contract every hour; without it the contract is registered once, by hand.
