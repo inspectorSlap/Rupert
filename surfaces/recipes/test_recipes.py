@@ -1,11 +1,11 @@
 """The recipe service, whole: what a person sends, over HTTP, to what a gateway is told on the socket. The recipes are made
 up. Nothing leaves this machine: a pasted link is answered by a stand-in for the site."""
-import asyncio, contextlib, http.client, io, json, sys, tempfile, threading, unittest
+import asyncio, contextlib, http.client, io, json, os, signal, subprocess, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from recipes import extract, fetch, service, store  # noqa: E402
+from recipes import extract, fetch, home, service, store  # noqa: E402
 
 NODE = {'@context': 'https://schema.org', '@graph': [{'@type': 'WebPage', 'name': 'A site'}, {
     '@type': ['Recipe', 'NewsArticle'], 'name': 'Lemon  chicken &amp; rice\r\n', 'recipeYield': ['4', '4 serving(s)'], 'totalTime': 'PT1H15M', 'cookTime': 'PT30M',
@@ -141,6 +141,75 @@ class Keeping(unittest.TestCase):
         self.assertLessEqual(len(json.dumps(frame, ensure_ascii=False).encode()), 62000)
 
 
+class TellingHome(unittest.TestCase):
+    URL, TOKEN = 'https://us-central1-example-house.cloudfunctions.net/house', 'synthetic-token-' + 'x' * 30
+
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir, self.said, self.letters, self.there = Path(d.name), [], [], {}
+        self.store = store.Store(self.dir)
+
+    def agent(self, config, letter):
+        """RupertHome, as far as the Pi can tell: it asks for what it lacks, two at a time."""
+        self.letters.append(letter)
+        self.there.update({r['id']: r for r in letter['recipes']})
+        return [k['id'] for k in letter['kept'] if self.there.get(k['id'], {}).get('rev') != k['rev']][:2]
+
+    def test_what_changed_is_sent_whole_once_and_nothing_when_nothing_did(self):
+        made = [self.store.add({**WANT, 'name': 'Dish %d' % i}) for i in range(3)]
+        agent = home.Home(self.store, ('x', 'y'), self.said.append, self.agent)
+        agent.tell()
+        self.assertEqual(set(self.there), {o['id'] for o in made})
+        self.assertEqual([len(l['recipes']) for l in self.letters], [0, 2, 1])
+        self.assertEqual(set(self.there[made[0]['id']]), set(home.SENT))
+        self.store.show(made[0]['id'])                                  # only sent to the kitchen again
+        agent.tell()
+        self.assertEqual(len(self.letters), 3)
+        self.store.save(made[0]['id'], {**WANT, 'name': 'Mine'}, 1)
+        self.store.remove(made[1]['id'])
+        agent.tell()
+        self.assertEqual((self.there[made[0]['id']]['name'], len(self.letters[-1]['kept']), len(self.letters)), ('Mine', 2, 5))
+
+    def test_a_letter_is_bounded_and_an_agent_that_never_learns_is_left(self):
+        for i in range(3):
+            self.store.add({**WANT, 'name': 'Dish %d' % i})
+        with mock.patch.object(home, 'LETTER', 1):
+            home.Home(self.store, ('x', 'y'), self.said.append, self.agent).tell()
+        self.assertEqual((max(len(l['recipes']) for l in self.letters), len(self.there)), (1, 3))
+        one = [self.store.rows()[0]['id']]
+        with self.assertRaises(ValueError):
+            home.Home(self.store, ('x', 'y'), self.said.append, lambda config, letter: one).tell()
+
+    def test_a_failure_is_a_word_and_is_tried_again(self):
+        self.store.add(WANT)
+        done, tries = threading.Event(), []
+
+        def shaky(config, letter):
+            tries.append(1)
+            if len(tries) == 1:
+                raise OSError(self.TOKEN)
+            done.set()
+            return []
+        with mock.patch.object(home, 'AGAIN', 0.01):
+            home.Home(self.store, ('x', 'y'), self.said.append, shaky).start()
+            self.assertTrue(done.wait(5))
+        self.assertEqual(self.said[0], {'event': 'recipes_home', 'state': 'unreachable'})
+        self.assertNotIn(self.TOKEN, json.dumps(self.said))
+
+    def test_only_with_its_file_and_only_to_ones_own_agent(self):
+        file = self.dir / 'home.json'
+        self.assertIsNone(home.connect(self.store, None, self.said.append))
+        self.assertIsNone(home.connect(self.store, file, self.said.append))
+        self.assertEqual(self.said, [])
+        for bad in ('{', '[]', {'base_url': 'http' + self.URL[5:], 'token': self.TOKEN}, {'base_url': 'https://example.com/house', 'token': self.TOKEN}, {'base_url': self.URL, 'token': 'short'}):
+            file.write_text(bad if isinstance(bad, str) else json.dumps(bad))
+            self.assertIsNone(home.connect(self.store, file, self.said.append))
+        self.assertEqual(self.said, [{'event': 'recipes_home', 'state': 'file_refused'}] * 5)
+        file.write_text(json.dumps({'base_url': self.URL, 'token': self.TOKEN}))
+        self.assertEqual(home.connect(self.store, file, self.said.append).config, (self.URL + '/recipes', self.TOKEN))
+
+
 class Serving(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         d = tempfile.TemporaryDirectory(dir='/tmp')
@@ -231,6 +300,29 @@ class Serving(unittest.IsolatedAsyncioTestCase):
             with contextlib.suppress(BrokenPipeError, ConnectionResetError):
                 self.assertEqual((await self.ask('POST', path, sent))[0], want, path)
         self.assertEqual(len((await self.ask('GET', '/recipes.json'))[1]), 1)
+
+
+class Stopping(unittest.TestCase):
+    def test_it_stops_at_once_with_a_gateway_connected(self):
+        with tempfile.TemporaryDirectory(dir='/tmp') as d:
+            path = d + '/s'
+            it = subprocess.Popen([sys.executable, '-m', 'recipes.service', '--state', d, '--socket', path, '--port', '0', '--bind', '::1'],
+                                  cwd=Path(__file__).resolve().parent.parent, stdout=subprocess.PIPE, env={**os.environ, 'PYTHONUNBUFFERED': '1'})
+            try:
+                self.assertIn(b'recipes_listening', it.stdout.readline())
+
+                async def gateway():
+                    reader, writer = await asyncio.open_unix_connection(path)
+                    writer.write(b'{"n":1,"do":"hello"}\n')
+                    self.assertTrue(json.loads(await reader.readline())['ok'])
+                    it.send_signal(signal.SIGTERM)
+                    self.assertEqual(await asyncio.to_thread(it.wait, 10), 0)
+                    writer.close()
+                asyncio.run(gateway())
+            finally:
+                it.kill()
+                it.wait()
+                it.stdout.close()
 
 
 if __name__ == '__main__':

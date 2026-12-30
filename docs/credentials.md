@@ -20,7 +20,7 @@ The names are fixed by the code. The provider beside each is the one it works wi
 | Model provider, called directly | `ANTHROPIC_API_KEY` | Life, PM, Home, Otto | Anthropic Console |
 | Model provider, through a [lens](models.md) | `HOLONOGRAPH_AGENT_TOKEN`, a different one for each agent | Life, PM, Home, Otto | Your lens |
 | Signing in to the Exchange, if you have one | `RUPERT_LIFE_SWARM_KEY` on Life, `SWARM_API_KEY` on the others | Life, PM, Home, Otto | You make it when you [register the agent](../agents/exchange/README.md#add-an-agent) |
-| Proving a message came from the Exchange | `SWARM_WEBHOOK_SECRET` | Life, PM, Otto | The same |
+| Proving a message came from the Exchange | `SWARM_WEBHOOK_SECRET` | Life, PM, Home, Otto | The same |
 | Registering agents | `SWARM_ADMIN_KEY` | Exchange | You make it |
 
 ### By feature
@@ -41,6 +41,7 @@ The names are fixed by the code. The provider beside each is the one it works wi
 | Place names | Google Places | `GOOGLE_PLACES_API_KEY` | Life |
 | Weather | OpenWeather | `OPENWEATHER_API_KEY`. On Life, store `none` to leave weather off | Life, Home |
 | Weather's location | | `HOME_LOCATION`, JSON with `lat`, `lon` and `label`, and `timeZone` if it isn't Home's `HOME_TIMEZONE` | Home |
+| Starting the cart task from a tablet | Claude | `CART_TASK_KEY`, the token of the task's API trigger. Needed only with `HOME_CART_TASK` set. [How to make it](../agents/home/README.md#from-the-kitchen-to-the-cart) | Home |
 | The kiosk's mail to and from the parents | Gmail | `GMAIL_USER` and `GMAIL_APP_PASSWORD`, for a mailbox of Otto's own, and `OTTO_PARENTS`, JSON with each parent's address under their id, which is `dad` and `mom` unless [the settings](../agents/otto/README.md#parents) say otherwise, and `kid` (the child's own address, if there is one) | Otto |
 | The room's lights | GE Cync | `CYNC_CREDENTIALS`, a sign-in and the one group of bulbs Otto may drive | Otto |
 | | The house's own system, instead | A key the kiosk's computer makes for itself and keeps. The house has a copy. [How](../agents/otto/pi/README.md#lights-through-the-house) | The kiosk's computer |

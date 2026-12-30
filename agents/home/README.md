@@ -23,6 +23,14 @@ Suppose two people are putting the list together. One changes a quantity on a ta
 
 For Instacart, supply a task that reads the cart and sends it to the [house endpoint](#the-house-endpoint). [Home returns one change](functions/src/groceries/cart.ts) and checks the next reading to see whether it worked. The tablet can show a failed change and its reason. You handle checkout.
 
+If your task is a [Claude scheduled task](https://code.claude.com/docs/en/routines), Home can start it when someone changes the cart on a tablet, so the change doesn't wait for the next scheduled run:
+
+1. On the task's page at [claude.ai/code/routines](https://claude.ai/code/routines), choose **Edit**, add an **API** trigger and generate its token. Claude shows it once. It can start this task and do nothing else.
+2. Store the token as `CART_TASK_KEY` in Home's project.
+3. Set `HOME_CART_TASK` to the task's ID, which starts with `trig_`, and deploy Home.
+
+Anthropic calls this trigger experimental and allows 30 starts an hour. When a start fails, the change waits for the next one or for the task's schedule.
+
 ## Where the house fits
 
 Alongside groceries and past orders, Home prepares a [local forecast](functions/src/weather/project.ts) with up to 12 upcoming hours and five days ahead. The Raspberry Pi fetches them and relays taps from the rooms. The [recipe collection](../../surfaces/recipes/README.md) lives on the Pi, alongside the room gateways. [Architecture](../../docs/architecture.md#home) shows how the house connects to the swarm.
@@ -40,6 +48,7 @@ Environment settings, under `agents.home.env` in the [installation file](../../d
 | `HOME_TIMEZONE` | Where you live, such as `Europe/Berlin`. The nightly jobs run by it and the shopping day follows it. Without it Home uses `HOME_STORE_ZONE`, then New York |
 | `HOME_STORE` | The id of [your store reader](#add-a-store). Left out, or `none`, prices are off |
 | `HOME_STORE_ZONE` | The shop's time zone, if it differs from yours |
+| `HOME_CART_TASK` | The ID of [the task that fills your cart](#from-the-kitchen-to-the-cart), to start it when the cart changes on a tablet. Needs `CART_TASK_KEY`. Left out, changes wait for the task's schedule |
 
 With prices off, Home plans from what you paid before and marks those prices with an asterisk. A search on a tablet then finds only what Home already holds.
 
@@ -106,6 +115,7 @@ The house calls Home. Home never calls the house. Everything is on the `house` f
 | `GET /groceries` | `groceries` | The plan, list, cart and prices |
 | `POST /groceries` | `groceries` | What people changed on a tablet |
 | `GET /groceries/orders` | `groceries` | Past orders |
+| `POST /recipes` | `recipes` | Takes [the recipes the house keeps](../../surfaces/protocol/house-recipes-v1.md), and answers with the ones Home lacks |
 | `POST /cart` | `cart` | Takes the Instacart cart as it was just read, and answers with the one next step |
 
 Send the credential as `Authorization: Bearer <token>`. Send back the `ETag` as `If-None-Match`, and an answer that hasn't changed comes back as an empty 304. The formats are in [`contracts`](functions/src/contracts).
@@ -115,6 +125,14 @@ Make a credential like this. The token goes into a new file and is never shown:
 ```sh
 npm run mint:house -- --home home-1 --channel home-data --out ~/home-data.token
 ```
+
+## Asking in chat
+
+Ask Life "is rice on the list?" and he asks Home [over the Exchange](../exchange/README.md). Home answers with the list, the cart, the plan, the next shops and the last order, and [looks through products and past purchases](functions/src/groceries/answer.ts) for the words you used. Life can only read. Changes are still made on a tablet.
+
+He can also ask for a recipe the kitchen keeps. [Connect the recipes page to Home](../../surfaces/docs/build/5-connect.md#weather-and-groceries) and the Pi sends a copy whenever one changes.
+
+Home needs a webhook for this. If you registered him without one, [make him a `SWARM_WEBHOOK_SECRET` and register him again](../exchange/README.md#add-an-agent) with `/swarmSignal` before you deploy him.
 
 ## Spending cap
 

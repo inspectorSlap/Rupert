@@ -6,15 +6,15 @@ What `agents/home` does and doesn't do, one topic at a time.
 ### RupertHome
 - **Does:** Looks after the house's own data: the weather at home, what the household buys, the plan for the weekly shop, store prices, and the shopping cart.
   - It serves the tablets in the house through one endpoint that the house calls.
-  - He reports his health to Life every few minutes, if the installation has an Exchange. The rest of his work needs no other agent.
+  - He reports his health to Life every few minutes, if the installation has an Exchange, and answers Life's questions about the groceries and recipes (`questions`). The rest of his work needs no other agent.
   - One model call, the weekly grocery plan. Everything else is code and arithmetic.
 - **Triggers:** Its own schedules, records changing in its own database, and calls from the house.
 - **Code:** `agents/home/functions/src/index.ts`, `agents/home/functions/src/firestore/collections.ts`, `agents/home/functions/src/platform/runtime.ts`, `agents/home/analysis/main.py`
 - **Settings:** `RUPERT_HOME_MODEL` (direct or the lens), `HOME_EXCHANGE_URL`, `HOME_LOCATION`, `HOME_WAREHOUSE_PROJECT`, `HOME_TIMEZONE`, `HOME_STORE`, `HOME_STORE_ZONE`.
-- **Data:** Its own project and Firestore. No other agent reads them.
+- **Data:** Its own project and Firestore. No other agent opens them; Life asks.
 - **Depends on:** home-data, grocery-plan, exchange, exchange:exchange
 - **Does not:**
-  - Take questions. It has no webhook and the Exchange routes nothing to it, so Rupert in chat can't read the grocery list, the plan, prices or the cart, or change them.
+  - Take a change from chat. Rupert in chat can read the grocery list, the plan, prices, the cart and the recipes, but not change them.
   - Hold {{child}}'s day or the household notes {{operator}} gives in chat. Those are Life's.
   - Include the tablets, their software, the small computer in the house that feeds them, or room controls. Those run in the house, from the `surfaces` folder.
 <!-- /spec -->
@@ -25,11 +25,12 @@ What `agents/home` does and doesn't do, one topic at a time.
   - `/home-data` gives the published topics. Weather is the only one published today.
   - `/groceries` gives the grocery feed and takes the changes people make on a tablet. `/groceries/orders` gives past orders.
   - `/cart` takes the shopping cart as last read and answers with the next step to make in it.
+  - `/recipes` takes the recipes the house keeps and answers with the ones still to send (`recipes`).
   - An answer that hasn't changed since the last call comes back as "not modified".
   - A topic's revision only goes up, and an older fetch never replaces a newer one.
 - **Triggers:** A call from the house.
 - **Code:** `agents/home/functions/src/house/handler.ts`, `agents/home/functions/src/house/credentials.ts`, `agents/home/functions/src/house/contact.ts`, `agents/home/functions/src/publications/store.ts`, `agents/home/functions/src/contracts/home-data-v1.ts`, `agents/home/functions/scripts/mint-house-credential.cjs`
-- **Settings:** `npm run mint:house` in a terminal makes a credential for one channel: home-data, groceries or cart. The token goes to a new private file and is never printed.
+- **Settings:** `npm run mint:house` in a terminal makes a credential for one channel: home-data, groceries, cart or recipes. The token goes to a new private file and is never printed.
 - **Data:** `publications`, `houseCredentials` (a hash of each token, never the token), `houseContact` (when the house last called).
 - **Limits:** Two credentials per channel can work at once, so one can be replaced without a gap. Sizes are `MAX_TOPIC_BYTES`, `MAX_BUNDLE_BYTES` and `MAX_TOPICS` in `home-data-v1.ts`.
 - **Does not:**
@@ -126,12 +127,14 @@ What `agents/home` does and doesn't do, one topic at a time.
   - The next reading shows whether that step worked. If not, the tablet shows the change as failed, with the reason.
   - It can add a thing or raise its amount. It lowers or removes a row only when a person asked for that row on a tablet, or to take back what the task itself added.
   - A weight in pounds is turned into a count from the store's price. If that isn't known, the change fails and asks for it to be added on Instacart.
-- **Triggers:** Each time the task posts the cart to `/cart`.
-- **Code:** `agents/home/functions/src/groceries/cart.ts`, `agents/home/functions/src/house/handler.ts`
+  - With `HOME_CART_TASK` set, a change on a tablet starts the task at once. Changes made before that run reads the cart, or while it is making a call, go with it. A later one starts another run.
+- **Triggers:** Each time the task posts the cart to `/cart`. A change to the cart on a tablet.
+- **Code:** `agents/home/functions/src/groceries/cart.ts`, `agents/home/functions/src/groceries/cart-start.ts`, `agents/home/functions/src/house/handler.ts`
 - **Data:** `groceryCart`, `cartChanges`.
 - **Depends on:** home-data, tablet-groceries, store-prices
 - **Limits:**
   - The task is not in this repo. Until someone sets it up, there is no cart and changes to it wait.
+  - Claude allows a task 30 such starts an hour. If a start fails, that is only in the logs, and the change waits for the next start or the task's own schedule.
   - One step per reading, so several changes take several rounds. A step whose run was lost is given up after `LOST_MS`, and a waiting change is dropped after `WAIT_MS`, both in `cart.ts`.
   - When the cart empties, its last contents are shown as the newest past order until the real order is imported.
 - **Does not:**
@@ -167,12 +170,44 @@ What `agents/home` does and doesn't do, one topic at a time.
 - **Triggers:** The report goes every `PERIOD_MIN` minutes (`status.ts`). Rotation runs on the schedule set for this agent from the Exchange's key tool.
 - **Outputs:** The status shows on Life's Swarm health page.
 - **Code:** `agents/home/functions/src/exchange/url.ts`, `agents/home/functions/src/exchange/status.ts`, `agents/home/functions/src/platform/jobs.ts`, `agents/home/functions/src/exchange/client.ts`, `agents/home/functions/src/exchange/key.ts`, `agents/home/functions/src/entry/exchange.ts`
-- **Messages:** Sends `AGENT_STATUS_SUMMARY` to Life. Receives none.
-- **Settings:** `HOME_EXCHANGE_URL`, `SWARM_API_KEY`.
+- **Messages:** Sends `AGENT_STATUS_SUMMARY` to Life. What he receives is in `questions`.
+- **Settings:** `HOME_EXCHANGE_URL`, `SWARM_API_KEY`, `SWARM_WEBHOOK_SECRET`.
 - **Data:** `scheduledJobs`: how each job's last run ended.
 - **Depends on:** exchange:exchange, home-data, weather, life:swarm-health
 - **Limits:** The house counts as quiet after `HOUSE_QUIET_MS`. A report that gets no answer is tried once more; after that the next one goes at its normal time.
 - **Does not:** Push when the weather, the house or the model goes red; the colour shows it. Report on the grocery plan or the cart, whose failures show in the logs or on the plan. Call a price check that stopped early a failure.
+<!-- /spec -->
+
+<!-- spec id=questions aliases="ask home|home groceries|home recipes|home query|is it on the list|on my grocery list|what did we buy|grocery question|recipe question" -->
+### Questions about the groceries and the recipes
+- **Does:** Answers Life, so {{operator}} can ask Rupert in chat what is on the grocery list or how a recipe goes.
+  - Groceries: the list, the cart and when it was last read, the plan with what is ticked and what isn't, what is usually due at the next shops, and the last order. It is what the tablets show, kept in the same place.
+  - Asked about a thing by name, it also gives the products and past purchases whose names share a word with it, the closest first, with prices.
+  - Recipes: the names of all of them, or by a word in the name or the ingredients, the closest few whole.
+- **Triggers:** `HOME_QUERY` from Life, through the Exchange.
+- **Code:** `agents/home/functions/src/exchange/swarmSignal.ts`, `agents/home/functions/src/exchange/ask.ts`, `agents/home/functions/src/groceries/answer.ts`, `agents/home/functions/src/recipes/answer.ts`, `agents/home/functions/src/entry/exchange.ts`
+- **Messages:** Receives `HOME_QUERY` and answers in the same call.
+- **Settings:** `SWARM_WEBHOOK_SECRET`, the same one he is registered with at the Exchange.
+- **Depends on:** exchange, tablet-groceries, instacart-cart, recipes, life:household-questions
+- **Limits:** A search gives at most `MAX_FOUND` products and as many purchases (`groceries/answer.ts`), and `MAX_WHOLE` whole recipes (`recipes/answer.ts`). The cart is as it was when the cart task last read it.
+- **Does not:**
+  - Change anything, or search the store or the web.
+  - Answer any agent but Life.
+  - Know the household's lights or doorbell. Those are in the house, and nothing here can ask it.
+<!-- /spec -->
+
+<!-- spec id=recipes aliases="recipe|cookbook|kitchen recipes|recipe copy" -->
+### His copy of the household's recipes
+- **Does:** Keeps a copy of the recipes the family sends to the kitchen, so Rupert can answer from them.
+  - The Pi's recipe service sends it: when the service starts, and when a recipe is added, changed, removed or put back.
+  - A recipe removed in the house is marked here and left out of answers, never deleted. Put back, it counts again.
+- **Triggers:** `POST /recipes` from the Pi, on the house endpoint.
+- **Code:** `agents/home/functions/src/recipes/book.ts`, `agents/home/functions/src/contracts/house-recipes-v1.ts`, `agents/home/functions/src/house/handler.ts`
+- **Settings:** a `recipes` credential for the house (`npm run mint:house`).
+- **Data:** `recipes`, and `emitterState/recipes`: when the house last sent word.
+- **Depends on:** home-data, questions
+- **Limits:** 2000 recipes, `MAX_RECIPES_BYTES` a letter (`house-recipes-v1.ts`).
+- **Does not:** Change a recipe or send one to the kitchen; the house's copy is the one people change. Keep earlier versions. Put a recipe's ingredients on the grocery list.
 <!-- /spec -->
 
 <!-- spec id=cost-cap aliases="cap|home budget|home cost|home spending limit|monthly cost" -->

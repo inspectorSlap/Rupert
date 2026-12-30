@@ -22,4 +22,5 @@ export const COL = {
   storeRuns: 'storeRuns',
   groceryCart: 'groceryCart',
   cartChanges: 'cartChanges',
+  recipes: 'recipes',
 } as const;

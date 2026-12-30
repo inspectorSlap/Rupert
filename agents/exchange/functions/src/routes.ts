@@ -12,7 +12,7 @@ import type { CommandType } from './types';
  *   { to }     forwarded to that agent's registered webhook
  *   null       declared but no consumer yet → rejected + alerted, never silently accepted
  */
-export type AgentId = 'rupert-pm' | 'rupert-life' | 'rupert-dev' | 'rupert-otto' | 'rupert-pr';
+export type AgentId = 'rupert-pm' | 'rupert-life' | 'rupert-dev' | 'rupert-otto' | 'rupert-pr' | 'rupert-home';
 //   { exchangeOnly }  sent only by the exchange itself, to a target it takes from stored data (SEALED_READY)
 //   { to, from }      forwarded, and only `from` may send it (any other sender is refused, 403)
 export type Route = { local: 'workWeek' | 'lead' | 'stateOverride' } | { to: AgentId; from?: AgentId } | { exchangeOnly: true } | null;
@@ -64,6 +64,7 @@ export const ROUTES: Record<CommandType, Route> = {
   WORK_ALERTS_QUERY:    { to: 'rupert-pm', from: 'rupert-life' },
   OPERATOR_ALERT:       { to: 'rupert-life' },
   OTTO_ADMIN:           { to: 'rupert-otto' },
+  HOME_QUERY:           { to: 'rupert-home', from: 'rupert-life' },
   // The Secure Swarm Exchange: the exchange tells a sealed
   // item's recipient it's waiting. The target is the stored item's `to`, never anything in a request.
   SEALED_READY:         { exchangeOnly: true },

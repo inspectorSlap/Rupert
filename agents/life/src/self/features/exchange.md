@@ -25,18 +25,18 @@ What `agents/exchange` does and doesn't do, one topic at a time.
   - PM to Life: scheduling options, booking results, questions back, created tickets, and requests to run an approved Python script.
   - Any agent to Life: alerts, status summaries and messages for {{operator}}.
   - Any agent to Otto: admin requests. Life is the only one that sends them here.
+  - Life to Home: questions about the groceries and recipes.
   - Handled inside the Exchange: PM's work-week figures, a change to the shared state, and lead notices.
   - The sender's name comes from its key, never from the message.
 - **Code:** `agents/exchange/functions/src/routes.ts`, `agents/exchange/functions/src/coordinator.ts`, `agents/exchange/functions/src/types.ts`
 - **Messages:**
-  - From Life: `SCHEDULING_REQUEST`, `BOOKING_CONFIRM`, `TICKET_CREATE`, `VOICE_UPDATED`, `CLICKUP_QUERY`, `WORK_ALERTS_QUERY`, `BIGQUERY_QUERY`, `OTTO_ADMIN`, `STATE_OVERRIDE`.
+  - From Life: `SCHEDULING_REQUEST`, `BOOKING_CONFIRM`, `TICKET_CREATE`, `VOICE_UPDATED`, `CLICKUP_QUERY`, `WORK_ALERTS_QUERY`, `BIGQUERY_QUERY`, `OTTO_ADMIN`, `HOME_QUERY`, `STATE_OVERRIDE`.
   - From PM: `SCHEDULING_OPTIONS`, `BOOKING_CONFIRMED`, `CLARIFICATION_NEEDED`, `TICKET_CREATED`, `PYTHON_REQUEST`, `WORK_WEEK_UPDATE`.
   - From any agent: `AGENT_ALERT`, `AGENT_STATUS_SUMMARY`, `OPERATOR_ALERT`.
 - **Depends on:** delivery, client-data, shared-state, alerts
 - **Limits:** The table also lists message types for a coding agent that isn't in this repo, and `VOICE_PROPOSAL`, which nobody receives and which is refused.
 - **Does not:**
   - Accept an unknown type or a wrong sender. Both are refused and raise an alert.
-  - Route anything to RupertHome, which only sends.
   - Check most messages' contents. It checks booking results and the two client-data types; the receiver checks the rest.
 <!-- /spec -->
 

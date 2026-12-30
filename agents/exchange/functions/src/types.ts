@@ -48,6 +48,7 @@ export type CommandType =
   | 'WORK_ALERTS_QUERY'        // Life → PM: PM's unresolved work alerts (replies with them)
   | 'OPERATOR_ALERT'           // any agent → Life: an operator alert for Life's brain queue (the dispatcher decides digest vs push)
   | 'OTTO_ADMIN'               // Life → Otto: one admin operation on the kiosk (replies with its result)
+  | 'HOME_QUERY'               // Life → Home: a question about the household's groceries or recipes for chat (replies with the answer)
   | 'SEALED_READY';            // the exchange → an item's recipient: a sealed item is waiting (sealed/exchange.ts; never posted by an agent)
 
 export type CommandStatus = 'pending' | 'processing' | 'done' | 'dead';

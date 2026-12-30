@@ -434,6 +434,19 @@
 - **Does not:** read anything until a sender is approved; reply to, label or delete email; put an event on the kiosk at a time (entries are whole-day notes, no-school days and half days); read an old email again after a setting changes; act on email while Otto isn't in use.
 <!-- /spec -->
 
+<!-- spec id=household-questions aliases="grocery list|shopping list|groceries in chat|recipes|recipes in chat|what can we cook|ask home|instacart cart in chat" -->
+### Groceries and recipes, through Home
+- **Does:** Answers questions about the household's groceries and recipes by asking Home, who keeps them: the list, the shopping cart, the plan for the next shop, prices, the last order, what was bought before, and the recipes sent to the kitchen.
+  - A question that needed only Home is answered by the fast model that looked it up. Any other tool in the same question brings the usual one back.
+- **Triggers:** chat.
+- **Code:** `agents/life/src/home/ask.ts`, `agents/life/src/chat/rupert.ts`
+- **Chat tools:** home_groceries, home_recipes
+- **Messages:** sends HOME_QUERY to Home
+- **Depends on:** exchange, home:questions
+- **Limits:** without an Exchange the tools aren't offered. Where Home has never reported in, they answer that he isn't part of this installation. If Home can't be reached, Rupert is told so, never shown an empty list.
+- **Does not:** add to the list or the cart, move the shopping day, change a recipe, or change anything else at Home; read the house's lights or doorbell.
+<!-- /spec -->
+
 <!-- spec id=work aliases="work via pm|clickup|ticket|tickets|create a ticket|task|tasks|work alerts|work email alerts|work context|work week|busyness|workload|attention feed|needs you at work" -->
 ### Work, through PM
 - **Does:** Answers questions about work by asking PM, who holds the work accounts.
@@ -531,7 +544,7 @@
   - An empty `exchangeUrl` means there is no Exchange. Then none of this runs, no Exchange key is needed, and Life files his own status for himself.
 - **Triggers:** `swarmSignal` for messages, `lifeStatusHeartbeat`, and `exchangeKeyRotation`.
 - **Code:** `agents/life/src/exchange/url.ts`, `agents/life/src/exchange/se-client.ts`, `agents/life/src/exchange/key.ts`, `agents/life/src/exchange/emitter.ts`, `agents/life/src/exchange/life-status.ts`, `agents/life/src/exchange/public-status.ts`, `agents/life/src/swarm/signal.ts`
-- **Messages:** sends OTTO_ADMIN, CLICKUP_QUERY, WORK_ALERTS_QUERY, BIGQUERY_QUERY, SCHEDULING_REQUEST, BOOKING_CONFIRM, TICKET_CREATE, VOICE_UPDATED, AGENT_STATUS_SUMMARY, STATE_OVERRIDE; receives OPERATOR_ALERT, LEAD_NOTIFY, SCHEDULING_OPTIONS, BOOKING_CONFIRMED, CLARIFICATION_NEEDED, TICKET_CREATED, AGENT_ALERT, AGENT_STATUS_SUMMARY, SEALED_READY, PYTHON_REQUEST
+- **Messages:** sends OTTO_ADMIN, HOME_QUERY, CLICKUP_QUERY, WORK_ALERTS_QUERY, BIGQUERY_QUERY, SCHEDULING_REQUEST, BOOKING_CONFIRM, TICKET_CREATE, VOICE_UPDATED, AGENT_STATUS_SUMMARY, STATE_OVERRIDE; receives OPERATOR_ALERT, LEAD_NOTIFY, SCHEDULING_OPTIONS, BOOKING_CONFIRMED, CLARIFICATION_NEEDED, TICKET_CREATED, AGENT_ALERT, AGENT_STATUS_SUMMARY, SEALED_READY, PYTHON_REQUEST
 - **Settings:** `exchangeUrl`. `publicRepos` and `publicProjects` name what the public status may count. Empty lists publish no names.
 - **Data:** agent_alerts, agent_status, signalOutputs/workload
 - **Depends on:** swarm-health, secure-exchange, work, meetings, exchange:exchange
@@ -572,7 +585,7 @@
 - **Does:** Sends every model call the same way, either straight to Claude or through a lens (Holonograph) that serves the call and records it.
   - Direct needs only an Anthropic key. The lens adds a record of each call and makes judges possible.
   - The lens records the model, topic, tools used, timing and a fingerprint of the prompt; the prompt text only when the installation asks for it. Client data is left out.
-  - Chat uses Haiku for tools and Sonnet for the answer; report answers use Opus. Each other feature names its own model in the code; with a lens, the lens contract can route some of them to another.
+  - Chat uses Haiku for tools and Sonnet for the answer, or Haiku for both where only Home was asked; report answers use Opus. Each other feature names its own model in the code; with a lens, the lens contract can route some of them to another.
 - **Triggers:** every model call.
 - **Code:** `agents/life/src/platform/providers.ts`, `agents/life/src/platform/lens-call.ts`, `agents/life/src/platform/model-policy.ts`, `agents/life/src/aperture/triggers.ts`
 - **Settings:** `RUPERT_LIFE_MODEL` is `direct` (with ANTHROPIC_API_KEY) or `lens` (with APERTURE_ENDPOINT and HOLONOGRAPH_AGENT_TOKEN). `RUPERT_LIFE_CAPTURE_PROMPTS` records prompt text. `RUPERT_PUBLISH_CONTRACT` republishes the lens contract every hour; without it the contract is registered once, by hand.

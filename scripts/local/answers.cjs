@@ -97,8 +97,8 @@ function sorted(asked) {
 }
 
 const dollars = (n) => `$${Number(n).toLocaleString('en-US')}`;
-/** Questions the run can answer. The last needs Docker: Life asks PM, PM asks the database, Python reads the rows. */
-const questions = ['How did I sleep last night?', "What's on tomorrow?", SALES];
+/** Questions the run can answer. The sales one needs Docker: Life asks PM, PM asks the database, Python reads the rows. */
+const questions = ['How did I sleep last night?', "What's on tomorrow?", SALES, "What's on the grocery list?"];
 
 /** The answer to one model call, or undefined to have the tool it must use filled in. */
 function answers(body, now = Date.now()) {
@@ -114,6 +114,14 @@ function answers(body, now = Date.now()) {
     if (!ran?.length) return { tool: 'run_inline_python', input: { code: "result = {'rows': inputs['pm']}", data_sources: { pm: 'SELECT client, SUM(total) AS total FROM `demo-rupert-pm.reports.sales` GROUP BY client ORDER BY total DESC' }, inputs: {}, timeout_sec: 30, reason: 'Sales by client' } };
     const rows = [...JSON.stringify(ran[0].content).matchAll(/client\W+(\w+)\W+total\W+(\d+)/g)];
     return { text: rows.length ? `${rows.map(([, client, total]) => `- **${client}:** ${dollars(total)}`).join('\n')}\n\nPM owns that data. I asked him through the Exchange, and I don't keep what he sends.` : "I couldn't get that from PM. Client data questions need Docker and two images: docs/install.md says which." };
+  }
+  if (has('home_groceries') && /\bgrocer/i.test(said)) {
+    const told = (body.messages.at(-1)?.content ?? []).filter?.((b) => b.type === 'tool_result');
+    if (!told?.length) return { tool: 'home_groceries', input: {} };
+    try {
+      const { list, cart } = JSON.parse(text(told[0].content)), names = (rows) => rows.map((r) => `- ${r.name}`).join('\n');
+      return { text: `${list.length ? `On the grocery list:\n\n${names(list)}` : 'The grocery list is empty.'}${cart?.items.length ? `\n\nIn the cart:\n\n${names(cart.items)}` : ''}\n\nHome keeps it. I asked him through the Exchange.` };
+    } catch { return { text: "I couldn't get the grocery list from Home." }; }
   }
   if (has('run_inline_python') && /\bsle(ep|pt)\b/i.test(said)) return { text: sleptAnswer(now) };
   if (has('run_inline_python') && /\btomorrow\b/i.test(said)) return { text: tomorrowAnswer(now) };

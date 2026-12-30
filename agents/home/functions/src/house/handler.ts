@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { MAX_BUNDLE_BYTES, MAX_TOPICS, type TopicEnvelope } from '../contracts/home-data-v1';
 import { ChangeSchema, ChangesSchema, MAX_CHANGE_BYTES, type Change, type Result } from '../contracts/house-groceries-v1';
 import { CartLetterSchema, MAX_CART_LETTER, rowsOf, type Call, type CartRead } from '../groceries/cart';
+import { MAX_RECIPES_BYTES, RecipesLetterSchema, type RecipesLetter } from '../contracts/house-recipes-v1';
 import type { Channel } from './credentials';
 
 export interface HouseRequest { method: string; path: string; authorization?: string; ifNoneMatch?: string; body?: string }
@@ -19,6 +20,8 @@ export interface HouseDeps {
   change: (changes: Change[]) => Promise<Result[]>;
   /** A read of the Instacart cart from the cart task, and the cart call to make next. */
   cart: (read: CartRead) => Promise<Call | null>;
+  /** What the house has for recipes now; answers with the ids whose whole recipe to send next. */
+  recipes: (letter: RecipesLetter) => Promise<string[]>;
   noteContact: (home: string) => Promise<void>;
 }
 
@@ -69,11 +72,22 @@ async function takeCart(req: HouseRequest, deps: HouseDeps): Promise<HouseRespon
   return { status: 200, headers: { ...PRIVATE, ...JSON_TYPE }, body: JSON.stringify({ version: 1, call }) };
 }
 
+async function takeRecipes(req: HouseRequest, deps: HouseDeps): Promise<HouseResponse> {
+  const raw = req.body ?? '';
+  if (Buffer.byteLength(raw, 'utf8') > MAX_RECIPES_BYTES) return refuse(413, 'too large');
+  let body: unknown;
+  try { body = JSON.parse(raw); } catch { return refuse(400, 'not json'); }
+  const said = RecipesLetterSchema.safeParse(body);
+  if (!said.success) return refuse(400, 'not recipes we know');
+  return { status: 200, headers: { ...PRIVATE, ...JSON_TYPE }, body: JSON.stringify({ version: 1, want: await deps.recipes(said.data) }) };
+}
+
 type Handle = (req: HouseRequest, deps: HouseDeps) => Promise<HouseResponse>;
 const ROUTES: { path: string; channel: Channel; methods: Record<string, Handle> }[] = [
   { path: '/home-data', channel: 'home-data', methods: { GET: async (req, deps) => homeDataResponse(await deps.publications(), req.ifNoneMatch) } },
   { path: '/groceries', channel: 'groceries', methods: { GET: async (req, deps) => tagged(await deps.groceries(), req.ifNoneMatch), POST: takeChanges } },
   { path: '/cart', channel: 'cart', methods: { POST: takeCart } },
+  { path: '/recipes', channel: 'recipes', methods: { POST: takeRecipes } },
   { path: '/groceries/orders', channel: 'groceries', methods: { GET: async (req, deps) => { const body = await deps.orders(); return body === null ? refuse(404, 'no orders') : tagged(body, req.ifNoneMatch); } } },
 ];
 

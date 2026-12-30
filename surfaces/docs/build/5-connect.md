@@ -155,3 +155,15 @@ pi$ rm ~/home-data.token
 
 **Groceries:** the gateway can carry them the same way (`--channel groceries`, a file named `groceries.json`). But they show only on the whole-house layout,
 and **that layout can't be set up in a new house yet**: it needs a file that only the project's older kind of room can make. Nothing here ever places an order.
+
+**Recipes:** with this, Rupert can answer from the recipes you keep. The Pi sends Home a copy when it starts and when a recipe changes.
+Make the credential as above with `--channel recipes` and copy it over as `recipes.token`. Then:
+
+```sh
+pi$ sudo install -d -o rupert-recipes -g rupert-recipes -m700 /etc/rupert-recipes
+pi$ sudo sh -c 'python3 /home/sam/rupert-src/tools/ops/make-homedata.py --channel recipes --owner rupert-recipes \
+      --base-url https://REGION-PROJECT.cloudfunctions.net/house /etc/rupert-recipes/home.json < /home/sam/recipes.token'
+pi$ rm ~/recipes.token; sudo systemctl restart rupert-recipes
+```
+
+`journalctl -u rupert-recipes -n 20 -o cat | grep recipes_home` says `live`. To stop, remove `home.json` and restart the service.

@@ -11,9 +11,9 @@ const load = async (address: string) => {
   return { names: functions.map(([n]) => n), secrets: functions.flatMap(([, f]) => (f!.__endpoint!.secretEnvironmentVariables ?? []).map((s) => s.key)) };
 };
 
-it('loses his report and his key rotation, and nothing else', async () => {
+it('loses his report, his key rotation and his questions, and nothing else', async () => {
   const full = await load('https://exchange.example.invalid'), alone = await load('');
-  expect(full.names.filter((n) => !alone.names.includes(n)).sort()).toEqual(['exchangeKeyRotation', 'homeStatusHeartbeat']);
+  expect(full.names.filter((n) => !alone.names.includes(n)).sort()).toEqual(['exchangeKeyRotation', 'homeStatusHeartbeat', 'swarmSignal']);
   expect(full.secrets).toContain('SWARM_API_KEY');
   expect(alone.secrets).toContain('HOME_LOCATION');
   expect(alone.secrets.filter((s) => /SWARM/.test(s))).toEqual([]);

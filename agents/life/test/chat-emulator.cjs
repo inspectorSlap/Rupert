@@ -17,7 +17,7 @@ test('authenticated dashboard chat uses an MCP include and returns its result th
   const { bindLifeModel } = require('../lib/platform/lens-call');
   const { lifeProvider } = require('../lib/platform/providers');
   const { COL } = require('../lib/firestore/collections');
-  let count = 0;
+  let count = 0, home = false;
   const remove = includeMcpTool(
     {
       name: 'fixture_lookup',
@@ -61,9 +61,9 @@ test('authenticated dashboard chat uses an MCP include and returns its result th
       requests.push(body);
       const tool = requests.length === 1;
       const id = 'call-fixture',
-        name = 'fixture_lookup',
-        input = { key: 'sample' };
-      const text = requests.length === 2 ? 'Draft' : 'Final answer';
+        name = home ? 'home_groceries' : 'fixture_lookup',
+        input = home ? {} : { key: 'sample' };
+      const text = requests.length === 2 && !home ? 'Draft' : 'Final answer';
       const stop = tool ? 'tool_use' : 'end_turn';
       if (kind === 'direct')
         return Response.json({
@@ -119,6 +119,16 @@ test('authenticated dashboard chat uses an MCP include and returns its result th
     assert.match(JSON.stringify(requests[1].messages), /call-fixture/);
     assert.match(requests[0].model ?? requests[0].lightSourceIdOverride, /haiku/);
     assert.match(requests[2].model ?? requests[2].lightSourceIdOverride, /sonnet/);
+    // A question that only needed Home is answered by the fast model, once, and that answer is the one judged.
+    const asked = requests.splice(0), sent = events.splice(0);
+    home = true;
+    assert.equal((await run(settings.operatorEmail, true)).reply, 'Final answer');
+    assert.equal(requests.length, 2);
+    for (const r of requests) assert.match(r.model ?? r.lightSourceIdOverride, /haiku/);
+    if (kind === 'lens') assert.deepEqual(events.map((e) => e.surface.cohortTags.includes('judge.pending=chat_quality_judged')), [false, true]);
+    home = false;
+    requests.splice(0, requests.length, ...asked);
+    events.splice(0, events.length, ...sent);
     if (kind === 'direct') {
       assert.equal(events.length, 0);
       continue;

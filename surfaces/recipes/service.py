@@ -16,7 +16,7 @@ import argparse, asyncio, hmac, ipaddress, json, os, re, signal, socket, threadi
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import fetch
+from . import fetch, home
 from .extract import Unreadable, from_page, from_schema, from_text, plain
 from .store import ID, Full, Store
 
@@ -258,19 +258,22 @@ async def main(args):
     store = Store(args.state, log=log)
     door = Door(store)
     door.loop = asyncio.get_running_loop()
-    store.changed = door.changed
+    agent = home.connect(store, args.home, log)
+    store.changed = (lambda: (door.changed(), agent.wake())) if agent else door.changed
     path = Path(args.socket)
     path.unlink(missing_ok=True)
     server = await asyncio.start_unix_server(door.client, path, limit=LINE_MOST)
     os.chmod(path, 0o660)
     web = Web((args.bind, args.port), handler(store))
     threading.Thread(target=web.serve_forever, daemon=True).start()
+    if agent:
+        agent.start()
     log({'event': 'recipes_listening', 'recipes': len(store.kept)})
     stop = asyncio.Event()
     for name in (signal.SIGTERM, signal.SIGINT):
         door.loop.add_signal_handler(name, stop.set)
-    async with server:
-        await stop.wait()
+    await stop.wait()
+    server.close()      # not `async with`: that waits for the gateways to hang up, and they never do
     web.shutdown()
 
 
@@ -281,6 +284,7 @@ if __name__ == '__main__':
     p.add_argument('--port', type=int, default=9459)
     p.add_argument('--bind', default='::')
     p.add_argument('--name', action='append', default=[], help='another name this machine is opened by (default: its own hostname, with and without .local)')
+    p.add_argument('--home', help='the private file for RupertHome (home.py); with none, or no such file, nothing is told')
     a = p.parse_args()
     NAMES.update(own_names(a.name))
     asyncio.run(main(a))

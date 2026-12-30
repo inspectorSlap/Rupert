@@ -19,6 +19,7 @@ import { FindingsSchema } from '../../src/groceries/findings';
 import { ChangeSchema, type HouseGroceries } from '../../src/contracts/house-groceries-v1';
 import { applyChanges } from '../../src/groceries/changes';
 import { readCart, rowId, takeRead } from '../../src/groceries/cart';
+import { startCart } from '../../src/groceries/cart-start';
 import { itemId, keptFeed, keptOrders, productId, refreshFeed } from '../../src/groceries/feed';
 import { askLook, MAX_A_DAY, recentLooks, runLook } from '../../src/groceries/looks';
 import { checkPrices, ONE_RUN_MS } from '../../src/prices/run';
@@ -29,6 +30,7 @@ import { planShopOnce } from '../../src/groceries/run';
 import { askNightly, readShopDay } from '../../src/groceries/day';
 import { moveShop } from '../../src/groceries/move';
 import { readShop } from '../../src/groceries/shop';
+import { readRecipes, takeRecipes } from '../../src/recipes/book';
 import { claimPlan, currentPlan, latestPlan, saveFindings, settlePlan } from '../../src/groceries/store';
 
 const db = getDb();
@@ -478,5 +480,55 @@ describe('the Instacart cart', () => {
     expect(orders.orders[0]).toMatchObject({ day: '2026-12-20', fromCart: true, items: [{ name: 'Salt', quantity: 3 }] });
     expect(await takeRead(db, { run: 'a', failed: 'no answer' }, T + 3000)).toBeNull();
     expect((await readCart(db)).cart!.state).toBe('failed');
+  });
+
+  it('starts the task for a change no run will take with it, and only then', async () => {
+    const calls: { url: string; init: RequestInit }[] = [], warned: string[] = [];
+    let status = 200;
+    const deps = { task: { id: 'trig_made1up', key: 'a-made-up-key' }, warn: (why: string) => { warned.push(why); }, fetchFn: (async (url: string, init: RequestInit) => { calls.push({ url, init }); return new Response('{}', { status }); }) as unknown as typeof fetch };
+    expect(await startCart(db, T, deps)).toBe('not needed');
+    await applyChanges(db, [set(1, {}), set(2, { name: 'Tea', quantity: 1 })], T);
+    expect(await startCart(db, T, { ...deps, task: null })).toBe('not needed');
+    expect(await startCart(db, T, deps)).toBe('started');
+    expect([calls[0]!.url, new Headers(calls[0]!.init.headers).get('authorization'), calls[0]!.init.body]).toEqual(['https://api.anthropic.com/v1/claude_code/routines/trig_made1up/fire', 'Bearer a-made-up-key', '{}']);
+    // Another change before that run has read goes with it. So does one made while the run is making its call.
+    await applyChanges(db, [set(3, { name: 'Oats', quantity: 1 })], T + 1000);
+    expect(await startCart(db, T + 1000, deps)).toBe('not needed');
+    expect((await takeRead(db, { run: 'a', items: [] }, T + 9000))!.quick_add_search_queries).toHaveLength(3);
+    await applyChanges(db, [set(4, { name: 'Salt', quantity: 1 })], T + 10_000);
+    expect(await startCart(db, T + 10_000, deps)).toBe('not needed');
+    const held = [row('1', 'Gold Kiwis', 2), row('2', 'Tea', 1), row('3', 'Oats', 1)];
+    expect((await takeRead(db, { run: 'a', items: held }, T + 15_000))!.quick_add_search_queries).toEqual([{ query: 'Salt', quantity: 1 }]);
+    expect(await takeRead(db, { run: 'a', items: [...held, row('4', 'Salt', 1)] }, T + 20_000)).toBeNull();
+    // That run is over, so the next change starts one. A start that fails is said, and the next change tries again.
+    await applyChanges(db, [set(5, { name: 'Rice', quantity: 1 })], T + 30_000);
+    status = 429;
+    expect([await startCart(db, T + 30_000, deps), warned]).toEqual(['failed', ['HTTP 429']]);
+    status = 200;
+    expect([await startCart(db, T + 31_000, deps), calls.length]).toEqual(['started', 3]);
+    // One that never read holds nothing up for long, and a read that failed ends its run.
+    expect(await startCart(db, T + 31_000 + 121_000, deps)).toBe('started');
+    await takeRead(db, { run: 'b', failed: 'no address' }, T + 160_000);
+    expect(await startCart(db, T + 161_000, deps)).toBe('started');
+  });
+});
+
+describe('the household\'s recipes', () => {
+  const id = (n: number) => `r${String(n).padStart(16, '0')}`;
+  const whole = (n: number, rev = 1) => ({ id: id(n), rev, name: `Dish ${n} v${rev}`, serves: '', time: '', ingredients: ['1 egg'], steps: [], url: '', added: `2026-12-0${n}T12:00:00Z` });
+  const letter = (kept: [number, number][], recipes: ReturnType<typeof whole>[] = []) => ({ version: 1 as const, kept: kept.map(([n, rev]) => ({ id: id(n), rev })), recipes });
+  const names = async () => (await readRecipes(db)).recipes.map((r) => r.name);
+
+  it('follow the house: asked for when new or changed, out of the answers when removed, back without being sent', async () => {
+    expect(await readRecipes(db)).toEqual({ sentAt: null, recipes: [] });
+    expect(await takeRecipes(db, letter([[1, 1], [2, 1]]), 0)).toEqual([id(1), id(2)]);
+    expect(await takeRecipes(db, letter([[1, 1], [2, 1]], [whole(1), whole(2)]), 1000)).toEqual([]);
+    expect([await names(), (await readRecipes(db)).sentAt]).toEqual([['Dish 2 v1', 'Dish 1 v1'], '1970-01-01T00:00:01.000Z']);
+    expect(await takeRecipes(db, letter([[1, 2]]), 0)).toEqual([id(1)]);
+    expect(await names()).toEqual(['Dish 1 v1']);
+    expect(await takeRecipes(db, letter([[1, 2], [2, 1]], [whole(1, 2)]), 0)).toEqual([]);
+    expect(await names()).toEqual(['Dish 2 v1', 'Dish 1 v2']);
+    expect(await takeRecipes(db, letter([]), 0)).toEqual([]);
+    expect([await names(), (await db.collection(COL.recipes).get()).size]).toEqual([[], 2]);
   });
 });
