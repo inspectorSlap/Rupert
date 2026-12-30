@@ -33,7 +33,7 @@ import { handleOttoGetSchedule, handleOttoSetDay, handleOttoSetOccurrence, handl
 import { getSchoolMailSettings, setSchoolMailSettings, parseSender } from '../otto/school-mail-settings';
 import { getLocationSettings, setLocationSettings, LOCATION_SWITCHES, LOCATION_SWITCH_TEXT } from '../location/settings';
 import { sendOttoNudge } from '../otto/admin-client';
-import { askGroceries } from '../home/ask';
+import { askHome } from '../home/ask';
 import { DEFAULT_OTTO_PARENTS, ottoParents, parentWords, type OttoParent } from '../otto/parents';
 import { listSchoolMailLedger, undoSchoolMailEntry } from '../otto/school-mail-sync';
 import { senderCounts } from '../gmail/personal-mail';
@@ -791,6 +791,11 @@ export const TOOLS: Anthropic.Tool[] = [
     name: 'home_groceries',
     description: "Read the household's groceries from Home, the agent that keeps them: the list, the Instacart cart and when it was last read, the plan for the next shop, what is usually due at the shops after it, and the last order. With find, also the products and past purchases whose names share a word with it, with prices. It changes nothing.",
     input_schema: { type: 'object' as const, properties: { find: { type: 'string', description: 'Words to look for among the products and past purchases, e.g. "ground pork".' } } },
+  },
+  {
+    name: 'home_recipes',
+    description: 'Read the recipes the household keeps, from Home: their names, servings and times. With find, the ones whose name or ingredients share a word with it, the closest of them whole, with ingredients and steps. It changes nothing.',
+    input_schema: { type: 'object' as const, properties: { find: { type: 'string', description: 'Words to look for in the names and ingredients, e.g. "icebox pie".' } } },
   },
   {
     name: 'school_mail',
@@ -1604,7 +1609,7 @@ const PM_TOOLS: ReadonlySet<string> = new Set([
 const OTTO_TOOLS: ReadonlySet<string> = new Set([
   'household_note', 'otto_get_schedule', 'otto_set_day', 'otto_set_occurrence', 'otto_set_windows', installation.childMessageTool, 'school_mail',
 ]);
-const HOME_TOOLS: ReadonlySet<string> = new Set(['home_groceries']);
+const HOME_TOOLS: ReadonlySet<string> = new Set(['home_groceries', 'home_recipes']);
 const ALONE = "\nYOU WORK ALONE HERE: this installation has no Exchange, so PM, Otto and Home aren't part of it. Ignore what is said above about RupertPM, work mail, the work calendar, ClickUp and the kiosk: those tools don't exist here. Asked for one of them, say plainly that the agent isn't part of this installation.";
 const NO_PM = "PM isn't part of this Rupert: he has never reported in, so nothing was asked of him.";
 
@@ -1693,6 +1698,8 @@ export async function answerQuestion(
     ? strongModel
     : selectModel('haiku-5.5', chatIntent, requestedEffort);
   let turnModel = toolModel;
+  /** Who writes the answer: the strong model, but the fast one where all it needed was a look at Home. */
+  let answerModel = strongModel, onlyHome = true;
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
     const turnStart = Date.now();
@@ -1721,7 +1728,7 @@ export async function answerQuestion(
           'chat.history_size':             history.length,
           'chat.tool_count':               tools.length,
           'chat.turn':                     turn,
-          'chat.draft':                    turnModel !== strongModel ? 'true' : 'false',
+          'chat.draft':                    turnModel !== answerModel ? 'true' : 'false',
           'chat.skills_applied':           skillIds.join(','),
           'swarm.trigger_kind':            'chat',
         },
@@ -1771,8 +1778,8 @@ export async function answerQuestion(
     } as unknown as Anthropic.Message;
 
     if (response.stop_reason !== 'tool_use') {
-      if (turnModel !== strongModel) {
-        turnModel = strongModel;
+      if (turnModel !== answerModel) {
+        turnModel = answerModel;
         step('Writing the answer…');
         continue;
       }
@@ -1783,6 +1790,8 @@ export async function answerQuestion(
 
     const toolUses    = response.content.filter(b => b.type === 'tool_use') as Anthropic.ToolUseBlock[];
     const toolResults: Anthropic.ToolResultBlockParam[] = [];
+    onlyHome &&= toolUses.every((t) => HOME_TOOLS.has(t.name));
+    answerModel = onlyHome ? toolModel : strongModel;
 
     for (const toolUse of toolUses) {
       const input = toolUse.input as any;
@@ -1942,7 +1951,10 @@ export async function answerQuestion(
             result = JSON.stringify(await householdNote(input));
             break;
           case 'home_groceries':
-            result = await askGroceries(typeof input.find === 'string' ? input.find : undefined);
+            result = await askHome('groceries', input.find);
+            break;
+          case 'home_recipes':
+            result = await askHome('recipes', input.find);
             break;
           case 'otto_get_schedule':
             result = await handleOttoGetSchedule();
@@ -2037,7 +2049,7 @@ export async function answerQuestion(
   const durationMs = Date.now() - startMs;
   if (transient) return {text:finalText, transient:true, ...(failed ? {failed:true as const} : {})};
   saveTrace({
-    type: 'classification', model: strongModel, modelUsed: strongModel,
+    type: 'classification', model: answerModel, modelUsed: answerModel,
     promptPreview: message.slice(0, 400), prompt: message, rawResponse: finalText,
     result: { text: finalText, source: source ?? 'dashboard' },
     inputTokens: 0, outputTokens: 0, latencyMs: durationMs,

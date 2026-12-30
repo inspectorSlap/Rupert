@@ -32,7 +32,7 @@ export type CommandType =
   | 'AGENT_STATUS_SUMMARY'     // any agent → Life: periodic heartbeat + activity rollup (Stage 1.5)
   | 'VOICE_PROPOSAL'           // PM → Life: propose edits to a voice definition (Stage 2 HIL training)
   | 'VOICE_UPDATED'            // Life → consumers: voice republished to skills bucket (Stage 2)
-  | 'HOME_QUERY';              // Life → Home: a question about the household's groceries (replies with the answer)
+  | 'HOME_QUERY';              // Life → Home: a question about the household's groceries or recipes (replies with the answer)
 
 // ─── Agent Registry ─────────────────────────────────────────────────────────
 

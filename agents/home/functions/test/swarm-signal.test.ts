@@ -1,6 +1,8 @@
 // Life's questions to Home: who may ask, and what is answered. Every product here is made up.
 import { describe, expect, it, vi } from 'vitest';
 import { answerGroceries } from '../src/groceries/answer';
+import { answerRecipes } from '../src/recipes/answer';
+import type { Recipe } from '../src/contracts/house-recipes-v1';
 import { handleSwarmSignal, type SignalRequest } from '../src/exchange/swarmSignal';
 import type { HouseGroceries, HouseOrders, HouseProduct } from '../src/contracts/house-groceries-v1';
 
@@ -22,7 +24,7 @@ describe('a question from the Exchange', () => {
     for (const secret of [undefined, '', 'wrong', 'new-secret-and-more']) expect((await handleSwarmSignal(asked({ secret }), deps)).status).toBe(401);
     for (const fromAgentId of ['rupert-pm', 'rupert-otto', 'rupert-pr', '', undefined]) expect((await handleSwarmSignal(asked({}, { fromAgentId }), deps)).status).toBe(403);
     expect((await handleSwarmSignal(asked({ method: 'GET' }), deps)).status).toBe(405);
-    for (const over of [{ type: 'OTTO_ADMIN' }, { payload: {} }, { payload: { ask: 'groceries', add: 'plums' } }, { payload: { ask: 'groceries', find: 'x'.repeat(81) } }]) expect((await handleSwarmSignal(asked({}, over), deps)).status).toBe(400);
+    for (const over of [{ type: 'OTTO_ADMIN' }, { payload: {} }, { payload: { ask: 'lights' } }, { payload: { ask: 'groceries', add: 'plums' } }, { payload: { ask: 'groceries', find: 'x'.repeat(81) } }]) expect((await handleSwarmSignal(asked({}, over), deps)).status).toBe(400);
     expect((await handleSwarmSignal(asked({ body: undefined }), deps)).status).toBe(400);
     expect(answer).not.toHaveBeenCalled();
   });
@@ -66,5 +68,24 @@ describe('the groceries, told to another agent', () => {
 
   it('answers before there is a plan, a cart or an order', () => {
     expect(answerGroceries({ ...STATE, plan: null, list: [], later: [], cart: undefined, products: [] }, [])).toEqual({ list: [], cart: null, plan: null, shopsAfter: [], lastOrder: null });
+  });
+});
+
+const recipe = (n: number, name: string, ingredients: string[], over: Partial<Recipe> = {}): Recipe => ({ id: `r${String(n).padStart(16, '0')}`, rev: 1, name, serves: '', time: '', ingredients, steps: ['Mix.'], url: '', added: '2026-12-01T12:00:00Z', ...over });
+const BOOK = { sentAt: '2026-12-20T12:00:00Z', recipes: [recipe(1, 'Fig Tart', ['6 figs'], { serves: 'Serves 8' }), recipe(2, 'Plum Pie', ['2 plums', '1 fig'], { url: 'https://site.example/pie' }), recipe(3, 'Rice', ['1 cup rice'])] };
+
+describe('the recipes, told to another agent', () => {
+  it('has their names, and the closest whole when asked for one', () => {
+    expect(answerRecipes(BOOK)).toEqual({ lastHeardFromTheKitchen: BOOK.sentAt, howMany: 3, recipes: [{ name: 'Fig Tart', serves: 'Serves 8' }, { name: 'Plum Pie' }, { name: 'Rice' }] });
+    expect(answerRecipes(BOOK, 'figs')).toMatchObject({ found: [{ name: 'Fig Tart', ingredients: ['6 figs'], steps: ['Mix.'] }, { name: 'Plum Pie', from: 'https://site.example/pie' }], alsoFound: [] });
+    expect(answerRecipes(BOOK, 'ground pork')).toMatchObject({ howMany: 3, found: [], alsoFound: [] });
+    expect(answerRecipes({ sentAt: null, recipes: [] })).toEqual({ lastHeardFromTheKitchen: null, howMany: 0, recipes: [] });
+  });
+
+  it('fits what the Exchange carries, however long the recipes are', () => {
+    const long = Array.from({ length: 40 }, (_, n) => recipe(n, `Fig ${'é'.repeat(100)}`, ['fig'], { steps: Array(22).fill('é'.repeat(1200)), serves: 'é'.repeat(40), time: 'é'.repeat(40) }));
+    const told = answerRecipes({ sentAt: null, recipes: long }, 'fig');
+    expect([told.found!.length, told.alsoFound!.length]).toEqual([1, 20]);
+    for (const a of [told, answerRecipes({ sentAt: null, recipes: Array.from({ length: 9 }, () => long).flat() })]) expect(Buffer.byteLength(JSON.stringify(a))).toBeLessThan(64 * 1024);
   });
 });

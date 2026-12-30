@@ -6,7 +6,7 @@ What `agents/home` does and doesn't do, one topic at a time.
 ### RupertHome
 - **Does:** Looks after the house's own data: the weather at home, what the household buys, the plan for the weekly shop, store prices, and the shopping cart.
   - It serves the tablets in the house through one endpoint that the house calls.
-  - He reports his health to Life every few minutes, if the installation has an Exchange, and answers Life's questions about the groceries (`questions`). The rest of his work needs no other agent.
+  - He reports his health to Life every few minutes, if the installation has an Exchange, and answers Life's questions about the groceries and recipes (`questions`). The rest of his work needs no other agent.
   - One model call, the weekly grocery plan. Everything else is code and arithmetic.
 - **Triggers:** Its own schedules, records changing in its own database, and calls from the house.
 - **Code:** `agents/home/functions/src/index.ts`, `agents/home/functions/src/firestore/collections.ts`, `agents/home/functions/src/platform/runtime.ts`, `agents/home/analysis/main.py`
@@ -14,7 +14,7 @@ What `agents/home` does and doesn't do, one topic at a time.
 - **Data:** Its own project and Firestore. No other agent opens them; Life asks.
 - **Depends on:** home-data, grocery-plan, exchange, exchange:exchange
 - **Does not:**
-  - Take a change from chat. Rupert in chat can read the grocery list, the plan, prices and the cart, but only a tablet changes them.
+  - Take a change from chat. Rupert in chat can read the grocery list, the plan, prices, the cart and the recipes, but not change them.
   - Hold {{child}}'s day or the household notes {{operator}} gives in chat. Those are Life's.
   - Include the tablets, their software, the small computer in the house that feeds them, or room controls. Those run in the house, from the `surfaces` folder.
 <!-- /spec -->
@@ -177,22 +177,36 @@ What `agents/home` does and doesn't do, one topic at a time.
 - **Does not:** Push when the weather, the house or the model goes red; the colour shows it. Report on the grocery plan or the cart, whose failures show in the logs or on the plan. Call a price check that stopped early a failure.
 <!-- /spec -->
 
-<!-- spec id=questions aliases="ask home|home groceries|home query|is it on the list|on my grocery list|what did we buy|grocery question" -->
-### Questions about the groceries
-- **Does:** Answers Life, so {{operator}} can ask Rupert in chat what is on the grocery list.
-  - The answer has the list, the cart and when it was last read, the plan with what is ticked and what isn't, what is usually due at the next shops, and the last order.
+<!-- spec id=questions aliases="ask home|home groceries|home recipes|home query|is it on the list|on my grocery list|what did we buy|grocery question|recipe question" -->
+### Questions about the groceries and the recipes
+- **Does:** Answers Life, so {{operator}} can ask Rupert in chat what is on the grocery list or how a recipe goes.
+  - Groceries: the list, the cart and when it was last read, the plan with what is ticked and what isn't, what is usually due at the next shops, and the last order. It is what the tablets show, kept in the same place.
   - Asked about a thing by name, it also gives the products and past purchases whose names share a word with it, the closest first, with prices.
-  - It is the same information the tablets show, kept in the same place.
+  - Recipes: the names of all of them, or by a word in the name or the ingredients, the closest few whole.
 - **Triggers:** `HOME_QUERY` from Life, through the Exchange.
-- **Code:** `agents/home/functions/src/exchange/swarmSignal.ts`, `agents/home/functions/src/groceries/answer.ts`, `agents/home/functions/src/entry/exchange.ts`
+- **Code:** `agents/home/functions/src/exchange/swarmSignal.ts`, `agents/home/functions/src/exchange/ask.ts`, `agents/home/functions/src/groceries/answer.ts`, `agents/home/functions/src/recipes/answer.ts`, `agents/home/functions/src/entry/exchange.ts`
 - **Messages:** Receives `HOME_QUERY` and answers in the same call.
 - **Settings:** `SWARM_WEBHOOK_SECRET`, the same one he is registered with at the Exchange.
-- **Depends on:** exchange, tablet-groceries, instacart-cart, life:groceries
-- **Limits:** A search gives at most `MAX_FOUND` products and as many purchases (`answer.ts`). The cart is as it was when the cart task last read it.
+- **Depends on:** exchange, tablet-groceries, instacart-cart, recipes, life:household-questions
+- **Limits:** A search gives at most `MAX_FOUND` products and as many purchases (`groceries/answer.ts`), and `MAX_WHOLE` whole recipes (`recipes/answer.ts`). The cart is as it was when the cart task last read it.
 - **Does not:**
-  - Change anything, or search the store.
+  - Change anything, or search the store or the web.
   - Answer any agent but Life.
-  - Know the household's recipes, lights or doorbell. Those are in the house, and nothing here can ask it.
+  - Know the household's lights or doorbell. Those are in the house, and nothing here can ask it.
+<!-- /spec -->
+
+<!-- spec id=recipes aliases="recipe|cookbook|kitchen recipes|recipe copy" -->
+### His copy of the household's recipes
+- **Does:** Keeps a copy of the recipes the family sends to the kitchen, so Rupert can answer from them.
+  - The Pi's recipe service sends it: when the service starts, and when a recipe is added, changed, removed or put back.
+  - A recipe removed in the house is marked here and left out of answers, never deleted. Put back, it counts again.
+- **Triggers:** `POST /recipes` from the Pi, on the house endpoint.
+- **Code:** `agents/home/functions/src/recipes/book.ts`, `agents/home/functions/src/contracts/house-recipes-v1.ts`, `agents/home/functions/src/house/handler.ts`
+- **Settings:** a `recipes` credential for the house (`npm run mint:house`).
+- **Data:** `recipes`, and `emitterState/recipes`: when the house last sent word.
+- **Depends on:** home-data, questions
+- **Limits:** 2000 recipes, `MAX_RECIPES_BYTES` a letter (`house-recipes-v1.ts`).
+- **Does not:** Change a recipe or send one to the kitchen; the house's copy is the one people change. Keep earlier versions. Put a recipe's ingredients on the grocery list.
 <!-- /spec -->
 
 <!-- spec id=cost-cap aliases="cap|home budget|home cost|home spending limit|monthly cost" -->

@@ -434,16 +434,17 @@
 - **Does not:** read anything until a sender is approved; reply to, label or delete email; put an event on the kiosk at a time (entries are whole-day notes, no-school days and half days); read an old email again after a setting changes; act on email while Otto isn't in use.
 <!-- /spec -->
 
-<!-- spec id=groceries aliases="grocery list|shopping list|groceries in chat|ask home|instacart cart in chat" -->
-### Groceries, through Home
-- **Does:** Answers questions about the household's groceries by asking Home, who keeps them: the list, the shopping cart, the plan for the next shop, prices, the last order and what was bought before.
+<!-- spec id=household-questions aliases="grocery list|shopping list|groceries in chat|recipes|recipes in chat|what can we cook|ask home|instacart cart in chat" -->
+### Groceries and recipes, through Home
+- **Does:** Answers questions about the household's groceries and recipes by asking Home, who keeps them: the list, the shopping cart, the plan for the next shop, prices, the last order, what was bought before, and the recipes sent to the kitchen.
+  - A question that needed only Home is answered by the fast model that looked it up. Any other tool in the same question brings the usual one back.
 - **Triggers:** chat.
 - **Code:** `agents/life/src/home/ask.ts`, `agents/life/src/chat/rupert.ts`
-- **Chat tools:** home_groceries
+- **Chat tools:** home_groceries, home_recipes
 - **Messages:** sends HOME_QUERY to Home
 - **Depends on:** exchange, home:questions
-- **Limits:** without an Exchange the tool isn't offered. Where Home has never reported in, it answers that he isn't part of this installation. If Home can't be reached, Rupert is told so, never shown an empty list.
-- **Does not:** add to the list or the cart, move the shopping day, or change anything else at Home; read the house's recipes, lights or doorbell.
+- **Limits:** without an Exchange the tools aren't offered. Where Home has never reported in, they answer that he isn't part of this installation. If Home can't be reached, Rupert is told so, never shown an empty list.
+- **Does not:** add to the list or the cart, move the shopping day, change a recipe, or change anything else at Home; read the house's lights or doorbell.
 <!-- /spec -->
 
 <!-- spec id=work aliases="work via pm|clickup|ticket|tickets|create a ticket|task|tasks|work alerts|work email alerts|work context|work week|busyness|workload|attention feed|needs you at work" -->

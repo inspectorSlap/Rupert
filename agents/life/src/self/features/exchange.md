@@ -25,7 +25,7 @@ What `agents/exchange` does and doesn't do, one topic at a time.
   - PM to Life: scheduling options, booking results, questions back, created tickets, and requests to run an approved Python script.
   - Any agent to Life: alerts, status summaries and messages for {{operator}}.
   - Any agent to Otto: admin requests. Life is the only one that sends them here.
-  - Life to Home: questions about the groceries.
+  - Life to Home: questions about the groceries and recipes.
   - Handled inside the Exchange: PM's work-week figures, a change to the shared state, and lead notices.
   - The sender's name comes from its key, never from the message.
 - **Code:** `agents/exchange/functions/src/routes.ts`, `agents/exchange/functions/src/coordinator.ts`, `agents/exchange/functions/src/types.ts`

@@ -1,13 +1,9 @@
 // The household's groceries, told to another agent: what the tablet is told (contracts/house-groceries-v1.ts), without its ids
 // and pictures, and in words and dollars. It comes from the same kept feed, so the two can't disagree. Read only. Pure, but for `askGroceries`.
 import type { Firestore } from 'firebase-admin/firestore';
-import { z } from 'zod';
 import type { HouseGroceries, HouseOrders } from '../contracts/house-groceries-v1';
-import { wordsOf } from '../prices/words';
+import { sharedWords, wordsOf } from '../prices/words';
 import { keptFeed, keptOrders } from './feed';
-
-export const AskSchema = z.strictObject({ ask: z.literal('groceries'), find: z.string().trim().min(1).max(80).optional() });
-export type Ask = z.infer<typeof AskSchema>;
 
 /** The most products, and the most past purchases, a search answers with. */
 const MAX_FOUND = 20;
@@ -26,7 +22,7 @@ export function answerGroceries(s: HouseGroceries, past: HouseOrders['orders'], 
 
   const want = new Set(find ? wordsOf(find) : []);
   /** Those whose name shares a word with the search, the most words first; otherwise in the order they came. */
-  const like = <T>(all: T[], name: (x: T) => string): T[] => all.map((x) => ({ x, n: new Set(wordsOf(name(x)).filter((w) => want.has(w))).size }))
+  const like = <T>(all: T[], name: (x: T) => string): T[] => all.map((x) => ({ x, n: sharedWords(name(x), want) }))
     .filter((r) => r.n > 0).sort((a, b) => b.n - a.n).slice(0, MAX_FOUND).map((r) => r.x);
 
   return {
@@ -54,7 +50,7 @@ export function answerGroceries(s: HouseGroceries, past: HouseOrders['orders'], 
 }
 export type GroceriesAnswer = ReturnType<typeof answerGroceries>;
 
-export async function askGroceries(db: Firestore, ask: Ask, nowMs: number): Promise<GroceriesAnswer> {
+export async function askGroceries(db: Firestore, find: string | undefined, nowMs: number): Promise<GroceriesAnswer> {
   const [feed, orders] = [await keptFeed(db, nowMs), await keptOrders(db)];
-  return answerGroceries(JSON.parse(feed) as HouseGroceries, orders ? (JSON.parse(orders) as HouseOrders).orders : [], ask.find);
+  return answerGroceries(JSON.parse(feed) as HouseGroceries, orders ? (JSON.parse(orders) as HouseOrders).orders : [], find);
 }

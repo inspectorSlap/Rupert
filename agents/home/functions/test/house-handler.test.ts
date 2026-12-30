@@ -5,7 +5,7 @@ import type { TopicEnvelope } from '../src/contracts/home-data-v1';
 import { handleHouse, type HouseRequest } from '../src/house/handler';
 
 const topics = (JSON.parse(readFileSync(join(__dirname, 'fixtures/home-data/bundle-ok.json'), 'utf8')) as { topics: TopicEnvelope[] }).topics;
-const deps = (over = {}) => ({ authorize: vi.fn(async () => 'home-1' as string | null), publications: vi.fn(async () => topics), groceries: vi.fn(async () => '{"version":1}'), orders: vi.fn(async () => null), change: vi.fn(async (cs: { id: string }[]) => cs.map((c) => ({ id: c.id, state: 'done' as const }))), noteContact: vi.fn(async () => undefined), cart: vi.fn(async () => null), ...over });
+const deps = (over = {}) => ({ authorize: vi.fn(async () => 'home-1' as string | null), publications: vi.fn(async () => topics), groceries: vi.fn(async () => '{"version":1}'), orders: vi.fn(async () => null), change: vi.fn(async (cs: { id: string }[]) => cs.map((c) => ({ id: c.id, state: 'done' as const }))), noteContact: vi.fn(async () => undefined), cart: vi.fn(async () => null), recipes: vi.fn(async () => ['r0123456789abcdef']), ...over });
 const get: HouseRequest = { method: 'GET', path: '/home-data', authorization: 'Bearer x' };
 
 describe('the house endpoint', () => {
@@ -61,5 +61,18 @@ describe('the house endpoint', () => {
     expect((await handleHouse({ ...send({}), method: 'GET' }, no)).status).toBe(405);
     expect((await handleHouse(send({ version: 1, run: 'r', items: [] }), { ...no, authorize: async () => null })).status).toBe(401);
     expect(no.cart).not.toHaveBeenCalled();
+  });
+
+  it('takes the recipes only with their own credential, and answers with what it lacks', async () => {
+    const letter = { version: 1, kept: [{ id: 'r0123456789abcdef', rev: 1 }], recipes: [] }, d = deps();
+    const send = (body: unknown): HouseRequest => ({ method: 'POST', path: '/recipes', authorization: 'Bearer x', body: typeof body === 'string' ? body : JSON.stringify(body) });
+    const r = await handleHouse(send(letter), d);
+    expect([r.status, JSON.parse(r.body)]).toEqual([200, { version: 1, want: ['r0123456789abcdef'] }]);
+    expect(d.authorize).toHaveBeenCalledWith('Bearer x', 'recipes');
+    const no = deps();
+    for (const [body, status] of [['{', 400], [{ ...letter, kept: [{ id: '../x', rev: 1 }] }, 400], [{ ...letter, recipes: [{ id: 'r0123456789abcdef' }] }, 400], ['x'.repeat(1_000_001), 413]] as const) expect((await handleHouse(send(body), no)).status).toBe(status);
+    expect((await handleHouse({ ...send(letter), method: 'GET' }, no)).status).toBe(405);
+    expect((await handleHouse(send(letter), { ...no, authorize: async () => null })).status).toBe(401);
+    expect(no.recipes).not.toHaveBeenCalled();
   });
 });

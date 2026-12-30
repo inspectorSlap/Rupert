@@ -115,6 +115,7 @@ The house calls Home. Home never calls the house. Everything is on the `house` f
 | `GET /groceries` | `groceries` | The plan, list, cart and prices |
 | `POST /groceries` | `groceries` | What people changed on a tablet |
 | `GET /groceries/orders` | `groceries` | Past orders |
+| `POST /recipes` | `recipes` | Takes [the recipes the house keeps](../../surfaces/protocol/house-recipes-v1.md), and answers with the ones Home lacks |
 | `POST /cart` | `cart` | Takes the Instacart cart as it was just read, and answers with the one next step |
 
 Send the credential as `Authorization: Bearer <token>`. Send back the `ETag` as `If-None-Match`, and an answer that hasn't changed comes back as an empty 304. The formats are in [`contracts`](functions/src/contracts).
@@ -125,9 +126,11 @@ Make a credential like this. The token goes into a new file and is never shown:
 npm run mint:house -- --home home-1 --channel home-data --out ~/home-data.token
 ```
 
-## Asking about the groceries in chat
+## Asking in chat
 
 Ask Life "is rice on the list?" and he asks Home [over the Exchange](../exchange/README.md). Home answers with the list, the cart, the plan, the next shops and the last order, and [looks through products and past purchases](functions/src/groceries/answer.ts) for the words you used. Life can only read. Changes are still made on a tablet.
+
+He can also ask for a recipe the kitchen keeps. [Connect the recipes page to Home](../../surfaces/docs/build/5-connect.md#weather-and-groceries) and the Pi sends a copy whenever one changes.
 
 Home needs a webhook for this. If you registered him without one, [make him a `SWARM_WEBHOOK_SECRET` and register him again](../exchange/README.md#add-an-agent) with `/swarmSignal` before you deploy him.
 

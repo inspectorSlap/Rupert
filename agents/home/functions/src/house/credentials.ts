@@ -7,8 +7,8 @@ import { z } from 'zod';
 import { COL } from '../firestore/collections';
 
 /** The channels of Rupert-Surfaces docs/integration/ruperthome-agent-guide.md that are built here, and `cart`: the Claude task
- *  that reads the Instacart cart (groceries/cart.ts), which can send a cart and nothing else. */
-export const CHANNELS = ['home-data', 'groceries', 'cart'] as const;
+ *  that reads the Instacart cart (groceries/cart.ts), which can send a cart and nothing else. `recipes` can send the recipes and read nothing. */
+export const CHANNELS = ['home-data', 'groceries', 'cart', 'recipes'] as const;
 export type Channel = (typeof CHANNELS)[number];
 
 export const HouseCredentialSchema = z.strictObject({

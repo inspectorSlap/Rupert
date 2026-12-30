@@ -62,7 +62,7 @@ Each is a versioned message family in `protocol/`, with one schema that generate
 | `home-data/weather-calendar-v1`, `home-data-v1` | the weather: from Rupert's Home agent to the Pi, and from the Pi to a tablet |
 | `groceries/house-groceries-v1`, `groceries-v1`, `groceries-shops-v1`, `groceries-cart-v1` | groceries, the same two ways |
 | `house-v1` | every room's lights and each TV's off on one tablet |
-| `recipes-v1` | recipes, kept by their own service on the Pi (`recipes/`, a page on the home network at port 9459) |
+| `recipes-v1` | recipes, kept by their own service on the Pi (`recipes/`, a page on the home network at port 9459). Connected to Home, it sends him a copy ([`house-recipes-v1`](../protocol/house-recipes-v1.md)) |
 | `comms-v1` | messages and voice notes between tablets. The service behind it isn't in this repository; without it a tablet never shows them |
 | `rupert-surface-integration-v1` | a status feed from another agent; nothing uses it now |
 

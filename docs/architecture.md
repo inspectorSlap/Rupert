@@ -205,7 +205,7 @@ Most messages are kept for a week so that a repeat isn't delivered twice. Client
 
 | | Personal and health data | Work mail, tickets, client data | Household data | The child's day |
 | --- | --- | --- | --- | --- |
-| Life | Owns it | Asks PM. Gets PM's status every 15 minutes | Gets Home's status. Asks Home about the groceries, and can't change them | Reads and changes the schedule. Never sees messages, notes or guesses |
+| Life | Owns it | Asks PM. Gets PM's status every 15 minutes | Gets Home's status. Asks Home about the groceries and recipes, and can't change them | Reads and changes the schedule. Never sees messages, notes or guesses |
 | PM | No access | Owns it | No access | No access |
 | Home | No access | No access | Owns it | No access |
 | Otto | No access | No access | No access | Owns it |

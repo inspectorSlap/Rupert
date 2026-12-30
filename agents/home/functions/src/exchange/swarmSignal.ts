@@ -1,8 +1,8 @@
-// What the Exchange delivers to RupertHome. One thing is taken: HOME_QUERY, a question from Life about the groceries. It is answered
-// in the same call and changes nothing. Ported from Otto functions/src/exchange/swarmSignal.ts. The Exchange records the hop itself.
+// What the Exchange delivers to RupertHome. One thing is taken: HOME_QUERY, a question from Life about the groceries or the
+// recipes. It is answered in the same call and changes nothing. Ported from Otto functions/src/exchange/swarmSignal.ts. The Exchange records the hop itself.
 import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
-import { AskSchema, type Ask } from '../groceries/answer';
+import { AskSchema, type Ask } from './ask';
 import { acceptedWebhookSecrets } from './key';
 
 /** The only agent that may ask. */

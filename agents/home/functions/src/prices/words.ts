@@ -6,6 +6,9 @@ export const wordsOf = (name: string): string[] =>
   (name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/['’*]/g, '').match(/[a-z0-9]+/g) ?? [])
     .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w));
 
+/** How many of the wanted words a text has. */
+export const sharedWords = (text: string, want: ReadonlySet<string>): number => new Set(wordsOf(text).filter((w) => want.has(w))).size;
+
 export interface Listing { sku: string; words: Set<string> }
 export interface Catalogue { listings: Listing[]; weight: (word: string) => number; holding: Map<string, number[]> }
 

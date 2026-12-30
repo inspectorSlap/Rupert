@@ -4,9 +4,9 @@ import { scheduledJob } from '../platform/jobs';
 import { logger } from 'firebase-functions/v2';
 import { KEY_SECRET, rotateExchangeKey } from '../exchange/key';
 import { emitStatus, PERIOD_MIN } from '../exchange/status';
+import { answerAsk } from '../exchange/ask';
 import { handleSwarmSignal } from '../exchange/swarmSignal';
 import { hasExchange } from '../exchange/url';
-import { askGroceries } from '../groceries/answer';
 import { getDb, REGION, SECRETS } from '../platform/runtime';
 
 /** A failed post is logged; Life's silence alarm is what notices a stopped reporter. */
@@ -33,7 +33,7 @@ export const swarmSignal = hasExchange ? onRequest(
   { region: REGION, cors: false, invoker: 'public', maxInstances: 2, timeoutSeconds: 60, memory: '512MiB', secrets: [SECRETS.swarmWebhook] },
   async (req, res) => {
     try {
-      const r = await handleSwarmSignal({ method: req.method, secret: req.get('x-webhook-secret'), body: req.body }, { answer: (ask) => askGroceries(getDb(), ask, Date.now()) });
+      const r = await handleSwarmSignal({ method: req.method, secret: req.get('x-webhook-secret'), body: req.body }, { answer: (ask) => answerAsk(getDb(), ask, Date.now()) });
       res.status(r.status).json(r.body);
     } catch (err) {
       logger.error('swarmSignal: request failed', { err: (err as Error)?.message });

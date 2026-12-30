@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Write a gateway instance's private file of one of RupertHome's channels on the Pi: homedata.json (home-data-v1), or
-with --channel groceries, groceries.json (groceries-v1).
+with --channel groceries, groceries.json (groceries-v1). With --channel recipes it is the recipe service's, whose
+account is rupert-recipes: /etc/rupert-recipes/home.json (recipes/home.py).
 
     MAC$ ssh PI 'sudo -n python3 /tmp/make-homedata.py --owner ACCOUNT --base-url URL /etc/rupert-gateway-ROOM/homedata.json' < home-data.token
 
@@ -16,7 +17,7 @@ def main(argv=None, stdin=None):
     p = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     p.add_argument('--owner', required=True, help='the gateway account that reads the file')
     p.add_argument('--base-url', required=True, help="RupertHome's house endpoint, https://...cloudfunctions.net/house")
-    p.add_argument('--channel', default='home-data', choices=('home-data', 'groceries'))
+    p.add_argument('--channel', default='home-data', choices=('home-data', 'groceries', 'recipes'))
     p.add_argument('--gateway', default='/opt/rupert-gateway')
     p.add_argument('out')
     a = p.parse_args(argv)

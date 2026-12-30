@@ -9,6 +9,7 @@ import { noteContact } from '../house/contact';
 import { handleHouse } from '../house/handler';
 import { getDb, REGION, SECRETS } from '../platform/runtime';
 import { readPublications } from '../publications/store';
+import { takeRecipes } from '../recipes/book';
 
 /** What the Pi calls. Public by address, closed by credential; it binds no secret but the cart task's, where there is one. */
 const secrets = process.env.HOME_CART_TASK?.trim() ? [SECRETS.cartTaskKey] : [];
@@ -28,6 +29,7 @@ export const house = onRequest({ region: REGION, cors: false, invoker: 'public',
           return results;
         },
         cart: async (read) => { const call = await takeRead(db, read, Date.now()); await refreshFeed(db, Date.now()); return call; },
+        recipes: (letter) => takeRecipes(db, letter, Date.now()),
         noteContact: (home) => noteContact(db, home, Date.now()),
       },
     );

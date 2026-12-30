@@ -9,7 +9,7 @@ User=rupert-recipes
 Group=rupert-recipes
 WorkingDirectory=/opt/rupert-recipes
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/usr/bin/python3 -m recipes.service --state /var/lib/rupert-recipes --socket /run/rupert-recipes/recipes.sock --port 9459
+ExecStart=/usr/bin/python3 -m recipes.service --state /var/lib/rupert-recipes --socket /run/rupert-recipes/recipes.sock --port 9459 --home /etc/rupert-recipes/home.json
 Restart=on-failure
 RestartSec=10
 UMask=0077

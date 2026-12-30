@@ -74,6 +74,7 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
     assert.ok(local.calls.some((r) => r.agent === 'home' && r.name === 'swarmSignal'), 'Home answered it');
     const asked = { commandId: 'c', type: 'HOME_QUERY', fromAgentId: 'rupert-life', payload: { ask: 'groceries' } };
     assert.equal((await local.post('home', 'swarmSignal', asked, { 'x-webhook-secret': 'wrong' })).status, 401);
+    assert.equal((await local.post('home', 'house/recipes', { version: 1, kept: [], recipes: [] }, { authorization: `Bearer ${'x'.repeat(43)}` })).status, 401, 'recipes from a house he does not know');
   });
 
   await t.test('a setup code signs the kiosk in once, and what the child writes becomes an email', async () => {

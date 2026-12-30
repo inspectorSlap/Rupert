@@ -30,6 +30,7 @@ import { planShopOnce } from '../../src/groceries/run';
 import { askNightly, readShopDay } from '../../src/groceries/day';
 import { moveShop } from '../../src/groceries/move';
 import { readShop } from '../../src/groceries/shop';
+import { readRecipes, takeRecipes } from '../../src/recipes/book';
 import { claimPlan, currentPlan, latestPlan, saveFindings, settlePlan } from '../../src/groceries/store';
 
 const db = getDb();
@@ -509,5 +510,25 @@ describe('the Instacart cart', () => {
     expect(await startCart(db, T + 31_000 + 121_000, deps)).toBe('started');
     await takeRead(db, { run: 'b', failed: 'no address' }, T + 160_000);
     expect(await startCart(db, T + 161_000, deps)).toBe('started');
+  });
+});
+
+describe('the household\'s recipes', () => {
+  const id = (n: number) => `r${String(n).padStart(16, '0')}`;
+  const whole = (n: number, rev = 1) => ({ id: id(n), rev, name: `Dish ${n} v${rev}`, serves: '', time: '', ingredients: ['1 egg'], steps: [], url: '', added: `2026-12-0${n}T12:00:00Z` });
+  const letter = (kept: [number, number][], recipes: ReturnType<typeof whole>[] = []) => ({ version: 1 as const, kept: kept.map(([n, rev]) => ({ id: id(n), rev })), recipes });
+  const names = async () => (await readRecipes(db)).recipes.map((r) => r.name);
+
+  it('follow the house: asked for when new or changed, out of the answers when removed, back without being sent', async () => {
+    expect(await readRecipes(db)).toEqual({ sentAt: null, recipes: [] });
+    expect(await takeRecipes(db, letter([[1, 1], [2, 1]]), 0)).toEqual([id(1), id(2)]);
+    expect(await takeRecipes(db, letter([[1, 1], [2, 1]], [whole(1), whole(2)]), 1000)).toEqual([]);
+    expect([await names(), (await readRecipes(db)).sentAt]).toEqual([['Dish 2 v1', 'Dish 1 v1'], '1970-01-01T00:00:01.000Z']);
+    expect(await takeRecipes(db, letter([[1, 2]]), 0)).toEqual([id(1)]);
+    expect(await names()).toEqual(['Dish 1 v1']);
+    expect(await takeRecipes(db, letter([[1, 2], [2, 1]], [whole(1, 2)]), 0)).toEqual([]);
+    expect(await names()).toEqual(['Dish 2 v1', 'Dish 1 v2']);
+    expect(await takeRecipes(db, letter([]), 0)).toEqual([]);
+    expect([await names(), (await db.collection(COL.recipes).get()).size]).toEqual([[], 2]);
   });
 });

@@ -32,6 +32,7 @@ class MakeHomeData(unittest.TestCase):
             self.assertEqual(out.stat().st_mode & 0o777, 0o600)
             self.assertEqual(json.loads(out.read_text()), {'base_url': URL, 'token': TOKEN})
             self.assertEqual(self.run_tool(Path(tmp) / 'groceries.json', '--channel', 'groceries'), 0)
+            self.assertEqual(self.run_tool(Path(tmp) / 'home.json', '--channel', 'recipes'), 0)
 
 
 if __name__ == '__main__':

@@ -78,7 +78,7 @@ describe('what needs another agent', () => {
   it('is not offered in chat, and the rest is', () => {
     const names = toolsFor('dashboard').map((t) => t.name);
     for (const gone of ['request_meeting', 'get_work_context', 'get_work_alerts', 'create_work_ticket', 'clickup_get_task', 'clickup_get_many_tasks', 'clickup_query_tasks',
-      'household_note', 'otto_get_schedule', 'otto_set_day', 'otto_set_occurrence', 'otto_set_windows', settings.childMessageTool, 'school_mail', 'home_groceries']) expect(names).not.toContain(gone);
+      'household_note', 'otto_get_schedule', 'otto_set_day', 'otto_set_occurrence', 'otto_set_windows', settings.childMessageTool, 'school_mail', 'home_groceries', 'home_recipes']) expect(names).not.toContain(gone);
     for (const kept of ['get_health', 'get_personal_calendar', 'run_inline_python', 'set_reminder', 'self_spec']) expect(names).toContain(kept);
   });
 
