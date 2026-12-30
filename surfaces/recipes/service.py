@@ -272,8 +272,8 @@ async def main(args):
     stop = asyncio.Event()
     for name in (signal.SIGTERM, signal.SIGINT):
         door.loop.add_signal_handler(name, stop.set)
-    async with server:
-        await stop.wait()
+    await stop.wait()
+    server.close()      # not `async with`: that waits for the gateways to hang up, and they never do
     web.shutdown()
 
 

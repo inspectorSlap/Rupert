@@ -1,6 +1,6 @@
 """The recipe service, whole: what a person sends, over HTTP, to what a gateway is told on the socket. The recipes are made
 up. Nothing leaves this machine: a pasted link is answered by a stand-in for the site."""
-import asyncio, contextlib, http.client, io, json, sys, tempfile, threading, unittest
+import asyncio, contextlib, http.client, io, json, os, signal, subprocess, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -300,6 +300,29 @@ class Serving(unittest.IsolatedAsyncioTestCase):
             with contextlib.suppress(BrokenPipeError, ConnectionResetError):
                 self.assertEqual((await self.ask('POST', path, sent))[0], want, path)
         self.assertEqual(len((await self.ask('GET', '/recipes.json'))[1]), 1)
+
+
+class Stopping(unittest.TestCase):
+    def test_it_stops_at_once_with_a_gateway_connected(self):
+        with tempfile.TemporaryDirectory(dir='/tmp') as d:
+            path = d + '/s'
+            it = subprocess.Popen([sys.executable, '-m', 'recipes.service', '--state', d, '--socket', path, '--port', '0', '--bind', '::1'],
+                                  cwd=Path(__file__).resolve().parent.parent, stdout=subprocess.PIPE, env={**os.environ, 'PYTHONUNBUFFERED': '1'})
+            try:
+                self.assertIn(b'recipes_listening', it.stdout.readline())
+
+                async def gateway():
+                    reader, writer = await asyncio.open_unix_connection(path)
+                    writer.write(b'{"n":1,"do":"hello"}\n')
+                    self.assertTrue(json.loads(await reader.readline())['ok'])
+                    it.send_signal(signal.SIGTERM)
+                    self.assertEqual(await asyncio.to_thread(it.wait, 10), 0)
+                    writer.close()
+                asyncio.run(gateway())
+            finally:
+                it.kill()
+                it.wait()
+                it.stdout.close()
 
 
 if __name__ == '__main__':
