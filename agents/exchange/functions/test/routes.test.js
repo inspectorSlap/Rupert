@@ -42,6 +42,7 @@ test('the SE is the only channel between agents (2026-11-08): each new type goes
     WORK_ALERTS_QUERY: 'rupert-pm',
     OPERATOR_ALERT: 'rupert-life',
     OTTO_ADMIN: 'rupert-otto',
+    HOME_QUERY: 'rupert-home',
   };
   for (const [type, to] of Object.entries(want)) {
     const r = lookupRoute(type);
@@ -68,6 +69,14 @@ test('every devSwarm type has exactly one sender, and no one else may send it (2
     assert.equal(senderAllowed(r, 'rupert-life'), false, t);
   }
   assert.equal(senderAllowed(lookupRoute('TICKET_CREATE').route, 'rupert-life'), true); // Life owns PM's mutation commands
+});
+
+test('only Life may ask Home', () => {
+  const { senderAllowed } = require('../lib/routes');
+  const route = lookupRoute('HOME_QUERY').route;
+  assert.deepEqual(route, { to: 'rupert-home', from: 'rupert-life' });
+  for (const agent of ['rupert-pm', 'rupert-pr', 'rupert-otto', 'rupert-dev', 'rupert-home', '', undefined]) assert.equal(senderAllowed(route, agent), false, String(agent));
+  assert.equal(senderAllowed(route, 'rupert-life'), true);
 });
 
 test('prototype keys are not routes', () => {

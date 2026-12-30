@@ -93,7 +93,7 @@ JSON
 | --- | --- | --- | --- | --- |
 | Life | `rupert-life` | 1 | `RUPERT_LIFE_SWARM_KEY` | `/swarmSignal` |
 | PM | `rupert-pm` | 2 | `SWARM_API_KEY` | `/swarmScheduling` |
-| Home | `rupert-home` | 2 | `SWARM_API_KEY` | None. Leave out both webhook fields |
+| Home | `rupert-home` | 2 | `SWARM_API_KEY` | `/swarmSignal` |
 | Otto | `rupert-otto` | 2 | `SWARM_API_KEY` | `/swarmSignal` |
 | Your own | Your choice | 2 | Your choice | Only if it receives messages |
 

@@ -69,6 +69,13 @@ test('Rupert works on this computer and sends nothing out', async (t) => {
     for (const name of ['life', 'exchange']) assert.doesNotMatch(JSON.stringify(await local.dump(name)), /5,?253,?197|7,?300,?763/, `client rows were kept in ${name}`);
   });
 
+  await t.test('a question about the groceries crosses the Exchange to Home, and only Life may ask it', async () => {
+    assert.match((await chat("What's on the grocery list?", 'groceries')).reply, /grocery list is empty.*asked him through the Exchange/s);
+    assert.ok(local.calls.some((r) => r.agent === 'home' && r.name === 'swarmSignal'), 'Home answered it');
+    const asked = { commandId: 'c', type: 'HOME_QUERY', fromAgentId: 'rupert-life', payload: { ask: 'groceries' } };
+    assert.equal((await local.post('home', 'swarmSignal', asked, { 'x-webhook-secret': 'wrong' })).status, 401);
+  });
+
   await t.test('a setup code signs the kiosk in once, and what the child writes becomes an email', async () => {
     const code = await local.kioskCode(), kiosk = (fn, data, headers) => local.post('otto', fn, { data }, headers);
     const { status, body } = await kiosk('provisionDevice', { code });

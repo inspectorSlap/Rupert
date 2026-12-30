@@ -35,7 +35,7 @@ flowchart LR
   house <--> home
   life <--> ex
   pm <--> ex
-  home -->|"status only"| ex
+  home <--> ex
   otto <--> ex
   child <-->|"touchscreen"| otto
   otto <-->|"email"| you
@@ -205,11 +205,11 @@ Most messages are kept for a week so that a repeat isn't delivered twice. Client
 
 | | Personal and health data | Work mail, tickets, client data | Household data | The child's day |
 | --- | --- | --- | --- | --- |
-| Life | Owns it | Asks PM. Gets PM's status every 15 minutes | Gets Home's status | Reads and changes the schedule. Never sees messages, notes or guesses |
+| Life | Owns it | Asks PM. Gets PM's status every 15 minutes | Gets Home's status. Asks Home about the groceries, and can't change them | Reads and changes the schedule. Never sees messages, notes or guesses |
 | PM | No access | Owns it | No access | No access |
 | Home | No access | No access | Owns it | No access |
 | Otto | No access | No access | No access | Owns it |
-| Exchange | Keeps messages about a week | Keeps messages about a week, but never client rows | Keeps status messages about a week | Keeps messages about a week, schedules included |
+| Exchange | Keeps messages about a week | Keeps messages about a week, but never client rows | Keeps messages about a week, grocery answers included | Keeps messages about a week, schedules included |
 
 - **Life asking about client data.** The rows come back for that conversation only. Life doesn't save the question or the answer in chat history. A report you ask for from it is kept in a separate bucket and expires after seven days.
 - **PM asking for Python.** Life runs only scripts you have approved for PM, and returns only the fields you allowed. None is approved as shipped.

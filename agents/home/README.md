@@ -125,6 +125,12 @@ Make a credential like this. The token goes into a new file and is never shown:
 npm run mint:house -- --home home-1 --channel home-data --out ~/home-data.token
 ```
 
+## Asking about the groceries in chat
+
+Ask Life "is rice on the list?" and he asks Home [over the Exchange](../exchange/README.md). Home answers with the list, the cart, the plan, the next shops and the last order, and [looks through products and past purchases](functions/src/groceries/answer.ts) for the words you used. Life can only read. Changes are still made on a tablet.
+
+Home needs a webhook for this. If you registered him without one, [make him a `SWARM_WEBHOOK_SECRET` and register him again](../exchange/README.md#add-an-agent) with `/swarmSignal` before you deploy him.
+
 ## Spending cap
 
 Home can cut his own project off from billing when it reaches 15 US dollars in a month, or an amount you choose. The 15 dollars are fixed in [`cost-cap.ts`](functions/src/platform/cost-cap.ts). Everything billed in that project then stops until you link billing again.

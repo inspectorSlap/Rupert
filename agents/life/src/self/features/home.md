@@ -6,15 +6,15 @@ What `agents/home` does and doesn't do, one topic at a time.
 ### RupertHome
 - **Does:** Looks after the house's own data: the weather at home, what the household buys, the plan for the weekly shop, store prices, and the shopping cart.
   - It serves the tablets in the house through one endpoint that the house calls.
-  - He reports his health to Life every few minutes, if the installation has an Exchange. The rest of his work needs no other agent.
+  - He reports his health to Life every few minutes, if the installation has an Exchange, and answers Life's questions about the groceries (`questions`). The rest of his work needs no other agent.
   - One model call, the weekly grocery plan. Everything else is code and arithmetic.
 - **Triggers:** Its own schedules, records changing in its own database, and calls from the house.
 - **Code:** `agents/home/functions/src/index.ts`, `agents/home/functions/src/firestore/collections.ts`, `agents/home/functions/src/platform/runtime.ts`, `agents/home/analysis/main.py`
 - **Settings:** `RUPERT_HOME_MODEL` (direct or the lens), `HOME_EXCHANGE_URL`, `HOME_LOCATION`, `HOME_WAREHOUSE_PROJECT`, `HOME_TIMEZONE`, `HOME_STORE`, `HOME_STORE_ZONE`.
-- **Data:** Its own project and Firestore. No other agent reads them.
+- **Data:** Its own project and Firestore. No other agent opens them; Life asks.
 - **Depends on:** home-data, grocery-plan, exchange, exchange:exchange
 - **Does not:**
-  - Take questions. It has no webhook and the Exchange routes nothing to it, so Rupert in chat can't read the grocery list, the plan, prices or the cart, or change them.
+  - Take a change from chat. Rupert in chat can read the grocery list, the plan, prices and the cart, but only a tablet changes them.
   - Hold {{child}}'s day or the household notes {{operator}} gives in chat. Those are Life's.
   - Include the tablets, their software, the small computer in the house that feeds them, or room controls. Those run in the house, from the `surfaces` folder.
 <!-- /spec -->
@@ -169,12 +169,30 @@ What `agents/home` does and doesn't do, one topic at a time.
 - **Triggers:** The report goes every `PERIOD_MIN` minutes (`status.ts`). Rotation runs on the schedule set for this agent from the Exchange's key tool.
 - **Outputs:** The status shows on Life's Swarm health page.
 - **Code:** `agents/home/functions/src/exchange/url.ts`, `agents/home/functions/src/exchange/status.ts`, `agents/home/functions/src/platform/jobs.ts`, `agents/home/functions/src/exchange/client.ts`, `agents/home/functions/src/exchange/key.ts`, `agents/home/functions/src/entry/exchange.ts`
-- **Messages:** Sends `AGENT_STATUS_SUMMARY` to Life. Receives none.
-- **Settings:** `HOME_EXCHANGE_URL`, `SWARM_API_KEY`.
+- **Messages:** Sends `AGENT_STATUS_SUMMARY` to Life. What he receives is in `questions`.
+- **Settings:** `HOME_EXCHANGE_URL`, `SWARM_API_KEY`, `SWARM_WEBHOOK_SECRET`.
 - **Data:** `scheduledJobs`: how each job's last run ended.
 - **Depends on:** exchange:exchange, home-data, weather, life:swarm-health
 - **Limits:** The house counts as quiet after `HOUSE_QUIET_MS`. A report that gets no answer is tried once more; after that the next one goes at its normal time.
 - **Does not:** Push when the weather, the house or the model goes red; the colour shows it. Report on the grocery plan or the cart, whose failures show in the logs or on the plan. Call a price check that stopped early a failure.
+<!-- /spec -->
+
+<!-- spec id=questions aliases="ask home|home groceries|home query|is it on the list|on my grocery list|what did we buy|grocery question" -->
+### Questions about the groceries
+- **Does:** Answers Life, so {{operator}} can ask Rupert in chat what is on the grocery list.
+  - The answer has the list, the cart and when it was last read, the plan with what is ticked and what isn't, what is usually due at the next shops, and the last order.
+  - Asked about a thing by name, it also gives the products and past purchases whose names share a word with it, the closest first, with prices.
+  - It is the same information the tablets show, kept in the same place.
+- **Triggers:** `HOME_QUERY` from Life, through the Exchange.
+- **Code:** `agents/home/functions/src/exchange/swarmSignal.ts`, `agents/home/functions/src/groceries/answer.ts`, `agents/home/functions/src/entry/exchange.ts`
+- **Messages:** Receives `HOME_QUERY` and answers in the same call.
+- **Settings:** `SWARM_WEBHOOK_SECRET`, the same one he is registered with at the Exchange.
+- **Depends on:** exchange, tablet-groceries, instacart-cart, life:groceries
+- **Limits:** A search gives at most `MAX_FOUND` products and as many purchases (`answer.ts`). The cart is as it was when the cart task last read it.
+- **Does not:**
+  - Change anything, or search the store.
+  - Answer any agent but Life.
+  - Know the household's recipes, lights or doorbell. Those are in the house, and nothing here can ask it.
 <!-- /spec -->
 
 <!-- spec id=cost-cap aliases="cap|home budget|home cost|home spending limit|monthly cost" -->

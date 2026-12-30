@@ -9,7 +9,7 @@ export function toolStatus(name: string): string {
     set_stop_place: 'Saving that place…', log_life_event: 'Logging that…', retract_life_event: 'Correcting an earlier entry…', end_life_event: 'Marking that as over…', get_life_events: 'Reading what you’ve told me before…',
     update_profile: 'Updating your profile…', revert_profile_change: 'Undoing that profile change…', get_profile: 'Reading your profile…', self_spec: 'Looking up how I work…',
     get_personal_calendar: 'Checking your calendar…', set_reminder: 'Setting the reminder…', run_analysis: 'Running the analysis…', run_inline_python: 'Crunching the numbers…',
-    get_research: 'Reading the research…', get_work_context: 'Checking your work…', get_work_alerts: 'Checking work alerts…', brief_settings: 'Checking the brief settings…', location_settings: 'Checking the location settings…', [installation.childMessageTool]: `Sending ${installation.childName} a message…`,
+    get_research: 'Reading the research…', get_work_context: 'Checking your work…', get_work_alerts: 'Checking work alerts…', home_groceries: 'Checking the groceries…', brief_settings: 'Checking the brief settings…', location_settings: 'Checking the location settings…', [installation.childMessageTool]: `Sending ${installation.childName} a message…`,
     list_signals: 'Reading your signals…', manage_signal: 'Updating a signal…', run_signal: 'Running a signal…', refresh_environment: 'Refreshing the environment data…',
   };
   return m[name] ?? `Working on it (${name.replace(/_/g, ' ')})…`;

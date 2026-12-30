@@ -33,6 +33,7 @@ import { handleOttoGetSchedule, handleOttoSetDay, handleOttoSetOccurrence, handl
 import { getSchoolMailSettings, setSchoolMailSettings, parseSender } from '../otto/school-mail-settings';
 import { getLocationSettings, setLocationSettings, LOCATION_SWITCHES, LOCATION_SWITCH_TEXT } from '../location/settings';
 import { sendOttoNudge } from '../otto/admin-client';
+import { askGroceries } from '../home/ask';
 import { DEFAULT_OTTO_PARENTS, ottoParents, parentWords, type OttoParent } from '../otto/parents';
 import { listSchoolMailLedger, undoSchoolMailEntry } from '../otto/school-mail-sync';
 import { senderCounts } from '../gmail/personal-mail';
@@ -786,6 +787,11 @@ export const TOOLS: Anthropic.Tool[] = [
     },
   },
   childMessageTool(DEFAULT_OTTO_PARENTS),
+  {
+    name: 'home_groceries',
+    description: "Read the household's groceries from Home, the agent that keeps them: the list, the Instacart cart and when it was last read, the plan for the next shop, what is usually due at the shops after it, and the last order. With find, also the products and past purchases whose names share a word with it, with prices. It changes nothing.",
+    input_schema: { type: 'object' as const, properties: { find: { type: 'string', description: 'Words to look for among the products and past purchases, e.g. "ground pork".' } } },
+  },
   {
     name: 'school_mail',
     description: `School email → ${installation.childName}'s kiosk. Emails from allowlisted senders (the PTA, ${installation.schoolLabel}) are read every 15 min; dated items for ${installation.childName} (dress-up days, spirit week, bring-item days, no school, early dismissal, school events) go onto Otto automatically and are verified on the compiled day. action 'status': settings + recent emails and what each did. 'find_senders': search ${installation.operatorName}'s inbox (default: last 60 days, PTA / ${installation.schoolLabel}) and list senders with counts, to confirm the allowlist. 'set_senders': replace the allowlist (addresses or @domains). 'add_sender' / 'remove_sender': one entry. 'set_grade': ${installation.childName}'s grade. 'set_teacher': ${installation.childName}'s teacher's name as class schedules list it (e.g. Maple; empty clears it), so a class-by-class schedule maps to ${kid.his} class. 'set_rules': ${installation.operatorName}'s kiosk rules in ${his} words, the full text, replacing the old (e.g. 'No field trips that need a permission slip.'; food days are decided in code: according to the configured food rules); read with every email; show the current ones with status first and keep what ${he()} didn't change. 'pause' / 'resume'. 'undo': remove one entry from the kiosk by its id (ids start with mail-; get them from status).`,
@@ -1598,12 +1604,13 @@ const PM_TOOLS: ReadonlySet<string> = new Set([
 const OTTO_TOOLS: ReadonlySet<string> = new Set([
   'household_note', 'otto_get_schedule', 'otto_set_day', 'otto_set_occurrence', 'otto_set_windows', installation.childMessageTool, 'school_mail',
 ]);
+const HOME_TOOLS: ReadonlySet<string> = new Set(['home_groceries']);
 const ALONE = "\nYOU WORK ALONE HERE: this installation has no Exchange, so PM, Otto and Home aren't part of it. Ignore what is said above about RupertPM, work mail, the work calendar, ClickUp and the kiosk: those tools don't exist here. Asked for one of them, say plainly that the agent isn't part of this installation.";
 const NO_PM = "PM isn't part of this Rupert: he has never reported in, so nothing was asked of him.";
 
 export type QueuedBug = NonNullable<ChatOutcome['bug']>;
 export function toolsFor(source?:string, parents = DEFAULT_OTTO_PARENTS) {
-  const offered = hasExchange ? TOOLS : TOOLS.filter(t => !PM_TOOLS.has(t.name) && !OTTO_TOOLS.has(t.name));
+  const offered = hasExchange ? TOOLS : TOOLS.filter(t => !PM_TOOLS.has(t.name) && !OTTO_TOOLS.has(t.name) && !HOME_TOOLS.has(t.name));
   return source === DIRECTOR_SOURCE ? offered.filter(t => DIRECTOR_TOOLS.has(t.name))
     : offered.map(t => t.name === installation.childMessageTool ? childMessageTool(parents) : t);
 }
@@ -1933,6 +1940,9 @@ export async function answerQuestion(
             break;
           case 'household_note':
             result = JSON.stringify(await householdNote(input));
+            break;
+          case 'home_groceries':
+            result = await askGroceries(typeof input.find === 'string' ? input.find : undefined);
             break;
           case 'otto_get_schedule':
             result = await handleOttoGetSchedule();

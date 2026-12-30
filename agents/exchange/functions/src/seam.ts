@@ -31,6 +31,7 @@ const SHORT: Record<string, string> = {
   'rupert-pr': 'pr',
   'rupert-dev': 'dev',
   'rupert-otto': 'otto',
+  'rupert-home': 'home',
 };
 
 /** `life→pm.clickup-query`. Pure. */

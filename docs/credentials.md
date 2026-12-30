@@ -20,7 +20,7 @@ The names are fixed by the code. The provider beside each is the one it works wi
 | Model provider, called directly | `ANTHROPIC_API_KEY` | Life, PM, Home, Otto | Anthropic Console |
 | Model provider, through a [lens](models.md) | `HOLONOGRAPH_AGENT_TOKEN`, a different one for each agent | Life, PM, Home, Otto | Your lens |
 | Signing in to the Exchange, if you have one | `RUPERT_LIFE_SWARM_KEY` on Life, `SWARM_API_KEY` on the others | Life, PM, Home, Otto | You make it when you [register the agent](../agents/exchange/README.md#add-an-agent) |
-| Proving a message came from the Exchange | `SWARM_WEBHOOK_SECRET` | Life, PM, Otto | The same |
+| Proving a message came from the Exchange | `SWARM_WEBHOOK_SECRET` | Life, PM, Home, Otto | The same |
 | Registering agents | `SWARM_ADMIN_KEY` | Exchange | You make it |
 
 ### By feature

@@ -14,10 +14,12 @@ import { PROJECT_ID, SECRETS } from '../platform/runtime';
 import { EXCHANGE_URL } from './url';
 
 export const KEY_SECRET = SECRETS.exchangeKey;
-/** Only minted once RupertHome is registered with a webhook; until then rotateKey returns none. */
-export const WEBHOOK_SECRET = 'SWARM_WEBHOOK_SECRET';
+/** Proves a message came from the Exchange. rotateKey mints one only for an agent registered with a webhook. */
+export const WEBHOOK_SECRET = SECRETS.swarmWebhook;
 /** How long a read key is reused. Must stay far below the exchange's grace window. */
 export const KEY_CACHE_MS = 5 * 60_000;
+/** A webhook secret that doesn't match causes at most one fresh read in this long, so a forged header can't keep us reading. */
+const WEBHOOK_REFRESH_MS = 30_000;
 const CONFIRM_ATTEMPTS = 3;
 
 const project = (): string => PROJECT_ID;
@@ -94,7 +96,17 @@ export async function exchangeApiKey(store: SecretStore = secretManager): Promis
   return key;
 }
 
-export function forgetCachedSecrets(): void { cache.clear(); }
+const lastWebhookRefresh = { at: 0 };
+/** The webhook secrets taken from the Exchange: the newest and the one before it (a rotation in flight). One we don't know gets
+ *  one fresh read, rate-limited, before it is refused. */
+export async function acceptedWebhookSecrets(incoming: string, store: SecretStore = secretManager): Promise<string[]> {
+  const known = await read(WEBHOOK_SECRET, 2, store);
+  if (known.includes(incoming.trim()) || Date.now() - lastWebhookRefresh.at < WEBHOOK_REFRESH_MS) return known;
+  lastWebhookRefresh.at = Date.now();
+  return read(WEBHOOK_SECRET, 2, store, true);
+}
+
+export function forgetCachedSecrets(): void { cache.clear(); lastWebhookRefresh.at = 0; }
 
 export interface RotationDeps { store?: SecretStore; fetchFn?: typeof fetch }
 

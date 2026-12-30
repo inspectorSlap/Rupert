@@ -86,7 +86,7 @@ function installation(folder, model, ports, addon, only = NAMES) {
       home: { project: project('home'), account: account('home'), env: { ...endpoint, RUPERT_HOME_MODEL: mode, HOME_WAREHOUSE_PROJECT: project('home') } },
       otto: { project: project('otto'), account: account('otto'), profile: write('otto.json', otto), env: { ...endpoint, RUPERT_OTTO_MODEL: mode } },
     }),
-    registrations: Object.fromEntries([['rupert-life', 1, at('life', '/swarmSignal')], ['rupert-pm', 2, at('pm', '/swarmScheduling')], ['rupert-home', 2], ['rupert-otto', 2, at('otto', '/swarmSignal')]].map(([id, trustLevel, webhookUrl]) => [id, { name: id, trustLevel, accessScopes: ['commands:write', 'state:read'], webhookUrl }])),
+    registrations: Object.fromEntries([['rupert-life', 1, at('life', '/swarmSignal')], ['rupert-pm', 2, at('pm', '/swarmScheduling')], ['rupert-home', 2, at('home', '/swarmSignal')], ['rupert-otto', 2, at('otto', '/swarmSignal')]].map(([id, trustLevel, webhookUrl]) => [id, { name: id, trustLevel, accessScopes: ['commands:write', 'state:read'], webhookUrl }])),
   };
   // An agent alone is given no key and no webhook secret of an Exchange, as he would have none.
   if (!linked) for (const own_ of Object.values(secrets)) for (const name of ['RUPERT_LIFE_SWARM_KEY', 'SWARM_API_KEY', 'SWARM_WEBHOOK_SECRET']) delete own_[name];

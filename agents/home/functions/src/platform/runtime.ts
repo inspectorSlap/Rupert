@@ -17,6 +17,8 @@ export const SECRETS = {
   lens: process.env.RUPERT_HOME_MODEL === 'direct' ? 'ANTHROPIC_API_KEY' : 'HOLONOGRAPH_AGENT_TOKEN',
   /** RupertHome's own Swarm Exchange key (exchange/key.ts reads the newest version at run time). */
   exchangeKey: 'SWARM_API_KEY',
+  /** Proves a message came from the Exchange (exchange/swarmSignal.ts). */
+  swarmWebhook: 'SWARM_WEBHOOK_SECRET',
   /** RupertHome's own OpenWeather key. */
   openWeatherKey: 'OPENWEATHER_API_KEY',
   /** Where the home is: JSON, see weather/location.ts. A secret because coordinates are the household's address. */
