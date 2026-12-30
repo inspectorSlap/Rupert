@@ -35,6 +35,22 @@ result = [back.group_by("g").len().height, bool(close), len(pd.read_parquet(buf)
 `), [9, true, 300000, true]);
 });
 
+test('a number prints as a number, and compressed tables come back whole', async t => {
+  require('./helpers/python.cjs')(t);
+  assert.deepEqual(await run(`
+import io
+import numpy as np, pandas as pd
+frame = pd.DataFrame({"x": np.arange(5000.0), "s": ["a", "b"] * 2500})
+same = []
+for how in ("brotli", "snappy", "zstd", "gzip"):
+    buf = io.BytesIO()
+    frame.to_parquet(buf, compression=how)
+    buf.seek(0)
+    same.append(pd.read_parquet(buf).equals(frame))
+result = [str({"r": np.float64(0.5), "n": np.int64(3), "ok": np.bool_(True)}), same]
+`), ["{'r': 0.5, 'n': 3, 'ok': True}", [true, true, true, true]]);
+});
+
 test('a job can start threads and nothing else', async t => {
   require('./helpers/python.cjs')(t);
   const denied = await run(`
