@@ -49,4 +49,7 @@ def restrict():
 
 
 restrict()
+# A number prints as 0.5. NumPy 2 would print np.float64(0.5) in what Rupert reads and passes on.
+import numpy
+numpy.set_printoptions(legacy='1.25')
 exec(compile(sys.stdin.read(), '<job>', 'exec'), {'__name__': '__main__'})
