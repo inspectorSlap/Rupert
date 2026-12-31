@@ -30,3 +30,7 @@ What you contribute comes in under the [Apache License 2.0](LICENSE), like the r
 [Extending](docs/extending.md) and [Integrations](docs/integrations.md#add-another-service) show where new tools and services go. If it is only useful to you, an add-on outside the repository is easier to keep. It brings [its own note](docs/private-extensions.md#his-notes-on-himself), so Rupert knows about it.
 
 If you find a security problem, don't put it in a public issue. [Report it privately](SECURITY.md).
+
+## Reporting a problem
+
+Use [Issues](https://github.com/inspectorSlap/Rupert/issues/new/choose) for bugs and feature requests. See [Accessibility](ACCESSIBILITY.md) for reporting a barrier and the [code of conduct](CODE_OF_CONDUCT.md) for concerns about participation.
