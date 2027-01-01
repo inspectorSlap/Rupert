@@ -26,7 +26,7 @@ const mins = (fromIso: string | null | undefined, nowMs: number) => {
   return Number.isFinite(t) ? Math.round((nowMs - t) / 60_000) : null;
 };
 
-export function feedComponent(f: { adapterId: string; status: string; error: string | null; at: string | null; everyMin: number | null }, nowMs: number): HealthComponent {
+export function feedComponent(f: { adapterId: string; status: string; error: string | null; at: string | null; everyMin: number | null; refused?: string[] }, nowMs: number): HealthComponent {
   const label = FEED_LABEL[f.adapterId] ?? `${f.adapterId} feed`;
   const age = mins(f.at, nowMs);
   const every = f.everyMin ?? null;
@@ -38,6 +38,8 @@ export function feedComponent(f: { adapterId: string; status: string; error: str
   else if (stalled) { status = 'red'; detail = aiUsage ? `${label}: no post in over ${AI_USAGE_STALE_MIN / 60}h` : `${label}: no poll for ${age}m (expected every ${every}m)`; }
   else if (f.status === 'empty') { status = 'yellow'; detail = `${label}: ${f.error ?? 'last poll came back empty'}`; }
   if (status === 'red' && !CRITICAL_FEEDS.has(f.adapterId)) status = 'yellow';
+  // Any feed: a refused key never mends itself, and the poll looks fine without it.
+  if (f.refused?.length) { status = 'red'; detail = `${label}: the key for ${f.refused.join(' and ')} is refused, so that work is missing`; }
   return { id: `feed:${f.adapterId}`, category: 'connection', status, detail, checkedAt: new Date(nowMs).toISOString() };
 }
 

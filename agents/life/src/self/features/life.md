@@ -58,7 +58,7 @@
   - Weather is for the phone's position, or for home when `weatherFollowsPhone` is off.
   - Pushed in from outside: printer status (the phone app), and AI plan usage (posted to `ingestAiUsage`).
   - Every 15 minutes a full refresh asks the phone to sync, polls every environment feed and refreshes the calendar. The dashboard's sync button does the same.
-  - Each feed's last result is kept, so a feed that stops shows up as stale.
+  - Each feed's last result is kept, so a feed that stops shows up as stale. A GitHub account whose key is refused is kept with it.
 - **Triggers:** `pollUltrahuman` and `pollEnvironment` (every 2 minutes), `scheduledDataRefresh` (every 15), `requestDeviceSync`, `pollNow`, chat `refresh_environment`.
 - **Code:** `agents/life/src/environment/adapters/registry.ts`, `agents/life/src/ingest/environment-poll.ts`, `agents/life/src/ingest/ultrahuman.ts`, `agents/life/src/ingest/refresh.ts`, `agents/life/src/ingest/prusa-jobs.ts`, `agents/life/src/ingest/ai-usage.ts`
 - **Chat tools:** get_environment, refresh_environment
@@ -566,7 +566,7 @@
 ### Swarm health
 - **Does:** Checks whether Rupert's parts and the other agents are working, and tells {{operator}} when something goes down and when it comes back.
   - Life checks itself every 15 minutes: its scheduled jobs, the model provider or lens, the Exchange, each data feed, the wake, the phone's step records, the morning card and the nightly rollups. Something never connected, such as a phone or a ring, is shown as a thing to settle, not as an outage.
-  - An agent's colour is its worst part. A minor feed can only turn an agent yellow.
+  - An agent's colour is its worst part. A minor feed can only turn an agent yellow, unless GitHub refuses an account's key: that is red, and names the account.
   - A part must be red on two checks in a row before it counts as an outage. Then there is a card and a push, and another when it recovers.
   - Every scheduled job of every agent keeps how its last run ended, and its agent's report carries it. A job is broken when a nightly or weekly run fails once, when a more frequent one keeps failing, or when it stops running. Life tells {{operator}} once when one breaks and once when it works again.
   - Of the other parts, Life raises an alarm for its own only.

@@ -28,9 +28,9 @@ function meetsThreshold(
   }
 }
 
-export async function recordPoll(adapterId: string, status: 'ok' | 'empty' | 'error', count: number, error?: string, everyMin?: number): Promise<void> {
+export async function recordPoll(adapterId: string, status: 'ok' | 'empty' | 'error', count: number, error?: string, everyMin?: number, refused?: string[]): Promise<void> {
   await db.collection(RAW.adapterState).doc(adapterId)
-    .set({ lastPoll: { status, count, error: error ? error.slice(0, 300) : null, at: Timestamp.now(), ...(everyMin ? { everyMin } : {}) } }, { merge: true })
+    .set({ lastPoll: { status, count, error: error ? error.slice(0, 300) : null, refused: refused?.length ? refused : null, at: Timestamp.now(), ...(everyMin ? { everyMin } : {}) } }, { merge: true })
     .catch((e: any) => logger.warn('recordPoll failed', { adapterId, err: e?.message }));
 }
 
@@ -85,7 +85,7 @@ async function pollAdapter(adapter: (typeof ADAPTERS)[number], opts: { force?: b
     }
 
     logger.info(`Adapter ${adapter.name} completed`, { adapterId: adapter.id, count: readings.length });
-    await recordPoll(adapter.id, readings.length ? 'ok' : 'empty', readings.length, undefined, pollIntervalMinutes);
+    await recordPoll(adapter.id, readings.length ? 'ok' : 'empty', readings.length, undefined, pollIntervalMinutes, adapter.refused);
     return { adapterId: adapter.id, status: 'ok', count: readings.length };
 
   } catch (err: unknown) {

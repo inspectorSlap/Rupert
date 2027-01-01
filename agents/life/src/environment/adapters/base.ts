@@ -23,6 +23,8 @@ export interface DataAdapter {
   readonly signal: SignalId;
   name: string;
   pollIntervalMinutes: number;
+  /** Accounts whose key the service turned away in the last fetch, though the fetch itself worked. */
+  refused?: string[];
   priorityThreshold?: AdapterThreshold;
   fetch(): Promise<any[]>;
   normalize(raw: any[]): NormalizedReading[] | Promise<NormalizedReading[]>;
