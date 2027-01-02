@@ -13,6 +13,7 @@ import {
   deriveSleep, deriveSteps, deriveHeartRate, deriveRecovery, deriveHrv, deriveBody,
 } from '../signals/derive/health';
 import { addDays } from '../platform/local-time';
+import { POLL_WINDOW_MS, workDay } from '../environment/adapters/github';
 import { daysAgo } from '../utils/date';
 
 export type DaySignal = 'sleep' | 'steps' | 'heart-rate' | 'hrv' | 'recovery';
@@ -185,7 +186,11 @@ export async function seedLatestSignals(): Promise<string[]> {
 
 export async function refreshDailyRollups(now = Date.now()): Promise<Record<string, Record<string, string>>> {
   const day = (offset: number) => etDateOf(now + offset * 86_400_000);
+  // Any day a poll since the last run could have added a commit to, which is one day further back than a poll looks.
+  const late: Record<string, Record<string, string>> = {};
+  for (let d = workDay(new Date(now - POLL_WINDOW_MS - 86_400_000).toISOString()); d < day(-2); d = addDays(d, 1)) late[d] = await runDailyRollups(d, ['work-activity']);
   return {
+    ...late,
     [day(-1)]: await runDailyRollups(day(-1)),
     [day(-2)]: await runDailyRollups(day(-2), ['work-activity', 'solar', 'weather', 'ai-usage', 'workload', 'printer', 'life-events']),
     [day(0)]:  await runDailyRollups(day(0), ['calendar']),

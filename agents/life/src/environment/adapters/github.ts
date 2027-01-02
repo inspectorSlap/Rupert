@@ -5,7 +5,8 @@ import { HERE } from '../../platform/here';
 import { addDays, localIso } from '../../platform/local-time';
 import { daysAgo } from '../../utils/date';
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+/** How far back a poll looks. Work can be pushed this long after it was done. */
+export const POLL_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const ZERO_SHA = '0000000000000000000000000000000000000000';
 const TZ = HERE;
 const EVENT_PAGES = 3;
@@ -164,7 +165,7 @@ export class GitHubAdapter implements DataAdapter {
 
   private async fetchActivityCommits(user: string, pat: string, heard: (status: number) => void): Promise<GitHubCommit[] | null> {
     const headers = headersFor(pat);
-    const cutoff = Date.now() - SEVEN_DAYS_MS;
+    const cutoff = Date.now() - POLL_WINDOW_MS;
     const repos: { full_name: string; default_branch: string }[] = [];
     for (let page = 1; page <= 5; page++) {
       const res = await fetch(`https://api.github.com/user/repos?affiliation=owner,collaborator,organization_member&sort=pushed&direction=desc&per_page=100&page=${page}`, { headers });
@@ -213,7 +214,7 @@ export class GitHubAdapter implements DataAdapter {
 
   private async fetchEventCommits(user: string, pat: string): Promise<GitHubCommit[]> {
     const headers = headersFor(pat);
-    const cutoff = Date.now() - SEVEN_DAYS_MS;
+    const cutoff = Date.now() - POLL_WINDOW_MS;
     const pushes: any[] = [];
     for (let page = 1; page <= EVENT_PAGES; page++) {
       const res = await fetch(`https://api.github.com/users/${user}/events?per_page=100&page=${page}`, { headers });
@@ -272,7 +273,7 @@ export class GitHubAdapter implements DataAdapter {
   normalize(history: GitHubCommit[]): NormalizedReading[] {
     const today = localParts(new Date().toISOString()).date;
     const base = busyBaseline(history, today);
-    const weekAgo = Date.now() - SEVEN_DAYS_MS;
+    const weekAgo = Date.now() - POLL_WINDOW_MS;
     const raw = history.filter(c => Date.parse(c.at) >= weekAgo);
     const commitsByRepo: Record<string, number> = {};
     const commitsByAccount: Record<string, number> = {};

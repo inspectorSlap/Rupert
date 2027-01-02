@@ -655,6 +655,7 @@
 ### Daily rollups and the personal warehouse
 - **Does:** Keeps a history that can be asked about over months.
   - Each night, signals with no daily history of their own get one entry for the day before: work activity, weather, solar, plan usage, workload, printer and life events, plus today's calendar.
+  - Work pushed late still counts for the day it was done: each night recounts the commits of every day a GitHub poll can still add to, eight days back.
   - Then the signals' days and {{operator}}'s stops are copied to BigQuery, where chat can query them with SQL and work on the rows in Python.
 - **Triggers:** `dailySignalRollups` and `personalWarehouseExport` each night; chat for a query.
 - **Code:** `agents/life/src/signals/daily.ts`, `agents/life/src/signals/derive/daily.ts`, `agents/life/src/platform/warehouse.ts`, `agents/life/src/platform/personal-warehouse.ts`
