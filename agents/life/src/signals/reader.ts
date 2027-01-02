@@ -78,11 +78,11 @@ export const SignalReader = {
   },
 
 
-  async feedHealth(): Promise<{ adapterId: string; status: 'ok' | 'empty' | 'error'; count: number; error: string | null; at: string | null; everyMin: number | null }[]> {
+  async feedHealth(): Promise<{ adapterId: string; status: 'ok' | 'empty' | 'error'; count: number; error: string | null; at: string | null; everyMin: number | null; refused: string[] }[]> {
     const snap = await db.collection(RAW.adapterState).get();
     return snap.docs.filter(d => d.get('lastPoll')).map(d => {
       const p = d.get('lastPoll');
-      return { adapterId: d.id, status: p.status, count: p.count ?? 0, error: p.error ?? null, at: p.at?.toDate?.().toISOString() ?? null, everyMin: typeof p.everyMin === 'number' ? p.everyMin : null };
+      return { adapterId: d.id, status: p.status, count: p.count ?? 0, error: p.error ?? null, at: p.at?.toDate?.().toISOString() ?? null, everyMin: typeof p.everyMin === 'number' ? p.everyMin : null, refused: p.refused ?? [] };
     });
   },
 

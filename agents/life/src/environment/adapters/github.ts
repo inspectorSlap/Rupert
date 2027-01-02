@@ -5,7 +5,8 @@ import { HERE } from '../../platform/here';
 import { addDays, localIso } from '../../platform/local-time';
 import { daysAgo } from '../../utils/date';
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+/** How far back a poll looks. Work can be pushed this long after it was done. */
+export const POLL_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const ZERO_SHA = '0000000000000000000000000000000000000000';
 const TZ = HERE;
 const EVENT_PAGES = 3;
@@ -82,7 +83,10 @@ export function summarizeByDay(commits: GitHubCommit[]): Record<string, {
   return days;
 }
 
-export async function searchCommits(since: string, until?: string): Promise<GitHubCommit[]> {
+/** What GitHub answered to each key, by the secret's name. */
+type Heard = (secret: string, status: number) => void;
+
+export async function searchCommits(since: string, until?: string, heard?: Heard): Promise<GitHubCommit[]> {
   const end = until ?? daysAgo(-1);
   const windows: [string, string][] = [];
   for (let a = since; a < end;) { const bs = addDays(a, 7); windows.push([a, bs < end ? bs : end]); a = bs; }
@@ -93,6 +97,7 @@ export async function searchCommits(since: string, until?: string): Promise<GitH
     for (const author of authors) for (const [a, b] of windows) for (let page = 1; page <= 10; page++) {
       const q = encodeURIComponent(`author:${author} author-date:${a}..${b}`);
       const res = await fetch(`https://api.github.com/search/commits?q=${q}&per_page=100&page=${page}&sort=author-date&order=desc`, { headers: headersFor(pat) });
+      heard?.(secret, res.status);
       await new Promise(r => setTimeout(r, SEARCH_SPACING_MS));
       if (!res.ok) { logger.warn('GitHub commit search failed', { secret, author, a, page, status: res.status }); break; }
       const j: any = await res.json();
@@ -156,13 +161,15 @@ export class GitHubAdapter implements DataAdapter {
   readonly signal = 'work-activity' as const;
   name = 'GitHub';
   pollIntervalMinutes = 60;
+  refused: string[] = [];
 
-  private async fetchActivityCommits(user: string, pat: string): Promise<GitHubCommit[] | null> {
+  private async fetchActivityCommits(user: string, pat: string, heard: (status: number) => void): Promise<GitHubCommit[] | null> {
     const headers = headersFor(pat);
-    const cutoff = Date.now() - SEVEN_DAYS_MS;
+    const cutoff = Date.now() - POLL_WINDOW_MS;
     const repos: { full_name: string; default_branch: string }[] = [];
     for (let page = 1; page <= 5; page++) {
       const res = await fetch(`https://api.github.com/user/repos?affiliation=owner,collaborator,organization_member&sort=pushed&direction=desc&per_page=100&page=${page}`, { headers });
+      heard(res.status);
       if (!res.ok) { logger.warn('GitHub repo list failed — falling back to the events feed', { user, status: res.status }); return null; }
       const list: any[] = await res.json();
       const recent = list.filter(r => Date.parse(r.pushed_at) >= cutoff);
@@ -197,8 +204,8 @@ export class GitHubAdapter implements DataAdapter {
     return out;
   }
 
-  private async fetchAccountCommits(user: string, pat: string): Promise<GitHubCommit[]> {
-    const viaActivity = await this.fetchActivityCommits(user, pat).catch((err: any) => {
+  private async fetchAccountCommits(user: string, pat: string, heard: (status: number) => void): Promise<GitHubCommit[]> {
+    const viaActivity = await this.fetchActivityCommits(user, pat, heard).catch((err: any) => {
       logger.warn('GitHub activity poll failed — falling back to the events feed', { user, err: err?.message }); return null;
     });
     if (viaActivity) return viaActivity;
@@ -207,7 +214,7 @@ export class GitHubAdapter implements DataAdapter {
 
   private async fetchEventCommits(user: string, pat: string): Promise<GitHubCommit[]> {
     const headers = headersFor(pat);
-    const cutoff = Date.now() - SEVEN_DAYS_MS;
+    const cutoff = Date.now() - POLL_WINDOW_MS;
     const pushes: any[] = [];
     for (let page = 1; page <= EVENT_PAGES; page++) {
       const res = await fetch(`https://api.github.com/users/${user}/events?per_page=100&page=${page}`, { headers });
@@ -250,11 +257,15 @@ export class GitHubAdapter implements DataAdapter {
       return false;
     });
     const since = daysAgo(2);
+    const answers = new Map<string, number[]>();
+    const heard: Heard = (secret, status) => { answers.set(secret, [...(answers.get(secret) ?? []), status]); };
     const [perAccount, searched] = await Promise.all([
-      Promise.all(polled.map(a => this.fetchAccountCommits(a.user, process.env[a.secret]!)
+      Promise.all(polled.map(a => this.fetchAccountCommits(a.user, process.env[a.secret]!, status => heard(a.secret, status))
         .catch((err: any) => { logger.warn('GitHub account poll failed', { user: a.user, err: err?.message }); return []; }))),
-      searchCommits(since).catch((err: any) => { logger.warn('GitHub commit search failed', { err: err?.message }); return []; }),
+      searchCommits(since, undefined, heard).catch((err: any) => { logger.warn('GitHub commit search failed', { err: err?.message }); return []; }),
     ]);
+    // One 401 among good answers is GitHub's own hiccup. A dead key gets nothing else.
+    this.refused = polled.filter(a => { const said = answers.get(a.secret) ?? []; return said.length > 0 && said.every(s => s === 401); }).map(a => a.user);
     const seen = new Set<string>();
     return [...searched, ...perAccount.flat()].filter(c => !c.sha || (seen.has(c.sha) ? false : (seen.add(c.sha), true)));
   }
@@ -262,7 +273,7 @@ export class GitHubAdapter implements DataAdapter {
   normalize(history: GitHubCommit[]): NormalizedReading[] {
     const today = localParts(new Date().toISOString()).date;
     const base = busyBaseline(history, today);
-    const weekAgo = Date.now() - SEVEN_DAYS_MS;
+    const weekAgo = Date.now() - POLL_WINDOW_MS;
     const raw = history.filter(c => Date.parse(c.at) >= weekAgo);
     const commitsByRepo: Record<string, number> = {};
     const commitsByAccount: Record<string, number> = {};
